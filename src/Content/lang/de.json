@@ -92,6 +92,7 @@
   "data.styles.mixed": "Gemischt",
   "data.styles.smart": "Schick",
   "data.styles.street": "Straße",
+  "list.sep": ", ",
   "main.bodyguard": "Bodyguard",
   "main.bodyguard.died": "{guard} hat für dich eine Kugel gefangen.",
   "main.bodyguard.hurt": "{guard} wurde verletzt, als er dich gedeckt hat. In zwei Tagen zurück.",

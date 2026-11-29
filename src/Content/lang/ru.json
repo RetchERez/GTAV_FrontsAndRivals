@@ -100,6 +100,7 @@
   "data.styles.mixed": "Смешанный",
   "data.styles.smart": "Деловой",
   "data.styles.street": "Уличный",
+  "list.sep": ", ",
   "main.bodyguard": "Телохранитель",
   "main.bodyguard.died": "{guard} поймал пулю за тебя.",
   "main.bodyguard.hurt": "{guard} ранен, пока прикрывал тебя. Вернётся через два дня.",

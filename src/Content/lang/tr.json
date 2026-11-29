@@ -88,6 +88,7 @@
   "data.styles.mixed": "Karışık",
   "data.styles.smart": "Şık",
   "data.styles.street": "Sokak",
+  "list.sep": ", ",
   "main.bodyguard": "Fedai",
   "main.bodyguard.died": "{guard} senin için kurşun yedi.",
   "main.bodyguard.hurt": "{guard} seni korurken yaralandı. İki güne döner.",

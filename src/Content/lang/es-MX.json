@@ -92,6 +92,7 @@
   "data.styles.mixed": "Mixto",
   "data.styles.smart": "Elegante",
   "data.styles.street": "Callejero",
+  "list.sep": ", ",
   "main.bodyguard": "Guardaespaldas",
   "main.bodyguard.died": "{guard} se llevó una balpor ti.",
   "main.bodyguard.hurt": "{guard} salió herido cubriéndote. Regresa en dos días.",

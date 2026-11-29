@@ -1,0 +1,118 @@
+{
+  "brokerIntro": [
+    "Fronts & Rivals：StrawberryのHands On Car WashはDead Kingsが仕切ってる。見張りのソルジャーを片付ければ、お前の最初のフロントだ。{officeKeys}でオフィスを開け。"
+  ],
+  "brokerTip": [
+    "{area}の{front}は{crew}が押さえてる。ガードを片付けて入口を押さえりゃ、お前のもんだ。"
+  ],
+  "collapsed": [
+    "{crew}はトップが全滅した。しばらくはおとなしくしてるだろ。"
+  ],
+  "counterStrike": [
+    "{crew}はさっきの襲撃でソルジャーを使い潰した。今、連中の{front}は手薄だぞ。"
+  ],
+  "damaged": [
+    "{crew}に{front}を荒らされたが、まだウチのもんだ。片付くまで今夜の売上はなし。"
+  ],
+  "frontTaken": [
+    "{front}はお前のもんだ。{crew}が取り返しに来る前にガードを置いとけ。"
+  ],
+  "guardDied": [
+    "{guard}は{front}から生きて戻れなかった。",
+    "{front}で{guard}がやられた。",
+    "{guard}は{front}で倒れて、そのまま起きなかった。"
+  ],
+  "guardInjured": [
+    "{guard}が{front}でケガした。2日で戻る。"
+  ],
+  "held": [
+    "{guard}たちが{front}を守り切った。{crew}の犠牲は{lostPeople}だ。",
+    "{crew}は{front}を襲って、人数減らして帰ってった。{guard}の話じゃもう静かだってよ。",
+    "{front}はまだウチのもんだ。仕掛けてきた{crew}の犠牲は{lostPeople}。"
+  ],
+  "heldClean": [
+    "{crew}が{front}に来たけど、{guard}たちを見てすぐ引き返した。",
+    "{crew}は{front}の様子を見て、考え直したらしい。連中に死人はなし。",
+    "{crew}が{front}に乗りつけたけど、待ってる顔ぶれを見てまた走り去った。"
+  ],
+  "lastWarning": [
+    "最後の警告だ。",
+    "二度は言わねえぞ。",
+    "これが最後だ。消えろ。",
+    "あと一歩でも来てみろ。"
+  ],
+  "leaderDied": [
+    "{leader}が誰かを率いることは二度とない。",
+    "{leader}が{front}に近づいたのは、あれが最後だ。"
+  ],
+  "leaderEscaped": [
+    "{leader}に{front}から逃げられた。ケガして、キレて、顔を覚えてるぞ。"
+  ],
+  "lost": [
+    "{front}を奪われた。今は{leader}が仕切ってる。",
+    "{crew}に{front}を取られた。ウチの連中は控えに下がった。",
+    "{front}はもうダメだ。{leader}が自分の手下を入口に立たせてる。"
+  ],
+  "nemesisReturns": [
+    "お前は{scar}。けど俺は起き上がった。 - {leader}",
+    "覚えてるか？お前は{scar}。次は俺の番だ。 - {leader}",
+    "雨が降るたびに{front}のことがうずくんだよ。 - {leader}"
+  ],
+  "newBoss": [
+    "今は{leader}が{crew}を仕切ってる。何か見せつけたがるはずだ。"
+  ],
+  "promotion": [
+    "{guard_new}は{front}から生きて戻った。{crew}はそいつを幹部にした。",
+    "{crew}は空いた席を埋めた。今は{guard_new}が幹部だ。"
+  ],
+  "rebuilt": [
+    "{crew}が{leader}の下で復活した。前より小さいが、飢えてるぞ。"
+  ],
+  "taunt": [
+    "{front}の連中、別れの挨拶は済ませたか？ - {leader}",
+    "いい{front}じゃねえか。もったいねえな。 - {leader}",
+    "{front}には俺が直々に行く。ガードに逃げろって言っとけ。 - {leader}",
+    "{front}の明かりはつけとけよ。誰を撃つのか見ておきてえんだ。 - {leader}"
+  ],
+  "tauntAfterLoss": [
+    "今のは準備運動だ。 - {leader}",
+    "{front}じゃツイてただけだ。運はいつか尽きる。 - {leader}"
+  ],
+  "tauntAfterWin": [
+    "{front}、ありがとよ。 - {leader}",
+    "{front}は俺の手下が立ってる方が似合うな。 - {leader}"
+  ],
+  "turfGrab": [
+    "昨夜、{crew}が{area}の{front}に入り込んだ。誰も止めなかった。",
+    "今は{crew}の連中が{front}に立ってる。"
+  ],
+  "turfWar": [
+    "{crew}が{area}の{front}から{rival}を追い出した。",
+    "昨夜{area}で銃声だ。{front}は今{crew}のもんだ。"
+  ],
+  "warnCK": [
+    "ここはウチのシマだ。さっさと行け。",
+    "迷子か？引き返しな。",
+    "通りを間違えたな。今のうちに消えろ。",
+    "ここには誰も近づかせねえ。下がれ。"
+  ],
+  "warnIR": [
+    "Hellfireの縄張りだ。失せろ。",
+    "埋められる前に引き返せ。",
+    "誰も呼んでねえぞ。どけ。",
+    "これ以上来たら袋詰めで帰ることになるぞ。"
+  ],
+  "warnVS": [
+    "ここは私有の商売だ。帰った方がいい。",
+    "飛び込みはお断りだ。さようなら。",
+    "俺たちに目をつけられたくはないだろ。行け。",
+    "この話はお前が立ち去って終わりだ。"
+  ],
+  "warning": [
+    "噂じゃ{crew}が{front}を狙ってる。今夜だ。",
+    "気をつけろ。{crew}の車が{front}の周りをうろついてる。何か来るぞ。",
+    "{crew}の誰かが、{front}に何人置いてるか嗅ぎ回ってる。",
+    "いとこの話じゃ{crew}が武器を積み込んでる。狙いは{front}だ。",
+    "{crew}が{front}のことでデカい口叩いてる。客が来るぞ。"
+  ]
+}

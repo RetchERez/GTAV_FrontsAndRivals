@@ -829,10 +829,10 @@ namespace FrontsAndRivals.Core
                     Log.Write("Midnight: " + q.FullName + " quit over unpaid wages");
                     quit.Add(q.ShortName);
                 }
-                if (promoted.Count > 0) report.Add(Lang.T("main.midnight.promoted", "list", string.Join(", ", promoted.ToArray())));
+                if (promoted.Count > 0) report.Add(Lang.T("main.midnight.promoted", "list", string.Join(Lang.T("list.sep"), promoted.ToArray())));
                 if (quit.Count > 0)
                 {
-                    string q = Lang.T("main.midnight.quit", "list", string.Join(", ", quit.ToArray()));
+                    string q = Lang.T("main.midnight.quit", "list", string.Join(Lang.T("list.sep"), quit.ToArray()));
                     if (_notifier.Allows(NoteKind.Midnight)) report.Add(q); else _notifier.Send(NoteKind.Staff, Lang.T("main.office"), Lang.T("main.subject.unpaid"), q); // never missed
                 }
                 if (pay.Income == 0 && pay.Wages == 0)

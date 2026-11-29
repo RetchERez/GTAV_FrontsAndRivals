@@ -100,6 +100,7 @@
   "data.styles.mixed": "Mieszany",
   "data.styles.smart": "Elegancki",
   "data.styles.street": "Uliczny",
+  "list.sep": ", ",
   "main.bodyguard": "Ochroniarz",
   "main.bodyguard.died": "{guard} przyjął(-ęła) za ciebie kulkę.",
   "main.bodyguard.hurt": "{guard} oberwał(a), osłaniając cię. Wraca za dwa dni.",

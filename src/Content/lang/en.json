@@ -92,6 +92,7 @@
   "data.styles.mixed": "Mixed",
   "data.styles.smart": "Smart",
   "data.styles.street": "Street",
+  "list.sep": ", ",
   "main.bodyguard": "Bodyguard",
   "main.bodyguard.died": "{guard} took a bullet for you.",
   "main.bodyguard.hurt": "{guard} got hurt covering you. Back in two days.",

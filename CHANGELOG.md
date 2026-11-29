@@ -1,5 +1,18 @@
 # Changelog
 
+## 3.2.0 (unreleased)
+
+Languages:
+
+- Fronts & Rivals now speaks GTA's 13 languages plus Turkish: English, French, German, Italian, Spanish, Brazilian
+  Portuguese, Polish, Russian, Korean, Traditional Chinese, Japanese, Mexican Spanish, Simplified Chinese and Turkish
+- It follows the game's own language by default; pick another under The Office > Settings > Language or with Language=
+  in FrontsAndRivals.ini (Turkish, which GTA doesn't have, is picked there)
+- Crew texts, the Office, alerts, tips and the fight line are all translated; names of businesses, crews, people and
+  places stay in English, like the game itself
+- Translations are machine-assisted; corrections are welcome (see docs/TRANSLATING.md)
+- Anything not yet translated shows in English, never blank
+
 ## 3.1.0 (2026-11-27)
 
 Fixes from player reports:

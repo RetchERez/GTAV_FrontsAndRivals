@@ -92,6 +92,7 @@
   "data.styles.mixed": "Mixte",
   "data.styles.smart": "Classe",
   "data.styles.street": "Rue",
+  "list.sep": ", ",
   "main.bodyguard": "Garde du corps",
   "main.bodyguard.died": "{guard} a pris une balle pour toi.",
   "main.bodyguard.hurt": "{guard} s'est fait blesser en te couvrant. De retour dans deux jours.",

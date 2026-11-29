@@ -1,0 +1,118 @@
+{
+  "brokerIntro": [
+    "Fronts & Rivals：Dead Kings控制着Strawberry的Hands On Car Wash。干掉看着它的那几个打手，它就是你的第一个据点。按{officeKeys}打开办公室。"
+  ],
+  "brokerTip": [
+    "{crew}占着{area}的{front}。清掉他们的守卫，到门口占领，它就是你的了。"
+  ],
+  "collapsed": [
+    "{crew}上头已经没人了。他们会消停一阵子。"
+  ],
+  "counterStrike": [
+    "{crew}那一波把打手都耗光了。他们的{front}现在空得很。"
+  ],
+  "damaged": [
+    "{crew}把{front}砸了个稀烂，不过还在我们手里。今晚收拾店面，没进账。"
+  ],
+  "frontTaken": [
+    "{front}归你了。赶在{crew}回来抢之前派人守着。"
+  ],
+  "guardDied": [
+    "{guard}没能活着离开{front}。",
+    "我们在{front}折了{guard}。",
+    "{guard}在{front}倒下了，再也没起来。"
+  ],
+  "guardInjured": [
+    "{guard}在{front}挂了彩。两天后回来。"
+  ],
+  "held": [
+    "{guard}和兄弟们守住了{front}。{crew}折了{lostPeople}。",
+    "{crew}来打{front}，结果灰溜溜地回去了。{guard}说那边又安静了。",
+    "{front}还在我们手里，{crew}为了它折了{lostPeople}。"
+  ],
+  "heldClean": [
+    "{crew}冲着{front}来，看了一眼{guard}他们，就退回去了。",
+    "{crew}把{front}打量了一番，还是怂了。他们那边一个都没伤着。",
+    "{crew}开到{front}门口，一看谁在等着，又开走了。"
+  ],
+  "lastWarning": [
+    "最后警告。",
+    "我不会再说第二遍。",
+    "最后一次机会。走。",
+    "再往前一步试试。"
+  ],
+  "leaderDied": [
+    "{leader}再也带不了任何人了。",
+    "那是{leader}最后一次靠近{front}。"
+  ],
+  "leaderEscaped": [
+    "{leader}从{front}跑了。挂了彩，憋着火，还记住了你们的脸。"
+  ],
+  "lost": [
+    "我们丢了{front}。现在是{leader}在管。",
+    "{crew}拿下了{front}。我们的人退回后备了。",
+    "{front}没了。{leader}已经派自己的人看门了。"
+  ],
+  "nemesisReturns": [
+    "你{scar}。我又爬起来了。 - {leader}",
+    "还记得我吗？你{scar}。很快就轮到我了。 - {leader}",
+    "每次下雨，我都还能感觉到{front}。 - {leader}"
+  ],
+  "newBoss": [
+    "现在{crew}归{leader}管了。他们会想证明点什么。"
+  ],
+  "promotion": [
+    "{guard_new}从{front}全身而退。{crew}提拔他当了副手。",
+    "{crew}把空位补上了。{guard_new}现在是副手了。"
+  ],
+  "rebuilt": [
+    "{crew}在{leader}手下又重新拉起来了。人少了，但更饿了。"
+  ],
+  "taunt": [
+    "希望你在{front}的人已经道过别了。 - {leader}",
+    "{front}挺不错的。毁了就可惜了。 - {leader}",
+    "我要亲自去{front}。叫你的守卫快跑。 - {leader}",
+    "{front}的灯别关。我喜欢看清楚我打的是谁。 - {leader}"
+  ],
+  "tauntAfterLoss": [
+    "那只是热身。 - {leader}",
+    "你在{front}是走运了。运气总会用完的。 - {leader}"
+  ],
+  "tauntAfterWin": [
+    "谢了，{front}我收下了。 - {leader}",
+    "{front}换上我的人，看着顺眼多了。 - {leader}"
+  ],
+  "turfGrab": [
+    "{crew}昨晚占了{area}的{front}。没人拦他们。",
+    "{crew}已经派人进驻{front}了。"
+  ],
+  "turfWar": [
+    "{crew}把{rival}赶出了{area}的{front}。",
+    "{area}昨晚响了枪。{front}现在归{crew}了。"
+  ],
+  "warnCK": [
+    "这是我们的地盘。接着走。",
+    "迷路了？掉头。",
+    "走错街了，兄弟。趁还能走赶紧走。",
+    "谁也别想靠近这儿。退后。"
+  ],
+  "warnIR": [
+    "Hellfire的地盘。滚。",
+    "趁我们还没把你埋了，掉头。",
+    "没人请你来。走开。",
+    "再往前走，你就得装尸袋出去。"
+  ],
+  "warnVS": [
+    "私人生意。你最好离开。",
+    "我们不接待散客。再见。",
+    "你可不想引起我们的注意。走吧。",
+    "这场对话的结局是你走开。"
+  ],
+  "warning": [
+    "听说{crew}想要{front}。就今晚。",
+    "注意了。{crew}的车一直在{front}附近转悠。要出事了。",
+    "{crew}有人在打听你在{front}放了多少人。",
+    "我表哥说{crew}在囤家伙。他们的目标是{front}。",
+    "{crew}在放狠话说要拿{front}。等着有人上门吧。"
+  ]
+}

@@ -92,6 +92,7 @@
   "data.styles.mixed": "Misto",
   "data.styles.smart": "Elegante",
   "data.styles.street": "Strada",
+  "list.sep": ", ",
   "main.bodyguard": "Guardia del corpo",
   "main.bodyguard.died": "{guard} ha preso una pallottola al posto tuo.",
   "main.bodyguard.hurt": "Ferite per {guard} mentre ti copriva. Torna tra due giorni.",

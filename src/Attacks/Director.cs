@@ -503,7 +503,7 @@ namespace FrontsAndRivals.Attacks
             var lost = new List<string>();
             foreach (GuardState g in o.Dead) lost.Add(Lang.T("attack.raid.guardDead", "guard", g.ShortName));
             foreach (GuardState g in o.Injured) lost.Add(Lang.T("attack.raid.guardHurt", "guard", g.ShortName));
-            string cost = lost.Count == 0 ? Lang.T("attack.raid.everyoneBack") : Lang.T("attack.raid.casualties", "list", string.Join(", ", lost.ToArray()));
+            string cost = lost.Count == 0 ? Lang.T("attack.raid.everyoneBack") : Lang.T("attack.raid.casualties", "list", string.Join(Lang.T("list.sep"), lost.ToArray()));
             if (o.Won)
             {
                 Sounds.Play(Cue.FrontTaken);

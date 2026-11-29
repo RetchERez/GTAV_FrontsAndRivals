@@ -1,0 +1,118 @@
+{
+  "warning": [
+    "소문에 {crew} 놈들이 {front}을(를) 노린대. 오늘 밤에.",
+    "조심해. {crew} 차들이 계속 {front} 주변을 돌고 있어. 뭔가 온다.",
+    "{crew} 쪽 누가 {front}에 우리 애들 몇 명 있는지 캐묻고 다니더라.",
+    "사촌 말로는 {crew} 놈들이 무장하고 있대. 목표는 {front}이야.",
+    "{crew} 놈들이 {front} 얘기로 큰소리치고 있어. 손님 올 거야."
+  ],
+  "taunt": [
+    "{front}에 있는 네 애들, 작별 인사는 했길 바란다. - {leader}",
+    "{front}, 아담하고 좋네. 아깝게 됐어. - {leader}",
+    "{front}에 내가 직접 간다. 경비들한테 도망치라고 해. - {leader}",
+    "{front}에 불은 켜 둬. 누굴 치는지 보고 싶거든. - {leader}"
+  ],
+  "tauntAfterWin": [
+    "{front} 고맙다. - {leader}",
+    "{front}엔 우리 애들이 있는 게 더 어울려. - {leader}"
+  ],
+  "tauntAfterLoss": [
+    "그건 몸풀기였어. - {leader}",
+    "{front}에선 운이 좋았지. 운은 떨어지게 돼 있어. - {leader}"
+  ],
+  "heldClean": [
+    "{crew} 놈들이 {front}에 왔다가 {guard}랑 애들 보고는 그냥 물러났어.",
+    "{crew} 놈들이 {front}을(를) 훑어보더니 생각을 바꿨어. 그쪽은 다친 놈 하나 없어.",
+    "{crew} 놈들이 {front}에 몰려왔다가 누가 기다리는지 보고 그냥 차 돌렸어."
+  ],
+  "held": [
+    "{guard}랑 애들이 {front}을(를) 지켜냈어. {crew} 쪽 손실: {lostPeople}.",
+    "{crew} 놈들이 {front}을(를) 쳤다가 머릿수만 줄어서 돌아갔어. {guard} 말로는 다시 조용하대.",
+    "{front}은(는) 아직 우리 거야. {crew} 놈들은 그러다 {lostPeople} 잃었고."
+  ],
+  "lost": [
+    "{front}을(를) 뺏겼어. 이제 {leader}이(가) 거길 굴려.",
+    "{crew} 놈들이 {front}을(를) 가져갔어. 우리 애들은 대기조로 물러났어.",
+    "{front}은(는) 끝났어. {leader}이(가) 자기 애들을 문 앞에 세웠어."
+  ],
+  "damaged": [
+    "{crew} 놈들이 {front}을(를) 박살 냈는데, 아직 우리 거야. 치우는 동안 오늘 밤 수입은 없어."
+  ],
+  "guardDied": [
+    "{guard}, {front}에서 살아 나오지 못했어.",
+    "{front}에서 {guard}을(를) 잃었어.",
+    "{guard}, {front}에서 쓰러져서 다시 못 일어났어."
+  ],
+  "guardInjured": [
+    "{guard}이(가) {front}에서 다쳤어. 이틀 뒤에 돌아와."
+  ],
+  "leaderEscaped": [
+    "{leader}이(가) {front}에서 빠져나갔어. 다치고, 열 받고, 얼굴들 다 기억하고 있을 거야."
+  ],
+  "leaderDied": [
+    "{leader}은(는) 이제 아무도 못 이끌어.",
+    "{leader}이(가) {front} 근처에 온 건 그게 마지막이었어."
+  ],
+  "nemesisReturns": [
+    "넌 {scar}. 난 다시 일어났고. - {leader}",
+    "나 기억해? 넌 {scar}. 곧 내 차례다. - {leader}",
+    "비만 오면 아직도 {front} 생각이 나. - {leader}"
+  ],
+  "promotion": [
+    "{guard_new}이(가) {front}에서 살아 나왔어. {crew} 놈들이 간부로 올렸대.",
+    "{crew} 놈들이 빈자리를 채웠어. 이제 {guard_new}이(가) 간부야."
+  ],
+  "newBoss": [
+    "이제 {leader}이(가) {crew}을(를) 굴려. 뭔가 보여주고 싶어 할 거야."
+  ],
+  "collapsed": [
+    "{crew} 꼭대기엔 아무도 안 남았어. 한동안 조용할 거야."
+  ],
+  "rebuilt": [
+    "{crew} 놈들이 {leader} 밑에서 다시 일어났어. 작아졌지만 더 굶주렸어."
+  ],
+  "frontTaken": [
+    "{front}은(는) 이제 네 거야. {crew} 놈들이 되찾으러 오기 전에 경비 세워."
+  ],
+  "counterStrike": [
+    "{crew} 놈들이 그 공격에 애들을 다 소모했어. 지금 그쪽 {front}은(는) 허술해."
+  ],
+  "turfGrab": [
+    "어젯밤 {crew} 놈들이 {area}의 {front}에 들어갔어. 아무도 안 막았어.",
+    "이제 {front}엔 {crew} 애들이 있어."
+  ],
+  "turfWar": [
+    "{crew} 놈들이 {area}의 {front}에서 {rival} 놈들을 밀어냈어.",
+    "어젯밤 {area}에서 총소리 났어. 이제 {front}은(는) {crew} 거야."
+  ],
+  "brokerIntro": [
+    "Fronts & Rivals: Strawberry의 Hands On Car Wash는 Dead Kings 거야. 지키는 놈들 처치하면 네 첫 거점이 돼. {officeKeys}을(를) 누르면 사무실이 열려."
+  ],
+  "brokerTip": [
+    "{area}의 {front}은(는) {crew} 거야. 경비 쓸어버리고 문 앞에서 차지하면 네 거야."
+  ],
+  "warnCK": [
+    "여긴 우리 구역이야. 계속 걸어가.",
+    "길 잃었냐? 돌아가.",
+    "길 잘못 들었어. 갈 수 있을 때 가라.",
+    "여긴 아무도 못 들어와. 물러서."
+  ],
+  "warnIR": [
+    "Hellfire 구역이다. 꺼져.",
+    "묻히기 전에 돌아가.",
+    "아무도 널 안 불렀어. 비켜.",
+    "계속 오면 자루에 담겨 나가게 될 거다."
+  ],
+  "warnVS": [
+    "사적인 용무 중입니다. 가시는 게 좋겠네요.",
+    "예약 없인 안 받습니다. 안녕히 가세요.",
+    "저희 관심 끌고 싶진 않으실 텐데요. 가세요.",
+    "이 대화는 당신이 돌아서는 걸로 끝납니다."
+  ],
+  "lastWarning": [
+    "마지막 경고다.",
+    "두 번 말 안 해.",
+    "마지막 기회야. 꺼져.",
+    "한 발짝만 더 와 봐."
+  ]
+}

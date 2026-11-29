@@ -496,7 +496,7 @@ namespace FrontsAndRivals.UI
             NativeItem heatRow = Info(Lang.T("office.overview.heat.title"), heat, Rules.Heat.Label(heatNow));
             heatRow.Panel = new NativeStatsPanel(new NativeStatsInfo(Lang.T("office.stat.heat"), heatNow));
             AddListRow(heatRow, null, false);
-            AddListRow(Info(Lang.T("office.guards.title"), Lang.T("office.overview.guards.desc"), e.LivingCount() + (injured > 0 ? ", " + Lang.T("office.badge.hurt", "n", injured) : "")), null, false);
+            AddListRow(Info(Lang.T("office.guards.title"), Lang.T("office.overview.guards.desc"), e.LivingCount() + (injured > 0 ? Lang.T("list.sep") + Lang.T("office.badge.hurt", "n", injured) : "")), null, false);
             if (fallen > 0) AddListRow(Info(Lang.T("office.overview.fallen.title"), Lang.T("office.overview.fallen.desc"), fallen.ToString()), null, false);
         }
 
@@ -872,7 +872,7 @@ namespace FrontsAndRivals.UI
             CrewDef holder = _content.Crew(e.OwnerOf(def.Id));
             string shortNote = blocked == null && e.ShortHanded(def) ? " " + Lang.T("office.raid.shortHanded", "crew", holder != null ? holder.Name : Lang.T("office.raid.theCrew")) : "";
             string advice = odds < (int)(Rules.Raids.LongShot * 100) ? " " + Lang.T("office.raid.longShot") : "";
-            NativeItem raid = Row(Lang.T("office.raid.send.title"), blocked ?? Lang.T("office.raid.send.desc", "names", string.Join(", ", names.ToArray()), "odds", odds, "advice", advice, "short", shortNote),
+            NativeItem raid = Row(Lang.T("office.raid.send.title"), blocked ?? Lang.T("office.raid.send.desc", "names", string.Join(Lang.T("list.sep"), names.ToArray()), "odds", odds, "advice", advice, "short", shortNote),
                 blocked == null ? Lang.T("office.raid.oddsBadge", "odds", odds) : "");
             raid.Enabled = blocked == null;
             raid.Activated += (s, a) => Safe("raid", () =>
@@ -949,7 +949,7 @@ namespace FrontsAndRivals.UI
             if (fs.Armory) owned.Add(UpgradeLabel("Armory"));
             if (owned.Count > 0)
             {
-                NativeItem have = Info(Lang.T("office.upgrades.title"), Lang.T("office.upgrades.installed", "list", string.Join(", ", owned.ToArray())),
+                NativeItem have = Info(Lang.T("office.upgrades.title"), Lang.T("office.upgrades.installed", "list", string.Join(Lang.T("list.sep"), owned.ToArray())),
                     Lang.T("office.ofTotal", "n", owned.Count, "total", Math.Max(owned.Count, Economy.UpgradeSlots(def.Tier))));
                 have.Enabled = false;
                 _detail.Add(have);
@@ -1183,7 +1183,7 @@ namespace FrontsAndRivals.UI
         private static NativeItem MemberRow(CrewMember m, string role)
         {
             string last = m.Log.Count > 0 ? " " + m.Log[m.Log.Count - 1] : "";
-            string scars = m.Scars.Count > 0 ? ", " + Lang.Plural("office.member.scars", m.Scars.Count) : "";
+            string scars = m.Scars.Count > 0 ? Lang.T("list.sep") + Lang.Plural("office.member.scars", m.Scars.Count) : "";
             return Info(m.DisplayName, Lang.T("office.member.desc", "role", role, "trait", m.LeaderTrait, "rep", m.Rep, "scars", scars, "last", last), Lang.T("office.member.badge", "role", role, "rep", m.Rep));
         }
 
