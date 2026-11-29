@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using FrontsAndRivals.Data;
+using FrontsAndRivals.Core;
 
 namespace FrontsAndRivals.UI
 {
@@ -20,7 +21,7 @@ namespace FrontsAndRivals.UI
         public static string OfficeKeys(bool plain)
         {
             string key = OfficeKey != null ? OfficeKey() : null;
-            if (plain) return "RB + D-pad Left" + (key != null ? " (" + key + " on keyboard)" : "");
+            if (plain) return key != null ? Lang.T("ui.tips.officeKeysPlusKey", "key", key) : Lang.T("ui.tips.officeKeys");
             bool pad = false;
             try { pad = GTA.Game.LastInputMethod == GTA.InputMethod.GamePad; } catch { }
             if (pad || key == null) return "~INPUT_FRONTEND_RB~ + ~INPUT_FRONTEND_LEFT~";
@@ -37,12 +38,12 @@ namespace FrontsAndRivals.UI
         {
             switch (t)
             {
-                case Tip.Office: return "This is the Office. ~INPUT_FRONTEND_ACCEPT~ opens a section, ~INPUT_FRONTEND_CANCEL~ goes back. Fronts lists every business, Guards your people, Hire Recruits today's new faces.";
-                case Tip.Posting: return "New hires wait in the reserve. Open one of your fronts and choose Fill Empty Posts, or pick a post on the guard's own page.";
-                case Tip.Attack: return "One of your fronts is under attack. Your guards hold for a few minutes (the timer, bottom right): get there to fight beside them, or leave it to them.";
-                case Tip.BuyAtDoor: return "Clear a rival front's soldiers, then stand at the door to claim it.";
-                case Tip.Warned: return "Rival crews usually warn you before they shoot. Walk away, or start the fight on your terms. Crouch and stay out of sight to get closer before they notice you. Settings > How It Works explains it all.";
-                case Tip.Bodyguard: return "Your bodyguard follows you everywhere, even into your car. Untick Bodyguard on their page to send them back to their post.";
+                case Tip.Office: return Lang.T("ui.tips.office");
+                case Tip.Posting: return Lang.T("ui.tips.posting");
+                case Tip.Attack: return Lang.T("ui.tips.attack");
+                case Tip.BuyAtDoor: return Lang.T("ui.tips.buyAtDoor");
+                case Tip.Warned: return Lang.T("ui.tips.warned");
+                case Tip.Bodyguard: return Lang.T("ui.tips.bodyguard");
                 default: return "";
             }
         }

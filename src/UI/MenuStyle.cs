@@ -6,6 +6,7 @@ using GTA;
 using LemonUI.Elements;
 using LemonUI.Menus;
 using LemonUI.Scaleform;
+using FrontsAndRivals.Core;
 
 namespace FrontsAndRivals.UI
 {
@@ -45,9 +46,9 @@ namespace FrontsAndRivals.UI
         {
             Banner(m, m.Width);
             m.Buttons.Clear();
-            m.Buttons.Add(new InstructionalButton("Select", Control.FrontendAccept));
-            m.Buttons.Add(new InstructionalButton("Back", Control.FrontendCancel));
-            if (hasLists) m.Buttons.Add(new InstructionalButton("Change", Control.FrontendRight));
+            m.Buttons.Add(new InstructionalButton(Lang.T("ui.menu.select"), Control.FrontendAccept));
+            m.Buttons.Add(new InstructionalButton(Lang.T("ui.menu.back"), Control.FrontendCancel));
+            if (hasLists) m.Buttons.Add(new InstructionalButton(Lang.T("ui.menu.change"), Control.FrontendRight));
         }
     }
 }

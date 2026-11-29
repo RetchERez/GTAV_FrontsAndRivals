@@ -555,7 +555,7 @@ namespace FrontsAndRivals.Spawn
             f.BackupCarModel.Request();
             if (crew.Models != null) foreach (string m in crew.Models) new Model(m).Request(); // fallback looks, if outfits are missing
             f.BackupAt = Game.GameTime + StreamRules.BackupDelayMs;
-            GTA.UI.Screen.ShowSubtitle("They've called for backup.", 4000);
+            GTA.UI.Screen.ShowSubtitle(Lang.T("spawn.streamer.backup"), 4000);
             Log.Write("Streamer: " + f.Def.Id + " called for backup after a car kill");
         }
 

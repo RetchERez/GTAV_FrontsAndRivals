@@ -216,6 +216,8 @@ namespace FrontsAndRivals.Attacks
                 _stage = Stage.Driving;
                 _started = Game.GameTime;
                 _lastIntegrityTick = Game.GameTime;
+                _attackersBar.Title = Lang.T("attack.live.barAttackers");
+                _integrityBar.Title = Lang.T("attack.live.barFront");
                 _bars.Visible = true;
                 return null;
             }
@@ -464,7 +466,7 @@ namespace FrontsAndRivals.Attacks
                 foreach (Ped p in _attackers)
                     if (p != null && p.Exists() && !p.IsDead && !Fleeing(p) && !runners.Contains(p)) runners.Add(p);
                 if (_leader != null && runners.Contains(_leader)) { _leaderFleeing = true; _leaderFleeStart = Game.GameTime; }
-                GTA.UI.Screen.ShowSubtitle(_crew.Name + " are breaking. They're running.", 4000);
+                GTA.UI.Screen.ShowSubtitle(Lang.T("attack.live.breaking", "crew", _crew.Name), 4000);
                 Log.Write("LiveDefense: outnumbered, the rest broke and ran");
             }
             if (runners.Count == 0) return;
@@ -664,7 +666,7 @@ namespace FrontsAndRivals.Attacks
         /// <summary>Every tick: draw the timer bars.</summary>
         public void Draw()
         {
-            if (_bars.Visible) UI.FightHud.Draw("ATTACKERS " + _attackersBar.Info + "      FRONT " + (int)System.Math.Round(_integrityBar.Progress) + "%");
+            if (_bars.Visible) UI.FightHud.Draw(Lang.T("attack.live.hud", "count", _attackersBar.Info, "pct", (int)System.Math.Round(_integrityBar.Progress)));
         }
 
         /// <summary>The bars sit where GTA writes the vehicle name, area name, vehicle class and street name: hide those

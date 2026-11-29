@@ -2,6 +2,7 @@
 // The mirror of the crews' attacks on you, decided by the same guard rules. Pure: no game calls, unit-tested.
 using System;
 using System.Collections.Generic;
+using FrontsAndRivals.Core;
 using FrontsAndRivals.Data;
 
 namespace FrontsAndRivals.Rules
@@ -100,7 +101,7 @@ namespace FrontsAndRivals.Rules
             double power = TeamPower(records, hour), defense = FrontDefense(crewDef, def, soldiers, s.Heat) * Difficulty.Strength(s.Difficulty);
             o.Won = soldiers == 0 || rng.NextDouble() < WinChance(power, defense);
             double r = power + defense <= 0 ? 0.5 : defense / (power + defense);
-            string where = "the raid on the " + def.ShortName;
+            string where = Lang.T("world.raids.where", "front", def.ShortName);
 
             foreach (GuardState g in team)
             {
@@ -112,7 +113,7 @@ namespace FrontsAndRivals.Rules
                 if (roll < death)
                 {
                     empire.GuardDown(g, where, permanentDeath, nowMs, recoveryMs);
-                    if (permanentDeath) { o.Dead.Add(g); s.Memorial.Add(g.FullName + ", " + Economy.RankName((Rank)g.Rank) + ", fell in " + where); }
+                    if (permanentDeath) { o.Dead.Add(g); s.Memorial.Add(Lang.T("world.raids.memorial", "name", g.FullName, "rank", Economy.RankName((Rank)g.Rank), "where", where)); }
                     else o.Injured.Add(g);
                 }
                 else if (roll < death + injury) { empire.GuardDown(g, where, false, nowMs, recoveryMs); o.Injured.Add(g); }
@@ -135,7 +136,7 @@ namespace FrontsAndRivals.Rules
             else
             {
                 Nemesis.AddGrudge(crew, Nemesis.GrudgeRepelled);
-                crew.LastMove = "Beat off your raid on the " + def.ShortName;
+                crew.LastMove = Lang.T("world.raids.lastMove.beatOff", "front", def.ShortName);
             }
             return o;
         }

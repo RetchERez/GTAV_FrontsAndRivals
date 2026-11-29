@@ -136,6 +136,15 @@ namespace FrontsAndRivals.Data
         public List<CrewDef> Crews = new List<CrewDef>();
         public LineBook Lines = new LineBook();
 
+        /// <summary>Crew lines: English (lines.json), with the current language's lang/lines.<code>.json laid over it
+        /// moment by moment. Called again when the language changes.</summary>
+        public void LoadLines()
+        {
+            Lines = LineBook.Load(Path.Combine(_dir, "lines.json"), _log);
+            string loc = Path.Combine(_dir, "lang", "lines." + FrontsAndRivals.Core.Lang.Current + ".json");
+            if (FrontsAndRivals.Core.Lang.Current != "en" && File.Exists(loc)) Lines.Over(LineBook.Load(loc, _log));
+        }
+
         public CrewDef Crew(string id)
         {
             for (int i = 0; i < Crews.Count; i++) if (Crews[i].Id == id) return Crews[i];
@@ -202,7 +211,7 @@ namespace FrontsAndRivals.Data
             if (Crews.Count == 0) { _log("Content: crews.json missing or empty, using built-in crews"); Crews = DefaultCrews(); }
             // One source for every crew icon (fronts, soldiers, street crews, attackers): the crew colour table.
             foreach (CrewDef c in Crews) c.BlipColor = CrewColors.Get(CrewColors.ForCrew(c.Id)).Blip;
-            Lines = LineBook.Load(Path.Combine(_dir, "lines.json"), _log);
+            LoadLines();
 
             int scouted = 0;
             foreach (FrontDef f in Fronts) if (f.IsScouted) scouted++;

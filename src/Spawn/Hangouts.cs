@@ -242,7 +242,7 @@ namespace FrontsAndRivals.Spawn
                             Blip b = ped.AddBlip();
                             b.Color = crew != null ? (BlipColor)crew.BlipColor : BlipColor.Red;
                             b.Scale = 0.6f;
-                            b.Name = crew != null ? crew.Name : "Crew";
+                            b.Name = crew != null ? crew.Name : Lang.T("spawn.crewFallback");
                         }
                     }
                     catch (Exception ex) { Log.Error("Clash blip", ex); }

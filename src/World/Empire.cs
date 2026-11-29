@@ -1,6 +1,7 @@
 // Fronts & Rivals: fronts and guards as data (the "Data" simulation tier). Pure: no game calls, unit-tested.
 using System;
 using System.Collections.Generic;
+using FrontsAndRivals.Core;
 using FrontsAndRivals.Data;
 
 namespace FrontsAndRivals.Rules
@@ -250,14 +251,14 @@ namespace FrontsAndRivals.Rules
         /// <summary>Why a raid on this front can't go ahead, or null if it can.</summary>
         public string RaidBlocked(FrontDef def)
         {
-            if (def == null) return "Unknown front.";
+            if (def == null) return Lang.T("world.empire.raidBlocked.unknownFront");
             string owner = OwnerOf(def.Id);
-            if (!Owners.IsCrew(owner)) return "Only fronts held by a rival crew can be raided.";
-            if (_s.Raid != null) return "A raid is already under way.";
-            if (_s.Day <= _s.LastRaidDay) return "Your people are regrouping after today's raid. One raid a day: next after midnight.";
-            if (Attacks.DugIn(_s, Find(def.Id))) return "They only just took it and they're dug in. After midnight.";
-            if (!Trusted(def)) return "Too big to take yet: hold " + Economy.TrustNeeded(def.Tier) + " fronts first.";
-            if (RaidTeam().Count == 0) return "Nobody in the reserve to send. Raids use guards who aren't standing a post.";
+            if (!Owners.IsCrew(owner)) return Lang.T("world.empire.raidBlocked.notCrew");
+            if (_s.Raid != null) return Lang.T("world.empire.raidBlocked.underWay");
+            if (_s.Day <= _s.LastRaidDay) return Lang.T("world.empire.raidBlocked.oneADay");
+            if (Attacks.DugIn(_s, Find(def.Id))) return Lang.T("world.empire.raidBlocked.dugIn");
+            if (!Trusted(def)) return Lang.Plural("world.empire.raidBlocked.tooBig", Economy.TrustNeeded(def.Tier));
+            if (RaidTeam().Count == 0) return Lang.T("world.empire.raidBlocked.noTeam");
             return null;
         }
 
@@ -282,7 +283,7 @@ namespace FrontsAndRivals.Rules
 
         /// <summary>What to do next, for the top of the Office (like the game's own objective text). Title, a line of
         /// explanation, and the front it's about (or null). Most urgent first.</summary>
-        public sealed class Hint { public string Title, Text, FrontId; }
+        public sealed class Hint { public string Title, Text, FrontId, Kind; } // Kind: "hire", "arm", "post" or null, for where the Office row goes
 
         public Hint NextStep(bool raidsOn)
         {
@@ -290,28 +291,28 @@ namespace FrontsAndRivals.Rules
             if (a != null && a.Phase != AttackPhase.Warning)
             {
                 FrontDef af = _content.Front(a.Front);
-                return new Hint { Title = "Defend the " + (af != null ? af.ShortName : "front"), Text = "It's under attack right now. Get there before your people break.", FrontId = a.Front };
+                return new Hint { Title = Lang.T("world.empire.hint.defend.title", "front", af != null ? af.ShortName : Lang.T("world.empire.hint.defend.anyFront")), Text = Lang.T("world.empire.hint.defend.text"), FrontId = a.Front };
             }
             if (OwnedCount() == 0)
             {
                 foreach (FrontDef d in _content.Fronts)
                     if (d.Starter && Owners.IsCrew(OwnerOf(d.Id)))
-                        return new Hint { Title = "Take the " + d.ShortName, Text = "Only a few soldiers with pistols and bats watch it in " + d.Area + ". Take them out and it's yours, then hire people to guard it.", FrontId = d.Id };
-                return new Hint { Title = "Take a front", Text = "Clear a rival crew's soldiers at one of their small fronts and claim the door.", FrontId = null };
+                        return new Hint { Title = Lang.T("world.empire.hint.takeStarter.title", "front", d.ShortName), Text = Lang.T("world.empire.hint.takeStarter.text", "area", d.Area), FrontId = d.Id };
+                return new Hint { Title = Lang.T("world.empire.hint.takeAny.title"), Text = Lang.T("world.empire.hint.takeAny.text"), FrontId = null };
             }
             List<GuardState> free = FreeGuards();
             foreach (FrontDef d in _content.Fronts)
                 if (PlayerOwns(d.Id) && EmptyPosts(d.Id) > 0 && free.Count > 0)
-                    return new Hint { Title = "Post guards at the " + d.ShortName, Text = EmptyPosts(d.Id) + " empty post(s). Open it and choose Fill Empty Posts.", FrontId = d.Id };
+                    return new Hint { Title = Lang.T("world.empire.hint.post.title", "front", d.ShortName), Text = Lang.Plural("world.empire.hint.post.text", EmptyPosts(d.Id)), FrontId = d.Id, Kind = "post" };
             int empty = 0;
             foreach (FrontDef d in _content.Fronts) if (PlayerOwns(d.Id)) empty += EmptyPosts(d.Id);
             if (empty > 0 && _s.Offers.Count > 0)
-                return new Hint { Title = "Hire recruits", Text = empty + " post(s) stand empty. Today's recruits are in Hire Recruits.", FrontId = null };
+                return new Hint { Title = Lang.T("world.empire.hint.hire.title"), Text = Lang.Plural("world.empire.hint.hire.text", empty), FrontId = null, Kind = "hire" };
             foreach (FrontDef d in _content.Fronts)
                 if (PlayerOwns(d.Id) && ArmFrontPrice(d.Id) > 0)
                     foreach (GuardState g in _s.Guards)
                         if (g.Front == d.Id && g.Weapon == (int)Weapon.Knife)
-                            return new Hint { Title = "Arm the " + d.ShortName, Text = "Guards there only have knives. Open it and choose Arm This Front.", FrontId = d.Id };
+                            return new Hint { Title = Lang.T("world.empire.hint.arm.title", "front", d.ShortName), Text = Lang.T("world.empire.hint.arm.text"), FrontId = d.Id, Kind = "arm" };
             if (raidsOn && _s.Raid == null)
             {
                 FrontDef best = null;
@@ -319,12 +320,12 @@ namespace FrontsAndRivals.Rules
                 foreach (FrontDef d in _content.Fronts)
                     if (RaidBlocked(d) == null) { double o = RaidOdds(d, 12); if (o > bestOdds) { bestOdds = o; best = d; } }
                 if (best != null && bestOdds >= 0.5)
-                    return new Hint { Title = "Raid the " + best.ShortName, Text = "About " + (int)Math.Round(bestOdds * 100) + "% with your reserve. Open it and choose Send a Crew, or go and take it yourself.", FrontId = best.Id };
+                    return new Hint { Title = Lang.T("world.empire.hint.raid.title", "front", best.ShortName), Text = Lang.T("world.empire.hint.raid.text", "odds", (int)Math.Round(bestOdds * 100)), FrontId = best.Id };
             }
             int held = OwnedCount();
-            if (held < 3) return new Hint { Title = "Grow to 3 fronts", Text = "Holding 3 lets you take mid-size fronts. Take the crews' small fronts.", FrontId = null };
-            if (held < 8) return new Hint { Title = "Grow to 8 fronts", Text = "Holding 8 opens the biggest businesses: clubs, factories and depots.", FrontId = null };
-            return new Hint { Title = "Hold the city", Text = "Keep your fronts staffed and armed. The crews never stay gone for long.", FrontId = null };
+            if (held < 3) return new Hint { Title = Lang.T("world.empire.hint.grow3.title"), Text = Lang.T("world.empire.hint.grow3.text"), FrontId = null };
+            if (held < 8) return new Hint { Title = Lang.T("world.empire.hint.grow8.title"), Text = Lang.T("world.empire.hint.grow8.text"), FrontId = null };
+            return new Hint { Title = Lang.T("world.empire.hint.hold.title"), Text = Lang.T("world.empire.hint.hold.text"), FrontId = null };
         }
 
         /// <summary>The car wash crew: take the car wash as your first front and two of its workers sign on, already on

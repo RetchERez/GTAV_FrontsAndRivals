@@ -13,6 +13,7 @@ static class CoreTests
         FailureWindowTests();
         FreeRoamTests();
         LangTests();
+        LangFileTests();
         SchedulerTests();
         RngTests();
         ConfigTests();
@@ -39,6 +40,78 @@ static class CoreTests
         string p = Lang.Pseudo("Raid on the {front}, ~r~now~s~.");
         T.True("The pseudo-language is longer and accented, and keeps gaps and colour codes", p.Length > 30 && p.Contains("{front}") && p.Contains("~r~") && p.Contains("Ràîd"));
         T.True("Gap names can be compared across languages", string.Join(",", Lang.Gaps("{b} and {a}").ToArray()) == "a,b");
+        Program.LoadEnglish();
+    }
+
+    static string Root()
+    {
+        string dir = System.AppDomain.CurrentDomain.BaseDirectory;
+        while (dir != null && !System.IO.Directory.Exists(System.IO.Path.Combine(dir, "src", "Content", "lang"))) dir = System.IO.Path.GetDirectoryName(dir);
+        return dir;
+    }
+
+    static void LangFileTests()
+    {
+        T.Section("Language files");
+        string root = Root();
+        string langDir = System.IO.Path.Combine(root, "src", "Content", "lang");
+        var en = Lang.Read(System.IO.Path.Combine(langDir, "en.json"));
+        T.True("English has every line (over 500)", en.Count > 500);
+
+        // Every language file: only keys English has, the same {gaps}, and GTA's ~codes~ in the same order.
+        var codeRx = new System.Text.RegularExpressions.Regex("~[a-zA-Z_]+~");
+        foreach (string f in System.IO.Directory.GetFiles(langDir, "*.json"))
+        {
+            string code = System.IO.Path.GetFileNameWithoutExtension(f);
+            if (code == "en") continue;
+            var tr = Lang.Read(f);
+            var bad = new System.Collections.Generic.List<string>();
+            foreach (var kv in tr)
+            {
+                string baseKey = kv.Key;
+                foreach (string form in new[] { ".one", ".few", ".many", ".other" })
+                    if (kv.Key.EndsWith(form)) { baseKey = kv.Key.Substring(0, kv.Key.Length - form.Length) + ".other"; break; }
+                string enText;
+                if (!en.TryGetValue(kv.Key, out enText) && !en.TryGetValue(baseKey, out enText)) { bad.Add(kv.Key + " (not in English)"); continue; }
+                var g1 = Lang.Gaps(enText); var g2 = Lang.Gaps(kv.Value);
+                g1.Remove("n"); g2.Remove("n"); // a one-form may write the number out
+                if (string.Join(",", new System.Collections.Generic.HashSet<string>(g1).OrderBy(x => x)) != string.Join(",", new System.Collections.Generic.HashSet<string>(g2).OrderBy(x => x))) bad.Add(kv.Key + " (gaps)");
+                if (string.Join("", codeRx.Matches(enText).Cast<System.Text.RegularExpressions.Match>().Select(m => m.Value).Where(c => c != "~n~"))
+                    != string.Join("", codeRx.Matches(kv.Value).Cast<System.Text.RegularExpressions.Match>().Select(m => m.Value).Where(c => c != "~n~"))) bad.Add(kv.Key + " (~codes~)");
+            }
+            T.True(code + ".json: every line has English's gaps and colour codes" + (bad.Count > 0 ? ": " + string.Join("; ", bad.Take(8)) : ""), bad.Count == 0);
+            T.True(code + ".json is one of the 14 languages", Lang.Codes.Contains(code));
+        }
+
+        // The code: every Lang.T / Lang.Plural with a written key must find it in English.
+        var keyRx = new System.Text.RegularExpressions.Regex(@"Lang\.(T|Plural)\(""([a-zA-Z0-9_.]+)""");
+        var missing = new System.Collections.Generic.List<string>();
+        var leftovers = new System.Collections.Generic.List<string>();
+        // Display calls that must never get a sentence written in the code.
+        var shown = new System.Text.RegularExpressions.Regex(@"(Notification\.Show|ShowHelpText|ShowSubtitle|Notifier\.Post|new NativeItem|new NativeListItem<[^>]+>|new NativeCheckboxItem|new NativeSubmenuItem|FightHud\.Draw|Banners\.\w+)\(\s*""[^""]*[A-Za-z]{2}");
+        foreach (string f in System.IO.Directory.GetFiles(System.IO.Path.Combine(root, "src"), "*.cs", System.IO.SearchOption.AllDirectories))
+        {
+            string rel = f.Substring(root.Length + 1).Replace('\\', '/');
+            if (rel.Contains("/Dev/") || rel.Contains("/obj/") || rel.Contains("/bin/")) continue;
+            string text = System.IO.File.ReadAllText(f);
+            foreach (System.Text.RegularExpressions.Match m in keyRx.Matches(text))
+            {
+                string k = m.Groups[2].Value;
+                if (k.EndsWith(".")) continue; // built from parts
+                bool ok = m.Groups[1].Value == "T" ? en.ContainsKey(k) : en.ContainsKey(k + ".other") && en.ContainsKey(k + ".one");
+                if (!ok) missing.Add(rel + ": " + k);
+            }
+            int ln = 0;
+            foreach (string line in text.Split('\n'))
+            {
+                ln++;
+                string t = line.Trim();
+                if (t.StartsWith("//") || line.Contains("Log.") || line.Contains("DevNotice")) continue;
+                if (shown.IsMatch(line)) leftovers.Add(rel + ":" + ln);
+            }
+        }
+        T.True("Every key the code asks for is in English" + (missing.Count > 0 ? ": " + string.Join("; ", missing.Take(8)) : ""), missing.Count == 0);
+        T.True("No menu row, notification, help text or subtitle has its text written in the code" + (leftovers.Count > 0 ? ": " + string.Join("; ", leftovers.Take(10)) : ""), leftovers.Count == 0);
     }
 
     static void FreeRoamTests()

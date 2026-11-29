@@ -106,7 +106,7 @@ namespace FrontsAndRivals.Spawn
                 CrewColor c = CrewColors.Get(CrewColors.ForCrew(crewId));
                 string line = content.Lines.Pick(new Random(Game.GameTime), moment, null);
                 if (string.IsNullOrEmpty(line)) return;
-                GTA.UI.Screen.ShowSubtitle((c != null ? c.Text : "") + (cd != null ? cd.Name : "Crew") + ":~s~ " + line, 4000);
+                GTA.UI.Screen.ShowSubtitle((c != null ? c.Text : "") + Lang.T("spawn.watch.say", "crew", cd != null ? cd.Name : Lang.T("spawn.crewFallback"), "line", line), 4000);
                 if (moment.StartsWith("warn", StringComparison.Ordinal)) Tips.Show(Tip.Warned);
             }
             catch (Exception ex) { Log.Error("Warning line", ex); }
@@ -122,7 +122,7 @@ namespace FrontsAndRivals.Spawn
                     Blip b = p.AddBlip();
                     b.Color = cd != null ? (BlipColor)cd.BlipColor : BlipColor.Red;
                     b.Scale = 0.7f;
-                    b.Name = cd != null ? cd.Name : "Crew";
+                    b.Name = cd != null ? cd.Name : Lang.T("spawn.crewFallback");
                 }
             }
             catch (Exception ex) { Log.Error("Crew blip", ex); }

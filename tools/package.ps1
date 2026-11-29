@@ -14,6 +14,8 @@ New-Item -ItemType Directory -Force (Join-Path $stage 'scripts\FrontsAndRivals')
 Copy-Item (Join-Path $bin 'FrontsAndRivals.dll') (Join-Path $stage 'scripts')
 Copy-Item (Join-Path $src 'FrontsAndRivals.ini') (Join-Path $stage 'scripts')
 Copy-Item (Join-Path $src 'Content\*.json') (Join-Path $stage 'scripts\FrontsAndRivals')
+New-Item -ItemType Directory -Force (Join-Path $stage 'scripts\FrontsAndRivals\lang') | Out-Null
+Copy-Item (Join-Path $src 'Content\lang\*.json') (Join-Path $stage 'scripts\FrontsAndRivals\lang')
 # One readme for players: README.txt with the whole version history from CHANGELOG.md added at the end, built here
 # every time so the two can never drift apart. (README.md and CHANGELOG.md are for the GitHub page only.)
 function Format-Wrapped([string]$text, [string]$first, [string]$rest, [int]$width) {

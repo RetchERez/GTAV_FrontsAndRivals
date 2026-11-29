@@ -3,6 +3,7 @@
 // dead lieutenants are replaced by promoted survivors; a crew with no leaders goes quiet, then rebuilds.
 using System;
 using System.Collections.Generic;
+using FrontsAndRivals.Core;
 using FrontsAndRivals.Data;
 
 namespace FrontsAndRivals.Rules
@@ -114,16 +115,16 @@ namespace FrontsAndRivals.Rules
         /// Furious or Vendetta, or calming back down below Furious.</summary>
         public static string AngerChangeText(string crewName, int before, int after)
         {
-            if (after > before && after == 2) return crewName + " are furious with you. Expect them to come for your fronts.";
-            if (after > before && after == 3) return crewName + " want you dead. Their soldiers won't bother warning you.";
-            if (after < before && before >= 2 && after <= 1) return crewName + " have calmed down. For now.";
+            if (after > before && after == 2) return Lang.T("world.nemesis.furious", "crew", crewName);
+            if (after > before && after == 3) return Lang.T("world.nemesis.vendetta", "crew", crewName);
+            if (after < before && before >= 2 && after <= 1) return Lang.T("world.nemesis.calmed", "crew", crewName);
             return null;
         }
 
         /// <summary>How a crew feels about you, in words: Calm, Angry, Furious or Vendetta.</summary>
         public static string AngerLabel(int grudge)
         {
-            return grudge < 25 ? "Calm" : grudge < 50 ? "Angry" : grudge < 70 ? "Furious" : "Vendetta"; // Vendetta = the short fuse (WatchRules.HotHeat)
+            return grudge < 25 ? Lang.T("world.nemesis.anger.calm") : grudge < 50 ? Lang.T("world.nemesis.anger.angry") : grudge < 70 ? Lang.T("world.nemesis.anger.furious") : Lang.T("world.nemesis.anger.vendetta"); // Vendetta = the short fuse (WatchRules.HotHeat)
         }
 
         public static void AddGrudge(CrewState c, int amount)
@@ -150,11 +151,31 @@ namespace FrontsAndRivals.Rules
         {
             if (leader == null) return;
             leader.Rep += 2;
-            leader.AddLog("Took the " + frontName + " from your outfit.");
+            leader.AddLog(Lang.T("world.nemesis.log.tookFront", "front", frontName));
         }
 
         /// <summary>The crew lost an auto-resolved fight: the leader escapes (70%, Cautious 90%) with +1 rep and a scar,
         /// or dies. Returns true if they died.</summary>
+        /// <summary>Scars are stored in English (the save stays the same in every language) and read back here.</summary>
+        public const string ScarAt = "put me down at the ", ScarRan = "ran from the ";
+
+        public static string ScarFront(string scar)
+        {
+            if (scar == null) return null;
+            if (scar.StartsWith(ScarAt)) return scar.Substring(ScarAt.Length);
+            if (scar.StartsWith(ScarRan)) return scar.Substring(ScarRan.Length);
+            return scar;
+        }
+
+        /// <summary>A scar in the player's language, for the leader's texts.</summary>
+        public static string ScarText(string scar)
+        {
+            if (scar == null) return null;
+            if (scar.StartsWith(ScarAt)) return Lang.T("world.nemesis.scar", "front", ScarFront(scar));
+            if (scar.StartsWith(ScarRan)) return Lang.T("world.nemesis.scarRan", "front", ScarFront(scar));
+            return scar;
+        }
+
         public static bool LeaderLost(CrewMember leader, string frontName, Random rng, long nowMs)
         {
             if (leader == null) return false;
@@ -162,14 +183,14 @@ namespace FrontsAndRivals.Rules
             if (rng.NextDouble() < escape)
             {
                 leader.Rep += 1;
-                string scar = "put me down at the " + frontName;
+                string scar = ScarAt + frontName; // saved data in English; ScarText translates it when a text quotes it
                 leader.Scars.Add(scar);
-                leader.AddLog("Escaped a beating at the " + frontName + ".");
+                leader.AddLog(Lang.T("world.nemesis.log.escaped", "front", frontName));
                 leader.ReturnTextAt = nowMs + ReturnTextDelayMs;
                 return false;
             }
             leader.Alive = false;
-            leader.AddLog("Died at the " + frontName + ".");
+            leader.AddLog(Lang.T("world.nemesis.log.died", "front", frontName));
             return true;
         }
 
@@ -215,7 +236,7 @@ namespace FrontsAndRivals.Rules
                     return events;
                 }
                 heir.Role = MemberRole.Boss;
-                heir.AddLog("Took over " + crewName + ".");
+                heir.AddLog(Lang.T("world.nemesis.log.tookOver", "crew", crewName));
                 crew.QuietUntilDay = Math.Max(crew.QuietUntilDay, day + ShakenDays); // shaken while the new boss takes over
                 events.Add(Ev("newBoss", "leader", heir.DisplayName, "crew", crewName));
             }
@@ -274,7 +295,7 @@ namespace FrontsAndRivals.Rules
             } while (NameTaken(s, m.First, m.Last) && ++tries < 12);
             // Half go by a street name. the Vinewood Elite never do.
             m.Nick = def.Id == "VS" || rng.NextDouble() >= CrewNickChance ? "" : CrewNicks[rng.Next(CrewNicks.Length)];
-            m.AddLog("Walked away from the " + frontName + " and got promoted.");
+            m.AddLog(Lang.T("world.nemesis.log.promoted", "front", frontName));
             crew.Members.Add(m);
             return m;
         }
@@ -285,12 +306,12 @@ namespace FrontsAndRivals.Rules
             if (crew.Boss != null || crew.QuietUntilDay < 0 || day < crew.QuietUntilDay) return null;
             CrewDef def = content.Crew(crew.Id);
             if (def == null) return null;
-            CrewMember boss = Promote(s, def, crew, rng, "streets");
+            CrewMember boss = Promote(s, def, crew, rng, Lang.T("world.nemesis.streets"));
             boss.Role = MemberRole.Boss;
             boss.Rep = 3;
             boss.Log.Clear();
-            boss.AddLog("Rebuilt " + def.Name + ".");
-            Promote(s, def, crew, rng, "streets");
+            boss.AddLog(Lang.T("world.nemesis.log.rebuilt", "crew", def.Name));
+            Promote(s, def, crew, rng, Lang.T("world.nemesis.streets"));
             crew.QuietUntilDay = -1;
             crew.Manpower = Math.Max(crew.Manpower, 6);
             return Ev("rebuilt", "crew", def.Name, "leader", boss.DisplayName);

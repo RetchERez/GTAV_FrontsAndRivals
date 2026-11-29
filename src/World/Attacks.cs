@@ -2,6 +2,7 @@
 // Design doc "Attacks": one attack every 40-60 minutes on Normal, always with a warning, always a fair fight.
 using System;
 using System.Collections.Generic;
+using FrontsAndRivals.Core;
 using FrontsAndRivals.Data;
 
 namespace FrontsAndRivals.Rules
@@ -55,12 +56,12 @@ namespace FrontsAndRivals.Rules
         /// <summary>How the street sees you, for the Office.</summary>
         public static string PressureLabel(int held)
         {
-            if (held == 0) return "Unknown";
-            if (held <= PressureFreeFronts) return "Noticed";
-            if (held < 6) return "Rising";
-            if (held < 12) return "Wanted";
-            if (held < 20) return "Hunted";
-            return "Marked";
+            if (held == 0) return Lang.T("world.attacks.pressure.unknown");
+            if (held <= PressureFreeFronts) return Lang.T("world.attacks.pressure.noticed");
+            if (held < 6) return Lang.T("world.attacks.pressure.rising");
+            if (held < 12) return Lang.T("world.attacks.pressure.wanted");
+            if (held < 20) return Lang.T("world.attacks.pressure.hunted");
+            return Lang.T("world.attacks.pressure.marked");
         }
 
         public static int HeldCount(EmpireState s)
@@ -273,10 +274,10 @@ namespace FrontsAndRivals.Rules
                 }
                 foreach (GuardState g in o.Dead)
                 {
-                    empire.GuardDown(g, "the " + frontName, true, nowMs, recoveryMs);
-                    s.Memorial.Add(g.FullName + ", " + Economy.RankName((Rank)g.Rank) + ", fell at the " + frontName);
+                    empire.GuardDown(g, Lang.T("world.attacks.fellAt", "front", frontName), true, nowMs, recoveryMs);
+                    s.Memorial.Add(Lang.T("world.attacks.memorial", "name", g.FullName, "rank", Economy.RankName((Rank)g.Rank), "front", frontName));
                 }
-                foreach (GuardState g in o.Injured) empire.GuardDown(g, "the " + frontName, false, nowMs, recoveryMs);
+                foreach (GuardState g in o.Injured) empire.GuardDown(g, Lang.T("world.attacks.fellAt", "front", frontName), false, nowMs, recoveryMs);
             }
             foreach (GuardState g in posted)
                 if (g.Status == GuardStatus.Active) { g.Xp++; g.Defenses += o.DefendersWon ? 1 : 0; Stats.Add(g, Stats.Defense(o.DefendersWon)); Promote(g); }
@@ -300,7 +301,7 @@ namespace FrontsAndRivals.Rules
                 }
                 if (o.LeaderDied && crew != null) o.Events.AddRange(Nemesis.OnMemberDied(s, content, crew, leader, frontName, rng, s.Day));
                 else if (o.LeaderEscaped) o.Events.Add(Nemesis.Ev("leaderEscaped", "leader", leader.DisplayName, "front", frontName));
-                if (crew != null) crew.LastMove = "Hit your " + frontName + " and lost";
+                if (crew != null) crew.LastMove = Lang.T("world.attacks.lastMove.hitAndLost", "front", frontName);
                 // Counter-strike: their nearest front is thin for a day.
                 FrontState theirs = NearestCrewFront(s, content, attack.Crew, fd);
                 if (theirs != null)
@@ -312,7 +313,7 @@ namespace FrontsAndRivals.Rules
             else
             {
                 if (leader != null && leader.Alive) Nemesis.LeaderWon(leader, frontName);
-                if (crew != null) crew.LastMove = "Took your " + frontName;
+                if (crew != null) crew.LastMove = Lang.T("world.attacks.lastMove.tookYours", "front", frontName);
                 if (protectedMode)
                 {
                     front.Damaged = true;
@@ -358,7 +359,7 @@ namespace FrontsAndRivals.Rules
             front.TakenFrom = fromCrew;
             front.WeakUntilDay = -1;
             CrewState crew = Nemesis.Crew(s, fromCrew);
-            if (crew != null) { Nemesis.AddGrudge(crew, Nemesis.GrudgeTakeFront); crew.LastContactDay = s.Day; crew.LastMove = "Lost a front to you"; }
+            if (crew != null) { Nemesis.AddGrudge(crew, Nemesis.GrudgeTakeFront); crew.LastContactDay = s.Day; crew.LastMove = Lang.T("world.attacks.lastMove.lostToYou"); }
         }
 
         /// <summary>XP thresholds 3 / 8 / 15 raise the rank.</summary>

@@ -106,6 +106,8 @@ namespace FrontsAndRivals.Core
         public bool SkipIntro = false;
         // [Map]
         public bool ShowRivalFronts = true;
+        /// <summary>"auto" = GTA's own language, or a code from Lang.Codes (e.g. "tr").</summary>
+        public string Language = "auto";
         // [Debug]
         public bool DevTools = false;
 
@@ -130,6 +132,13 @@ namespace FrontsAndRivals.Core
             var c = new Config();
             c.Enabled = Bool(ini, "General", "Enabled", c.Enabled, warn);
             c.OfficeHotkey = ini.Get("General", "OfficeHotkey") ?? c.OfficeHotkey;
+            string lang = ini.Get("General", "Language");
+            if (!string.IsNullOrEmpty(lang))
+            {
+                lang = lang.Trim();
+                if (lang.Equals("auto", StringComparison.OrdinalIgnoreCase) || lang.Equals("qps", StringComparison.OrdinalIgnoreCase) || Array.Exists(Lang.Codes, x => x.Equals(lang, StringComparison.OrdinalIgnoreCase))) c.Language = lang;
+                else if (warn != null) warn("Config: General.Language '" + lang + "' is not auto or one of " + string.Join(", ", Lang.Codes) + ", using auto");
+            }
             c.OfficeButton = Bool(ini, "General", "OfficeButton", c.OfficeButton, warn);
             c.SoundEffects = Bool(ini, "Sound", "Effects", c.SoundEffects, warn);
             c.Frequency = Enum(ini, "Attacks", "Frequency", c.Frequency, warn);

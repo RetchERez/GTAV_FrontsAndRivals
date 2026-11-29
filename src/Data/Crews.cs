@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Runtime.Serialization;
 using System.Runtime.Serialization.Json;
+using FrontsAndRivals.Core;
 
 namespace FrontsAndRivals.Data
 {
@@ -324,6 +325,9 @@ namespace FrontsAndRivals.Data
 
         public int Count { get { return _lines.Count; } }
 
+        /// <summary>Another language's lines replace these, moment by moment; moments it lacks stay English.</summary>
+        public void Over(LineBook other) { foreach (var kv in other._lines) _lines[kv.Key] = kv.Value; }
+
         /// <summary>A random line for the moment, tokens replaced. Unknown moments get a plain fallback.</summary>
         public string Pick(Random rng, string moment, IDictionary<string, string> tokens)
         {
@@ -343,11 +347,11 @@ namespace FrontsAndRivals.Data
         {
             switch (moment)
             {
-                case "warning": return "Word is {crew} want the {front}. Tonight.";
-                case "held": return "{guard} and the others held the {front}.";
-                case "lost": return "We lost the {front}. {leader} is running it now.";
-                case "guardDied": return "{guard} didn't make it out of the {front}.";
-                case "frontTaken": return "The {front} is yours.";
+                case "warning": return Lang.T("data.lines.warning");
+                case "held": return Lang.T("data.lines.held");
+                case "lost": return Lang.T("data.lines.lost");
+                case "guardDied": return Lang.T("data.lines.guardDied");
+                case "frontTaken": return Lang.T("data.lines.frontTaken");
                 default: return "";
             }
         }

@@ -2,6 +2,7 @@
 // Main only touches this class through PhoneHost, so a missing iFruitAddon2.dll can't stop the whole mod.
 using System;
 using iFruitAddon2;
+using FrontsAndRivals.Core;
 
 namespace FrontsAndRivals.UI
 {
@@ -11,7 +12,7 @@ namespace FrontsAndRivals.UI
 
         public PhoneContact(Action open)
         {
-            var office = new iFruitContact("The Office")
+            var office = new iFruitContact(Lang.T("ui.phone.office"))
             {
                 DialTimeout = 1500, // ms before the call connects
                 Active = true,

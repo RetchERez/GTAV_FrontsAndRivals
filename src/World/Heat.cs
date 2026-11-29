@@ -2,6 +2,7 @@
 // the more often the crews hit you and the harder their fronts fight back, so steamrolling the city in one sitting
 // gets steadily harder, and laying low for a night or two calms things down again. Pure: no game calls, unit-tested.
 using System;
+using FrontsAndRivals.Core;
 using FrontsAndRivals.Data;
 
 namespace FrontsAndRivals.Rules
@@ -54,18 +55,18 @@ namespace FrontsAndRivals.Rules
         /// rising into Hot or Blazing, or cooling back below Hot.</summary>
         public static string BandChangeText(int before, int after)
         {
-            if (after > before && after == 2) return "Word's getting around about you. The streets are heating up.";
-            if (after > before && after == 3) return "The streets are blazing. Every crew is on edge, and their soldiers won't give you long.";
-            if (after < before && before >= 2 && after <= 1) return "Things have cooled down out there. The crews have stopped looking over their shoulders.";
+            if (after > before && after == 2) return Lang.T("world.heat.rising");
+            if (after > before && after == 3) return Lang.T("world.heat.blazing");
+            if (after < before && before >= 2 && after <= 1) return Lang.T("world.heat.cooled");
             return null;
         }
 
         public static string Label(int heat)
         {
-            if (heat < 15) return "Cool";
-            if (heat < 40) return "Warm";
-            if (heat < 70) return "Hot";
-            return "Blazing";
+            if (heat < 15) return Lang.T("world.heat.label.cool");
+            if (heat < 40) return Lang.T("world.heat.label.warm");
+            if (heat < 70) return Lang.T("world.heat.label.hot");
+            return Lang.T("world.heat.label.blazing");
         }
     }
 }

@@ -8,6 +8,7 @@ using GTA;
 using GTA.Math;
 using FrontsAndRivals.Data;
 using FrontsAndRivals.Rules;
+using FrontsAndRivals.Core;
 
 namespace FrontsAndRivals.UI
 {
@@ -69,7 +70,7 @@ namespace FrontsAndRivals.UI
                 bool route = want.EndsWith("+route");
                 switch (route ? want.Substring(0, want.Length - 6) : want)
                 {
-                    case "yours": b.Color = (BlipColor)CrewColors.Get(empire.State.CrewColor ?? CrewColors.DefaultPlayer).Blip; b.Name = def.Name + " (Yours)"; break;
+                    case "yours": b.Color = (BlipColor)CrewColors.Get(empire.State.CrewColor ?? CrewColors.DefaultPlayer).Blip; b.Name = Lang.T("ui.blips.yours", "front", def.Name); break;
                     case "threat": b.Color = BlipColor.Yellow; b.IsFlashing = true; break;
                     case "attack":
                         b.Color = BlipColor.Red; b.IsFlashing = true;
@@ -77,11 +78,11 @@ namespace FrontsAndRivals.UI
                         en.Ring.Color = BlipColor.Red;
                         en.Ring.Alpha = 90;
                         break;
-                    case "forsale": b.Color = BlipColor.White; b.Name = def.Name + " (For Sale)"; break;
+                    case "forsale": b.Color = BlipColor.White; b.Name = Lang.T("ui.blips.forSale", "front", def.Name); break;
                     default:
                         CrewDef crew = content.Crew(owner);
                         b.Color = crew != null ? (BlipColor)crew.BlipColor : BlipColor.Grey;
-                        b.Name = def.Name + (crew != null ? " (" + crew.Name + ")" : "");
+                        b.Name = crew != null ? Lang.T("ui.blips.rival", "front", def.Name, "crew", crew.Name) : def.Name;
                         break;
                 }
                 if (route) b.ShowRoute = true;
@@ -166,7 +167,7 @@ namespace FrontsAndRivals.UI
                 turf.Alpha = 80;
                 turf.DisplayType = mode == "radar" ? BlipDisplayType.BothMapNoSelectable : BlipDisplayType.MainMapSelectable;
                 turf.IsHiddenOnLegend = true;
-                turf.Name = (owner == Owners.Player ? "Your turf" : (crew != null ? crew.Name + " turf" : "Turf"));
+                turf.Name = (owner == Owners.Player ? Lang.T("ui.blips.turfYours") : (crew != null ? Lang.T("ui.blips.turfCrew", "crew", crew.Name) : Lang.T("ui.blips.turf")));
                 turf.Priority = 0; // under the front icons
                 if (contested) turf.IsFlashing = true;
                 _turf[def.Id] = new KeyValuePair<string, Blip>(want, turf);

@@ -23,6 +23,7 @@
   <ItemGroup>
     <None Include="FrontsAndRivals.ini" CopyToOutputDirectory="PreserveNewest" />
     <None Include="Content\*.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Content\lang\*.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <!--
@@ -43,6 +44,10 @@
           DestinationFolder="$(GtaVDir)\scripts\FrontsAndRivals" SkipUnchangedFiles="true" />
     <Copy SourceFiles="$(TargetDir)Content\fronts.json" DestinationFolder="$(GtaVDir)\scripts\FrontsAndRivals"
           Condition="!Exists('$(GtaVDir)\scripts\FrontsAndRivals\fronts.json')" />
+    <!-- Languages: always update (en.json plus one file per translated language). -->
+    <ItemGroup><LangFiles Include="$(TargetDir)Content\lang\*.json" /></ItemGroup>
+    <MakeDir Directories="$(GtaVDir)\scripts\FrontsAndRivals\lang" />
+    <Copy SourceFiles="@(LangFiles)" DestinationFolder="$(GtaVDir)\scripts\FrontsAndRivals\lang" SkipUnchangedFiles="true" />
     <Message Importance="high" Text="Deployed FrontsAndRivals to $(GtaVDir)\scripts" />
   </Target>
 </Project>

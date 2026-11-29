@@ -36,8 +36,18 @@ static class T
 
 static class Program
 {
+    /// <summary>The real English table, so tests that check text see what players see.</summary>
+    public static void LoadEnglish()
+    {
+        string dir = System.AppDomain.CurrentDomain.BaseDirectory;
+        while (dir != null && !System.IO.Directory.Exists(System.IO.Path.Combine(dir, "src", "Content", "lang"))) dir = System.IO.Path.GetDirectoryName(dir);
+        if (dir == null) throw new System.Exception("src/Content/lang not found");
+        FrontsAndRivals.Core.Lang.Load(System.IO.Path.Combine(dir, "src", "Content", "lang"), "en", null);
+    }
+
     static int Main()
     {
+        LoadEnglish();
         RulesTests.Run();
         CoreTests.Run();
         SaveTests.Run();

@@ -3,6 +3,7 @@
 // and the starter car wash is never grabbed, so a new empire always has an easy first target. Pure: no game calls, unit-tested.
 using System;
 using System.Collections.Generic;
+using FrontsAndRivals.Core;
 using FrontsAndRivals.Data;
 
 namespace FrontsAndRivals.Rules
@@ -74,7 +75,9 @@ namespace FrontsAndRivals.Rules
                 {
                     target.Owner = crew.Id;
                     target.TakenFrom = null;
-                    crew.LastMove = "Took the " + content.Front(target.Id).ShortName + (move.FromCrew != null ? " from the " + content.Crew(move.FromCrew).Name : "");
+                    crew.LastMove = move.FromCrew != null
+                        ? Lang.T("world.turf.lastMove.tookFrom", "front", content.Front(target.Id).ShortName, "crew", content.Crew(move.FromCrew).Name)
+                        : Lang.T("world.turf.lastMove.took", "front", content.Front(target.Id).ShortName);
                 }
                 moves.Add(move);
             }

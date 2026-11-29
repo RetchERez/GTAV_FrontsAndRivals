@@ -52,7 +52,7 @@ namespace FrontsAndRivals.Spawn
 
             // Below a bodyguard threshold after losing fronts: the extra ones head back to their posts.
             foreach (GuardState back in e.TrimEscorts())
-                GTA.UI.Notification.Show(back.ShortName + " is heading back to their post: you need " + (EscortRules.Slots(e.OwnedCount()) == 0 ? EscortRules.FirstAt : EscortRules.SecondAt) + " fronts for that bodyguard.");
+                GTA.UI.Notification.Show(Lang.Plural("spawn.escorts.sentBack", EscortRules.Slots(e.OwnedCount()) == 0 ? EscortRules.FirstAt : EscortRules.SecondAt, "guard", back.ShortName));
 
             // Bodyguards who were sent back, fired or hurt elsewhere leave.
             for (int i = _out.Count - 1; i >= 0; i--)
@@ -178,7 +178,7 @@ namespace FrontsAndRivals.Spawn
             Blip b = ped.AddBlip();
             b.Color = (BlipColor)CrewColors.Get(_empire() != null ? _empire().State.CrewColor ?? CrewColors.DefaultPlayer : CrewColors.DefaultPlayer).Blip; // your crew's colour
             b.Scale = 0.7f;
-            b.Name = "Bodyguard";
+            b.Name = Lang.T("spawn.escorts.blip");
             Log.Write("Escorts: " + g.FullName + " is with you");
         }
 

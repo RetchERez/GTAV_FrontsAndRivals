@@ -2,6 +2,7 @@
 // Numbers from design doc v1.0 (Guards, Fronts). Starting values; multipliers come from the INI.
 using System;
 using System.Collections.Generic;
+using FrontsAndRivals.Core;
 using FrontsAndRivals.Data;
 
 namespace FrontsAndRivals.Rules
@@ -74,8 +75,15 @@ namespace FrontsAndRivals.Rules
         {
             switch (t)
             {
-                case Trait.NightOwl: return "Night Owl";
-                case Trait.None: return "No Trait";
+                case Trait.Sharpshooter: return Lang.T("world.economy.trait.sharpshooter");
+                case Trait.Tough: return Lang.T("world.economy.trait.tough");
+                case Trait.Hothead: return Lang.T("world.economy.trait.hothead");
+                case Trait.NightOwl: return Lang.T("world.economy.trait.nightOwl");
+                case Trait.Lookout: return Lang.T("world.economy.trait.lookout");
+                case Trait.Medic: return Lang.T("world.economy.trait.medic");
+                case Trait.Loyal: return Lang.T("world.economy.trait.loyal");
+                case Trait.Nervous: return Lang.T("world.economy.trait.nervous");
+                case Trait.None: return Lang.T("world.economy.trait.none");
                 default: return t.ToString();
             }
         }
@@ -84,36 +92,52 @@ namespace FrontsAndRivals.Rules
         {
             switch (t)
             {
-                case Trait.Sharpshooter: return "x1.2 power.";
-                case Trait.Tough: return "x1.15 power, half the injury chance.";
-                case Trait.Hothead: return "x1.25 power, double the death chance.";
-                case Trait.NightOwl: return "No night penalty.";
-                case Trait.Medic: return "Halves the injury chance for every guard at the same front.";
-                case Trait.Loyal: return "Never quits over unpaid wages.";
-                case Trait.Nervous: return "x0.7 power, but costs half as much to hire.";
+                case Trait.Sharpshooter: return Lang.T("world.economy.traitEffect.sharpshooter");
+                case Trait.Tough: return Lang.T("world.economy.traitEffect.tough");
+                case Trait.Hothead: return Lang.T("world.economy.traitEffect.hothead");
+                case Trait.NightOwl: return Lang.T("world.economy.traitEffect.nightOwl");
+                case Trait.Medic: return Lang.T("world.economy.traitEffect.medic");
+                case Trait.Loyal: return Lang.T("world.economy.traitEffect.loyal");
+                case Trait.Nervous: return Lang.T("world.economy.traitEffect.nervous");
                 default: return "";
             }
         }
 
-        public static string RankName(Rank r) { return r.ToString(); }
+        public static string RankName(Rank r)
+        {
+            switch (r)
+            {
+                case Rank.Recruit: return Lang.T("world.economy.rank.recruit");
+                case Rank.Soldier: return Lang.T("world.economy.rank.soldier");
+                case Rank.Veteran: return Lang.T("world.economy.rank.veteran");
+                case Rank.Lieutenant: return Lang.T("world.economy.rank.lieutenant");
+                default: return r.ToString();
+            }
+        }
 
         public static string WeaponName(Weapon w)
         {
             switch (w)
             {
-                case Weapon.Knife: return "Knife";
-                case Weapon.Pistol: return "Pistol";
-                case Weapon.Shotgun: return "Pump Shotgun";
-                case Weapon.Smg: return "SMG";
-                default: return "Carbine Rifle";
+                case Weapon.Knife: return Lang.T("world.economy.weapon.knife");
+                case Weapon.Pistol: return Lang.T("world.economy.weapon.pistol");
+                case Weapon.Shotgun: return Lang.T("world.economy.weapon.shotgun");
+                case Weapon.Smg: return Lang.T("world.economy.weapon.smg");
+                default: return Lang.T("world.economy.weapon.carbineRifle");
             }
         }
 
-        /// <summary>"a pistol", "an SMG", "an assault rifle".</summary>
+        /// <summary>"a pistol", "an SMG", "a carbine rifle": a whole line per gun, so each language puts its own article.</summary>
         public static string WithArticle(Weapon w)
         {
-            string name = w == Weapon.Smg ? WeaponName(w) : WeaponName(w).ToLowerInvariant();
-            return ("aeiouAEIOU".IndexOf(name[0]) >= 0 || name.StartsWith("SMG") ? "an " : "a ") + name;
+            switch (w)
+            {
+                case Weapon.Knife: return Lang.T("world.economy.weaponWithArticle.knife");
+                case Weapon.Pistol: return Lang.T("world.economy.weaponWithArticle.pistol");
+                case Weapon.Shotgun: return Lang.T("world.economy.weaponWithArticle.shotgun");
+                case Weapon.Smg: return Lang.T("world.economy.weaponWithArticle.smg");
+                default: return Lang.T("world.economy.weaponWithArticle.carbineRifle");
+            }
         }
 
         /// <summary>What each gun costs: its Story Mode Ammu-Nation price (GTABase). At Story Mode scale these fit:
