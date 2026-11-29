@@ -40,7 +40,12 @@ static class CoreTests
         string p = Lang.Pseudo("Raid on the {front}, ~r~now~s~.");
         T.True("The pseudo-language is longer and accented, and keeps gaps and colour codes", p.Length > 30 && p.Contains("{front}") && p.Contains("~r~") && p.Contains("Ràîd"));
         T.True("Gap names can be compared across languages", string.Join(",", Lang.Gaps("{b} and {a}").ToArray()) == "a,b");
+        Lang.Use(en, null, "tr");
+        T.True("Lowercasing mid-sentence follows the language: Turkish dotted I, German nouns keep their capital", Lang.Lower("KIRMIZI İŞ") == "kırmızı iş");
+        Lang.Use(en, null, "de");
+        T.True("German keeps capitals", Lang.Lower("Kameras") == "Kameras");
         Program.LoadEnglish();
+        T.True("English lowercases as before", Lang.Lower("Reinforced Doors") == "reinforced doors");
     }
 
     static string Root()
@@ -63,7 +68,7 @@ static class CoreTests
         foreach (string f in System.IO.Directory.GetFiles(langDir, "*.json"))
         {
             string code = System.IO.Path.GetFileNameWithoutExtension(f);
-            if (code == "en") continue;
+            if (code == "en" || code.StartsWith("lines.")) continue; // crew lines: tools/check_lang.py
             var tr = Lang.Read(f);
             var bad = new System.Collections.Generic.List<string>();
             foreach (var kv in tr)

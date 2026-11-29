@@ -1,0 +1,118 @@
+{
+  "warning": [
+    "Paraît que le gang {crew} veut {front}. Ce soir.",
+    "Fais gaffe. Les caisses du gang {crew} tournent autour de {front}. Ça sent le coup.",
+    "Quelqu'un chez {crew} demande combien de gars tu gardes à {front}.",
+    "Mon cousin dit que le gang {crew} se charge en armes. Leur cible, c'est {front}.",
+    "Le gang {crew} fait le malin à propos de {front}. Attends-toi à de la visite."
+  ],
+  "taunt": [
+    "J'espère que tes gars à {front} ont fait leurs adieux. - {leader}",
+    "Jolie petite affaire, {front}. Ce serait dommage. - {leader}",
+    "Je viens à {front} en personne. Dis à tes gardes de courir. - {leader}",
+    "Laisse la lumière allumée à {front}. J'aime voir qui je descends. - {leader}"
+  ],
+  "tauntAfterWin": [
+    "Merci pour {front}. - {leader}",
+    "{front} a meilleure allure avec mes gars dedans. - {leader}"
+  ],
+  "tauntAfterLoss": [
+    "C'était juste l'échauffement. - {leader}",
+    "T'as eu de la chance à {front}. La chance, ça tourne. - {leader}"
+  ],
+  "heldClean": [
+    "Le gang {crew} est venu pour {front}, a vu {guard} et les autres, et a reculé.",
+    "Le gang {crew} a jaugé {front} et a changé d'avis. Personne de blessé chez eux.",
+    "Le gang {crew} s'est pointé à {front}, a vu qui attendait et a redémarré."
+  ],
+  "held": [
+    "{guard} et les autres ont tenu {front}. Le gang {crew} a perdu {lostPeople}.",
+    "Le gang {crew} a attaqué {front} et est reparti plus léger. {guard} dit que c'est calme maintenant.",
+    "{front} est toujours à nous, et le gang {crew} a perdu {lostPeople} en essayant."
+  ],
+  "lost": [
+    "On a perdu {front}. C'est {leader} qui la tient maintenant.",
+    "Le gang {crew} a pris {front}. Nos gars se sont repliés dans la réserve.",
+    "{front}, c'est fini. {leader} a mis ses propres gars à la porte."
+  ],
+  "damaged": [
+    "Le gang {crew} a saccagé {front}, mais elle est toujours à nous. Pas de recette ce soir, le temps de nettoyer."
+  ],
+  "guardDied": [
+    "{guard} n'est pas ressorti vivant de {front}.",
+    "On a perdu {guard} à {front}.",
+    "{guard} est tombé à {front} et ne s'est pas relevé."
+  ],
+  "guardInjured": [
+    "{guard} s'est fait blesser à {front}. De retour dans deux jours."
+  ],
+  "leaderEscaped": [
+    "{leader} s'est tiré de {front}. Blessé, enragé, et il se souvient des visages."
+  ],
+  "leaderDied": [
+    "{leader} ne mènera plus jamais personne nulle part.",
+    "C'était la dernière fois que {leader} s'approchait de {front}."
+  ],
+  "nemesisReturns": [
+    "Tu {scar}. Je me suis relevé. - {leader}",
+    "Tu te souviens de moi ? Tu {scar}. Bientôt mon tour. - {leader}",
+    "Je repense à {front} chaque fois qu'il pleut. - {leader}"
+  ],
+  "promotion": [
+    "{guard_new} s'est tiré de {front}. Le gang {crew} en a fait un lieutenant.",
+    "Le gang {crew} a remplacé le siège vide. {guard_new} est lieutenant maintenant."
+  ],
+  "newBoss": [
+    "{leader} dirige le gang {crew} maintenant. Il va vouloir prouver quelque chose."
+  ],
+  "collapsed": [
+    "Le gang {crew} n'a plus personne à sa tête. Ils vont se faire discrets un moment."
+  ],
+  "rebuilt": [
+    "Le gang {crew} est de retour sous {leader}. Plus petit, plus affamé."
+  ],
+  "frontTaken": [
+    "{front} est à toi. Mets des gardes dessus avant que le gang {crew} revienne la chercher."
+  ],
+  "counterStrike": [
+    "Le gang {crew} a cramé ses soldats sur ce coup. Leur façade {front} est dégarnie en ce moment."
+  ],
+  "turfGrab": [
+    "Le gang {crew} s'est installé à {front}, à {area}, la nuit dernière. Personne ne l'a arrêté.",
+    "Le gang {crew} a ses gars à {front} maintenant."
+  ],
+  "turfWar": [
+    "Le gang {crew} a chassé le gang {rival} de {front}, à {area}.",
+    "Des coups de feu à {area} la nuit dernière. {front} appartient au gang {crew} maintenant."
+  ],
+  "brokerIntro": [
+    "Fronts & Rivals : les Dead Kings tiennent le Hands On Car Wash à Strawberry. Élimine les soldats qui le surveillent et ce sera ta première façade. Appuie sur {officeKeys} pour ouvrir le Bureau."
+  ],
+  "brokerTip": [
+    "Le gang {crew} tient {front}, à {area}. Élimine ses gardes, réclame la porte, et elle est à toi."
+  ],
+  "warnCK": [
+    "C'est notre quartier. Continue ta route.",
+    "T'es perdu ? Fais demi-tour.",
+    "Mauvaise rue, mon pote. Dégage tant que tu peux.",
+    "Personne ne s'approche de ce coin. Recule."
+  ],
+  "warnIR": [
+    "Propriété Hellfire. Dégage.",
+    "Fais demi-tour avant qu'on t'enterre.",
+    "Personne t'a invité. Bouge.",
+    "Avance encore et tu repars dans un sac."
+  ],
+  "warnVS": [
+    "Affaire privée. Tu ferais mieux de partir.",
+    "On ne reçoit pas sans rendez-vous. Au revoir.",
+    "Tu ne veux vraiment pas attirer notre attention. Va-t'en.",
+    "Cette conversation se termine avec toi qui t'en vas."
+  ],
+  "lastWarning": [
+    "Dernier avertissement.",
+    "Je ne le répéterai pas.",
+    "Dernière chance. Dégage.",
+    "Encore un pas."
+  ]
+}

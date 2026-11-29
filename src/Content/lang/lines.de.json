@@ -1,0 +1,118 @@
+{
+  "brokerIntro": [
+    "Fronts & Rivals: Die Dead Kings betreiben die Hands On Car Wash in Strawberry. Schalt die Soldaten aus, die sie bewachen, und sie ist deine erste Front. Drück {officeKeys}, um das Büro zu öffnen."
+  ],
+  "brokerTip": [
+    "{crew} halten die Front {front} in {area}. Erledige ihre Wachen und beanspruche die Tür, dann gehört sie dir."
+  ],
+  "collapsed": [
+    "{crew} haben niemanden mehr an der Spitze. Die tauchen erst mal ab."
+  ],
+  "counterStrike": [
+    "{crew} haben bei dem Angriff ihre Soldaten verheizt. Ihre Front {front} ist gerade dünn besetzt."
+  ],
+  "damaged": [
+    "{crew} haben die Front {front} verwüstet, aber sie gehört noch uns. Heute Nacht keine Einnahmen, solange aufgeräumt wird."
+  ],
+  "frontTaken": [
+    "Die Front {front} gehört dir. Stell Wachen hin, bevor {crew} sie sich zurückholen."
+  ],
+  "guardDied": [
+    "{guard} ist bei der Front {front} nicht mehr rausgekommen.",
+    "Wir haben {guard} bei der Front {front} verloren.",
+    "{guard} ist bei der Front {front} umgefallen und nicht mehr aufgestanden."
+  ],
+  "guardInjured": [
+    "{guard} wurde bei der Front {front} verletzt. In zwei Tagen zurück."
+  ],
+  "held": [
+    "{guard} und die anderen haben die Front {front} gehalten. {crew} haben {lostPeople} verloren.",
+    "{crew} haben die Front {front} angegriffen und sind leichter heimgefahren. {guard} sagt, es ist wieder ruhig.",
+    "Die Front {front} gehört immer noch uns, und {crew} haben dabei {lostPeople} verloren."
+  ],
+  "heldClean": [
+    "{crew} kamen für die Front {front}, sahen {guard} und die anderen und zogen wieder ab.",
+    "{crew} haben sich die Front {front} angesehen und es sich anders überlegt. Bei ihnen wurde keiner verletzt.",
+    "{crew} sind bei der Front {front} vorgefahren, haben gesehen, wer wartet, und sind wieder weg."
+  ],
+  "lastWarning": [
+    "Letzte Warnung.",
+    "Ich sag's nicht nochmal.",
+    "Letzte Chance. Hau ab.",
+    "Noch ein Schritt."
+  ],
+  "leaderDied": [
+    "{leader} wird nie wieder irgendwen irgendwohin führen.",
+    "Das war das letzte Mal, dass {leader} der Front {front} zu nahe kam."
+  ],
+  "leaderEscaped": [
+    "{leader} ist von der Front {front} entkommen. Verwundet, wütend, und merkt sich Gesichter."
+  ],
+  "lost": [
+    "Wir haben die Front {front} verloren. Jetzt hat {leader} dort das Sagen.",
+    "{crew} haben die Front {front} genommen. Unsere Leute sind in die Reserve zurück.",
+    "Die Front {front} ist weg. {leader} hat jetzt eigene Leute an der Tür."
+  ],
+  "nemesisReturns": [
+    "Du {scar}. Ich bin wieder aufgestanden. - {leader}",
+    "Weißt du noch? Du {scar}. Bald bin ich dran. - {leader}",
+    "Bei jedem Regen denk ich an {front}. - {leader}"
+  ],
+  "newBoss": [
+    "{leader} führt jetzt {crew}. Die wollen sich beweisen."
+  ],
+  "promotion": [
+    "{guard_new} ist von der Front {front} entkommen. Jetzt Leutnant bei {crew}.",
+    "{crew} haben den leeren Stuhl besetzt. {guard_new} ist jetzt Leutnant."
+  ],
+  "rebuilt": [
+    "{crew} sind wieder da, unter {leader}. Kleiner, hungriger."
+  ],
+  "taunt": [
+    "Hoffe, deine Leute bei der Front {front} haben sich verabschiedet. - {leader}",
+    "Nette kleine Front, {front}. Wär doch schade. - {leader}",
+    "Ich komm selbst zur Front {front}. Sag deinen Wachen, sie sollen rennen. - {leader}",
+    "Lass das Licht an bei der Front {front}. Ich seh gern, wen ich erwische. - {leader}"
+  ],
+  "tauntAfterLoss": [
+    "Das war nur zum Aufwärmen. - {leader}",
+    "Bei der Front {front} hattest du Glück. Glück geht zu Ende. - {leader}"
+  ],
+  "tauntAfterWin": [
+    "Danke für die Front {front}. - {leader}",
+    "Die Front {front} sieht mit meinen Leuten drauf besser aus. - {leader}"
+  ],
+  "turfGrab": [
+    "{crew} haben sich letzte Nacht die Front {front} in {area} geschnappt. Keiner hat sie aufgehalten.",
+    "{crew} haben jetzt ihre Leute bei der Front {front}."
+  ],
+  "turfWar": [
+    "{crew} haben {rival} aus der Front {front} in {area} gedrängt.",
+    "Schüsse in {area} letzte Nacht. Die Front {front} gehört jetzt {crew}."
+  ],
+  "warnCK": [
+    "Das ist unser Block. Geh weiter.",
+    "Verlaufen? Dreh um.",
+    "Falsche Straße, Homie. Hau ab, solange du kannst.",
+    "Hier kommt keiner ran. Zurück."
+  ],
+  "warnIR": [
+    "Hellfire-Gelände. Verpiss dich.",
+    "Dreh um, bevor wir dich verscharren.",
+    "Dich hat keiner eingeladen. Weg hier.",
+    "Komm näher, und du gehst im Leichensack."
+  ],
+  "warnVS": [
+    "Privates Geschäft. Du willst jetzt gehen.",
+    "Ohne Termin läuft hier nichts. Auf Wiedersehen.",
+    "Unsere Aufmerksamkeit willst du wirklich nicht. Geh.",
+    "Dieses Gespräch endet damit, dass du gehst."
+  ],
+  "warning": [
+    "Es heißt, {crew} wollen die Front {front}. Heute Nacht.",
+    "Achtung. Autos von {crew} kreisen ständig um die Front {front}. Da kommt was.",
+    "Jemand von {crew} hat rumgefragt, wie viele Leute du bei der Front {front} hast.",
+    "Mein Cousin sagt, {crew} rüsten auf. Ihr Ziel ist die Front {front}.",
+    "{crew} reißen das Maul auf wegen der Front {front}. Rechne mit Besuch."
+  ]
+}

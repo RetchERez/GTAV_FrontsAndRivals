@@ -1,0 +1,118 @@
+{
+  "warning": [
+    "Podobno ekipa {crew} chce lokal {front}. Dziś w nocy.",
+    "Uważaj. Wozy ekipy {crew} ciągle krążą wokół lokalu {front}. Coś się szykuje.",
+    "Ktoś z ekipy {crew} wypytuje, ilu ludzi trzymasz w lokalu {front}.",
+    "Kuzyn mówi, że ekipa {crew} się zbroi. Celują w lokal {front}.",
+    "Ekipa {crew} dużo gada o lokalu {front}. Spodziewaj się gości."
+  ],
+  "taunt": [
+    "Mam nadzieję, że twoi ludzie w lokalu {front} zdążyli się pożegnać. - {leader}",
+    "Ładny lokalik ten {front}. Szkoda by było. - {leader}",
+    "Sam przyjdę do lokalu {front}. Powiedz swoim strażnikom, żeby wiali. - {leader}",
+    "Zostaw zapalone światło w lokalu {front}. Lubię widzieć, w kogo walę. - {leader}"
+  ],
+  "tauntAfterWin": [
+    "Dzięki za lokal {front}. - {leader}",
+    "Lokal {front} lepiej wygląda z moimi ludźmi. - {leader}"
+  ],
+  "tauntAfterLoss": [
+    "To była rozgrzewka. - {leader}",
+    "Miałeś farta w lokalu {front}. Szczęście się kończy. - {leader}"
+  ],
+  "heldClean": [
+    "Ekipa {crew} przyszła po lokal {front}, ale na drzwiach stali {guard} i reszta. Odpuścili.",
+    "Ekipa {crew} obczaiła lokal {front} i zmieniła zdanie. Nikt u nich nie oberwał.",
+    "Ekipa {crew} podjechała pod lokal {front}, zobaczyła, kto czeka, i odjechała."
+  ],
+  "held": [
+    "{guard} i reszta obronili lokal {front}. Ekipa {crew} straciła {lostPeople}.",
+    "Ekipa {crew} uderzyła na lokal {front} i wróciła uszczuplona. {guard} mówi, że znowu jest spokój.",
+    "Lokal {front} wciąż jest nasz, a ekipa {crew} straciła przy tym {lostPeople}."
+  ],
+  "lost": [
+    "Straciliśmy lokal {front}. Teraz rządzi tam {leader}.",
+    "Ekipa {crew} zajęła lokal {front}. Nasi wycofali się do rezerwy.",
+    "Lokal {front} przepadł. {leader} postawił na drzwiach swoich ludzi."
+  ],
+  "damaged": [
+    "Ekipa {crew} zdemolowała lokal {front}, ale wciąż jest nasz. Dziś bez utargu, trwa sprzątanie."
+  ],
+  "guardDied": [
+    "{guard} nie żyje. To było w lokalu {front}.",
+    "W lokalu {front} straciliśmy naszego człowieka: {guard}.",
+    "{guard} padł(a) w lokalu {front} i już nie wstał(a)."
+  ],
+  "guardInjured": [
+    "{guard} oberwał(a) w lokalu {front}. Wraca za dwa dni."
+  ],
+  "leaderEscaped": [
+    "{leader} uciekł z lokalu {front}. Ranny, wściekły i zapamiętał twarze."
+  ],
+  "leaderDied": [
+    "{leader} już nikogo nigdzie nie poprowadzi.",
+    "To był ostatni raz, kiedy {leader} zbliżył się do lokalu {front}."
+  ],
+  "nemesisReturns": [
+    "{scar}. A ja wstałem. - {leader}",
+    "Pamiętasz mnie? {scar}. Teraz moja kolej. - {leader}",
+    "Każdy deszcz przypomina mi {front}. - {leader}"
+  ],
+  "promotion": [
+    "{guard_new} przeżył(a) akcję w lokalu {front}. Ekipa {crew} dała awans na porucznika.",
+    "Ekipa {crew} obsadziła wolne krzesło. {guard_new} jest teraz porucznikiem."
+  ],
+  "newBoss": [
+    "{leader} rządzi teraz ekipą {crew}. Będą chcieli coś udowodnić."
+  ],
+  "collapsed": [
+    "Ekipa {crew} nie ma już nikogo na górze. Na jakiś czas ucichną."
+  ],
+  "rebuilt": [
+    "Ekipa {crew} wraca, a rządzi nią {leader}. Mniejsza i bardziej głodna."
+  ],
+  "frontTaken": [
+    "Lokal {front} jest twój. Postaw strażników, zanim ekipa {crew} po niego wróci."
+  ],
+  "counterStrike": [
+    "Ekipa {crew} straciła żołnierzy na tym ataku. Ich lokal {front} jest teraz słabo obsadzony."
+  ],
+  "turfGrab": [
+    "Ekipa {crew} zajęła wczoraj w nocy lokal {front} w dzielnicy {area}. Nikt ich nie zatrzymał.",
+    "Ekipa {crew} ma teraz swoich ludzi w lokalu {front}."
+  ],
+  "turfWar": [
+    "Ekipa {crew} wykopała ekipę {rival} z lokalu {front} w dzielnicy {area}.",
+    "Wczoraj w nocy strzelanina w dzielnicy {area}. Lokal {front} należy teraz do ekipy {crew}."
+  ],
+  "brokerIntro": [
+    "Fronts & Rivals: ekipa Dead Kings trzyma lokal Hands On Car Wash w dzielnicy Strawberry. Załatw żołnierzy, którzy go pilnują, a będzie to twój pierwszy lokal. Wciśnij {officeKeys}, by otworzyć Biuro."
+  ],
+  "brokerTip": [
+    "Ekipa {crew} trzyma lokal {front} w dzielnicy {area}. Załatw ich strażników i przejmij drzwi, a będzie twój."
+  ],
+  "warnCK": [
+    "To nasz rejon. Idź dalej.",
+    "Zgubiłeś się? Zawracaj.",
+    "Zła ulica, ziomek. Spadaj, póki możesz.",
+    "Nikt tu nie podchodzi. Cofnij się."
+  ],
+  "warnIR": [
+    "Teren Hellfire. Spadaj.",
+    "Zawracaj, zanim cię zakopiemy.",
+    "Nikt cię nie zapraszał. Ruszaj się.",
+    "Podejdź bliżej, a wyjedziesz stąd w worku."
+  ],
+  "warnVS": [
+    "Prywatny interes. Lepiej stąd idź.",
+    "Nie przyjmujemy z ulicy. Do widzenia.",
+    "Naprawdę nie chcesz naszej uwagi. Idź.",
+    "Ta rozmowa kończy się tym, że odchodzisz."
+  ],
+  "lastWarning": [
+    "Ostatnie ostrzeżenie.",
+    "Nie powtórzę.",
+    "Ostatnia szansa. Spadaj.",
+    "Jeszcze jeden krok."
+  ]
+}

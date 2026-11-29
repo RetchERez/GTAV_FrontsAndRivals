@@ -1,0 +1,118 @@
+{
+  "warning": [
+    "Dicen que {crew} quieren el {front}. Esta noche.",
+    "Aguas. Hay carros de {crew} dando vueltas por el {front}. Algo se trae.",
+    "Alguien de {crew} anda preguntando cuánta gente tienes en el {front}.",
+    "Mi primo dice que {crew} se están armando. Van por el {front}.",
+    "{crew} andan echando habladas sobre el {front}. Espera visitas."
+  ],
+  "taunt": [
+    "Ojalá tu gente del {front} ya se haya despedido. - {leader}",
+    "Bonito el {front}. Sería una lástima. - {leader}",
+    "Voy a ir yo mismo al {front}. Diles a tus guardias que corran. - {leader}",
+    "Deja las luces prendidas en el {front}. Me gusta ver a quién le doy. - {leader}"
+  ],
+  "tauntAfterWin": [
+    "Gracias por el {front}, güey. - {leader}",
+    "El {front} se ve mejor con mi gente adentro. - {leader}"
+  ],
+  "tauntAfterLoss": [
+    "Eso fue el calentamiento. - {leader}",
+    "Tuviste suerte en el {front}. La suerte se acaba. - {leader}"
+  ],
+  "heldClean": [
+    "{crew} vinieron por el {front}, vieron a {guard} y los demás, y se echaron para atrás.",
+    "{crew} le echaron un ojo al {front} y lo pensaron mejor. Nadie salió herido de su lado.",
+    "{crew} llegaron al {front}, vieron quién los esperaba y se pelaron."
+  ],
+  "held": [
+    "{guard} y los demás defendieron el {front}. {crew} perdieron {lostPeople}.",
+    "{crew} atacaron el {front} y se fueron con menos gente. {guard} dice que ya está tranquilo.",
+    "El {front} sigue siendo nuestro, y {crew} perdieron {lostPeople} intentándolo."
+  ],
+  "lost": [
+    "Perdimos el {front}. Ahora lo maneja {leader}.",
+    "{crew} se quedaron con el {front}. Nuestra gente se replegó a la reserva.",
+    "El {front} ya no es nuestro. {leader} tiene a su propia gente en la puerta."
+  ],
+  "damaged": [
+    "{crew} destrozaron el {front}, pero sigue siendo nuestro. Hoy no hay lana mientras lo limpian."
+  ],
+  "guardDied": [
+    "{guard} no salió vivo del {front}.",
+    "Perdimos a {guard} en el {front}.",
+    "{guard} cayó en el {front} y ya no se levantó."
+  ],
+  "guardInjured": [
+    "{guard} salió herido en el {front}. Regresa en dos días."
+  ],
+  "leaderEscaped": [
+    "{leader} se escapó del {front}. Herido, encabronado y acordándose de las caras."
+  ],
+  "leaderDied": [
+    "{leader} ya no va a liderar a nadie.",
+    "Esa fue la última vez que {leader} se acercó al {front}."
+  ],
+  "nemesisReturns": [
+    "Tú {scar}. Yo me levanté. - {leader}",
+    "¿Te acuerdas de mí? Tú {scar}. Pronto me toca. - {leader}",
+    "Cada vez que llueve me acuerdo de {front}. - {leader}"
+  ],
+  "promotion": [
+    "{guard_new} salió con vida de {front}. {crew} lo hicieron teniente.",
+    "{crew} llenaron la silla vacía. {guard_new} ahora es teniente."
+  ],
+  "newBoss": [
+    "{leader} manda ahora en {crew}. Van a querer demostrar algo."
+  ],
+  "collapsed": [
+    "{crew} se quedaron sin nadie arriba. Van a estar calmados un rato."
+  ],
+  "rebuilt": [
+    "{crew} regresaron con {leader} al mando. Menos gente, más hambre."
+  ],
+  "frontTaken": [
+    "El {front} es tuyo. Ponle guardias antes de que {crew} regresen por él."
+  ],
+  "counterStrike": [
+    "{crew} quemaron a sus soldados en ese golpe. Su {front} anda débil ahorita."
+  ],
+  "turfGrab": [
+    "{crew} se metieron anoche al {front} de {area}. Nadie los paró.",
+    "{crew} ya tienen a su gente en el {front}."
+  ],
+  "turfWar": [
+    "{crew} sacaron a {rival} del {front} de {area}.",
+    "Balazos en {area} anoche. El {front} ahora es de {crew}."
+  ],
+  "brokerIntro": [
+    "Fronts & Rivals: los Dead Kings manejan el Hands On Car Wash de Strawberry. Acaba con los soldados que lo cuidan y será tu primer negocio. Presiona {officeKeys} para abrir la Oficina."
+  ],
+  "brokerTip": [
+    "{crew} controlan el {front} de {area}. Acaba con sus guardias y reclama la puerta, y será tuyo."
+  ],
+  "warnCK": [
+    "Este es nuestro barrio. Sigue caminando.",
+    "¿Andas perdido? Date la vuelta.",
+    "Calle equivocada, güey. Lárgate mientras puedas.",
+    "Aquí no se acerca nadie. Para atrás."
+  ],
+  "warnIR": [
+    "Propiedad de Hellfire. Lárgate.",
+    "Date la vuelta antes de que te enterremos.",
+    "Nadie te invitó. Muévete.",
+    "Sigue avanzando y te vas de aquí en una bolsa."
+  ],
+  "warnVS": [
+    "Negocio privado. Te conviene irte.",
+    "No atendemos sin cita. Adiós.",
+    "No te conviene que nos fijemos en ti. Vete.",
+    "Esta plática termina contigo yéndote."
+  ],
+  "lastWarning": [
+    "Último aviso.",
+    "No lo voy a repetir.",
+    "Última oportunidad. Fuera.",
+    "Un paso más."
+  ]
+}

@@ -635,7 +635,7 @@ namespace FrontsAndRivals.UI
             color.ItemChanged += (s, a) =>
             {
                 e.State.CrewColor = CrewColors.All[color.SelectedIndex].Key;
-                if (CrewColors.TakenByRival(e.State.CrewColor)) GTA.UI.Notification.Show(Lang.T("office.settings.colour.taken", "colour", CrewColors.All[color.SelectedIndex].Name.ToLowerInvariant()));
+                if (CrewColors.TakenByRival(e.State.CrewColor)) GTA.UI.Notification.Show(Lang.T("office.settings.colour.taken", "colour", Lang.Lower(CrewColors.All[color.SelectedIndex].Name)));
                 Changed(true);
             };
             AddListRow(color, null, false);
@@ -772,8 +772,8 @@ namespace FrontsAndRivals.UI
                     int ago = e.State.Day - fsHist.LastAttackDay;
                     string when = ago <= 0 ? Lang.T("office.lastAttack.today") : ago == 1 ? Lang.T("office.lastAttack.yesterday") : Lang.Plural("office.lastAttack.daysAgo", ago);
                     string crewName = by != null ? by.Name : Lang.T("office.lastAttack.aCrew");
-                    NativeItem last = Info(Lang.T("office.lastAttack.title"), fsHist.LastAttackHeld ? Lang.T("office.lastAttack.heldDesc", "crew", crewName, "when", when.ToLowerInvariant())
-                        : Lang.T("office.lastAttack.lostDesc", "crew", crewName, "when", when.ToLowerInvariant()), fsHist.LastAttackHeld ? Lang.T("office.lastAttack.heldBadge", "when", when) : when);
+                    NativeItem last = Info(Lang.T("office.lastAttack.title"), fsHist.LastAttackHeld ? Lang.T("office.lastAttack.heldDesc", "crew", crewName, "when", Lang.Lower(when))
+                        : Lang.T("office.lastAttack.lostDesc", "crew", crewName, "when", Lang.Lower(when)), fsHist.LastAttackHeld ? Lang.T("office.lastAttack.heldBadge", "when", when) : when);
                     _detail.Add(last);
                 }
                 else _detail.Add(Info(Lang.T("office.lastAttack.title"), Lang.T("office.lastAttack.noneDesc"), Lang.T("office.lastAttack.noneBadge")));
@@ -981,7 +981,7 @@ namespace FrontsAndRivals.UI
             NativeItem row = Row(UpgradeLabel(name), Lang.T("office.upgrade.permanent", "effect", effect), Money(price));
             row.Activated += (s, a) => Safe("upgrade", () =>
             {
-                if (Game.Player.Money < price) { GTA.UI.Notification.Show(Lang.T("office.upgrade.needCash", "cash", Money(price), "upgrade", UpgradeLabel(name).ToLowerInvariant())); return; }
+                if (Game.Player.Money < price) { GTA.UI.Notification.Show(Lang.T("office.upgrade.needCash", "cash", Money(price), "upgrade", Lang.Lower(UpgradeLabel(name)))); return; }
                 Game.Player.Money -= price;
                 Sounds.Play(Cue.Purchase);
                 install();

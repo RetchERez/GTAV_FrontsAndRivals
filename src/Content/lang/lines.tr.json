@@ -1,0 +1,118 @@
+{
+  "warning": [
+    "Söylentiye göre {crew} çetesi {front} işletmesini istiyor. Bu gece.",
+    "Dikkat. {crew} arabaları {front} etrafında dönüp duruyor. Bir şey geliyor.",
+    "{crew} çetesinden biri {front} işletmesinde kaç adam tuttuğunu soruyormuş.",
+    "Kuzenim {crew} çetesinin silah yüklediğini söylüyor. Hedefleri {front} işletmesi.",
+    "{crew} çetesi {front} hakkında büyük konuşuyor. Misafir bekle."
+  ],
+  "taunt": [
+    "Umarım {front} işletmesindeki adamların vedalaşmıştır. - {leader}",
+    "Güzel mekân şu {front}. Yazık olur. - {leader}",
+    "{front} işletmesine bizzat geliyorum. Korumalarına kaçmalarını söyle. - {leader}",
+    "{front} işletmesinde ışıkları açık bırak. Kime vurduğumu görmek isterim. - {leader}"
+  ],
+  "tauntAfterWin": [
+    "{front} için sağ ol. - {leader}",
+    "{front} benim adamlarımla daha iyi duruyor. - {leader}"
+  ],
+  "tauntAfterLoss": [
+    "O sadece ısınmaydı. - {leader}",
+    "{front} işletmesinde şansın yaver gitti. Şans biter. - {leader}"
+  ],
+  "heldClean": [
+    "{crew} çetesi {front} işletmesine geldi, {guard} ve diğerlerine bir baktı, geri çekildi.",
+    "{crew} çetesi {front} işletmesini süzdü ve vazgeçti. Onların tarafında kimse yaralanmadı.",
+    "{crew} çetesi {front} önüne dayandı, kimin beklediğini gördü ve gaza basıp gitti."
+  ],
+  "held": [
+    "{guard} ve diğerleri {front} işletmesini tuttu. {crew} çetesinin kaybı: {lostPeople}.",
+    "{crew} çetesi {front} işletmesine saldırdı ve eksilerek döndü. {guard} ortalığın yine sakin olduğunu söylüyor.",
+    "{front} hâlâ bizim. {crew} çetesinin bu uğurdaki kaybı: {lostPeople}."
+  ],
+  "lost": [
+    "{front} işletmesini kaybettik. Artık orayı {leader} yönetiyor.",
+    "{crew} çetesi {front} işletmesini aldı. Adamlarımız yedeğe çekildi.",
+    "{front} elden gitti. Kapıda artık {leader} kendi adamlarını tutuyor."
+  ],
+  "damaged": [
+    "{crew} çetesi {front} işletmesini darmadağın etti, ama hâlâ bizim. Toparlanana kadar bu gece kazanç yok."
+  ],
+  "guardDied": [
+    "{guard}, {front} işletmesinden sağ çıkamadı.",
+    "{guard} gitti. {front} işletmesinde vuruldu.",
+    "{guard}, {front} işletmesinde yere düştü ve bir daha kalkmadı."
+  ],
+  "guardInjured": [
+    "{guard}, {front} işletmesinde yaralandı. İki güne döner."
+  ],
+  "leaderEscaped": [
+    "{leader}, {front} işletmesinden kaçtı. Yaralı, öfkeli ve yüzleri aklında tutuyor."
+  ],
+  "leaderDied": [
+    "{leader} bir daha kimseye liderlik edemeyecek.",
+    "{leader} son kez {front} işletmesine yaklaştı."
+  ],
+  "nemesisReturns": [
+    "Hani {scar}. Ben yine ayağa kalktım. - {leader}",
+    "Hatırladın mı beni? Hani {scar}. Sıra yakında bende. - {leader}",
+    "Her yağmur yağdığında {front} hâlâ aklıma geliyor. - {leader}"
+  ],
+  "promotion": [
+    "{guard_new}, {front} işletmesinden sağ çıktı. {crew} çetesi onu sağ kol yaptı.",
+    "{crew} çetesi boş koltuğu doldurdu. {guard_new} artık sağ kol."
+  ],
+  "newBoss": [
+    "{crew} çetesini artık {leader} yönetiyor. Kendilerini kanıtlamak isteyecekler."
+  ],
+  "collapsed": [
+    "{crew} çetesinin tepesinde kimse kalmadı. Bir süre sessiz kalırlar."
+  ],
+  "rebuilt": [
+    "{crew} çetesi {leader} yönetiminde geri döndü. Daha küçük, daha aç."
+  ],
+  "frontTaken": [
+    "{front} artık senin. {crew} çetesi geri gelmeden oraya koruma koy."
+  ],
+  "counterStrike": [
+    "{crew} çetesi o saldırıda askerlerini harcadı. Ellerindeki {front} şu an zayıf korunuyor."
+  ],
+  "turfGrab": [
+    "{crew} çetesi dün gece {area} bölgesindeki {front} işletmesine yerleşti. Kimse durdurmadı.",
+    "{crew} çetesinin adamları artık {front} işletmesinde."
+  ],
+  "turfWar": [
+    "{crew} çetesi {rival} çetesini {area} bölgesindeki {front} işletmesinden attı.",
+    "Dün gece {area} bölgesinde silahlar patladı. {front} artık {crew} çetesinin."
+  ],
+  "brokerIntro": [
+    "Fronts & Rivals: Strawberry'deki Hands On Car Wash, Dead Kings çetesinin elinde. Orayı bekleyen askerleri indir, ilk işletmen olsun. Ofis'i açmak için {officeKeys} kullan."
+  ],
+  "brokerTip": [
+    "{crew} çetesi {area} bölgesindeki {front} işletmesini tutuyor. Korumalarını temizle, kapıyı ele geçir, senin olsun."
+  ],
+  "warnCK": [
+    "Burası bizim mahalle. Yürü git.",
+    "Kayboldun mu? Dön geri.",
+    "Yanlış sokak, kardeşim. Fırsatın varken uzaklaş.",
+    "Bu köşeye kimse yanaşmaz. Geri bas."
+  ],
+  "warnIR": [
+    "Hellfire mülkü. Kaybol.",
+    "Seni gömmeden dön geri.",
+    "Seni çağıran olmadı. Yürü.",
+    "Gelmeye devam et, torbada gidersin."
+  ],
+  "warnVS": [
+    "Özel iş. Gitsen iyi olur.",
+    "Randevusuz kabul etmiyoruz. Hoşça kal.",
+    "Dikkatimizi çekmek istemezsin. Git.",
+    "Bu konuşma senin çekip gitmenle biter."
+  ],
+  "lastWarning": [
+    "Son uyarı.",
+    "Bir daha söylemem.",
+    "Son şans. Yürü.",
+    "Bir adım daha at da gör."
+  ]
+}

@@ -95,6 +95,17 @@ namespace FrontsAndRivals.Core
             return T(full, all.ToArray());
         }
 
+        /// <summary>A word lowercased for the middle of a sentence, the language's own way: Turkish I/İ, and German
+        /// left alone (its nouns keep their capital).</summary>
+        public static string Lower(string text)
+        {
+            if (string.IsNullOrEmpty(text) || Current == "de") return text;
+            System.Globalization.CultureInfo c;
+            try { c = Current == "en" || Current == "qps" ? System.Globalization.CultureInfo.InvariantCulture : new System.Globalization.CultureInfo(Current); }
+            catch (System.Globalization.CultureNotFoundException) { c = System.Globalization.CultureInfo.InvariantCulture; }
+            return text.ToLower(c);
+        }
+
         public static bool Has(string key) { return _cur.ContainsKey(key) || _en.ContainsKey(key); }
 
         /// <summary>CLDR plural categories, the few the 14 languages need.</summary>

@@ -1,0 +1,118 @@
+{
+  "warning": [
+    "Si dice che la banda {crew} voglia l'attività {front}. Stanotte.",
+    "Occhio. Le macchine della banda {crew} continuano a girare intorno all'attività {front}. Sta per succedere qualcosa.",
+    "Qualcuno della banda {crew} va in giro a chiedere quanta gente tieni all'attività {front}.",
+    "Mio cugino dice che la banda {crew} si sta armando. Il bersaglio è l'attività {front}.",
+    "La banda {crew} fa la grossa sull'attività {front}. Aspettati visite."
+  ],
+  "taunt": [
+    "Spero che i tuoi all'attività {front} abbiano salutato tutti. - {leader}",
+    "Bella l'attività {front}. Sarebbe un peccato. - {leader}",
+    "Vengo all'attività {front} di persona. Di' alle tue guardie di scappare. - {leader}",
+    "Tieni le luci accese all'attività {front}. Mi piace vedere chi colpisco. - {leader}"
+  ],
+  "tauntAfterWin": [
+    "Grazie per l'attività {front}. - {leader}",
+    "L'attività {front} sta meglio con la mia gente dentro. - {leader}"
+  ],
+  "tauntAfterLoss": [
+    "Era solo il riscaldamento. - {leader}",
+    "All'attività {front} ti è andata bene. La fortuna finisce. - {leader}"
+  ],
+  "heldClean": [
+    "La banda {crew} è venuta per l'attività {front}, ha dato un'occhiata a {guard} e agli altri, e ha fatto marcia indietro.",
+    "La banda {crew} ha studiato l'attività {front} e ci ha ripensato. Nessun ferito dalla loro parte.",
+    "La banda {crew} si è presentata all'attività {front}, ha visto chi l'aspettava e se n'è andata."
+  ],
+  "held": [
+    "{guard} e gli altri hanno tenuto l'attività {front}. La banda {crew} ha perso {lostPeople}.",
+    "La banda {crew} ha attaccato l'attività {front} ed è tornata a casa con qualcuno in meno. {guard} dice che è tutto tranquillo.",
+    "L'attività {front} è ancora nostra, e la banda {crew} ci ha rimesso {lostPeople}."
+  ],
+  "lost": [
+    "Abbiamo perso l'attività {front}. Ora la gestisce {leader}.",
+    "La banda {crew} ha preso l'attività {front}. I nostri sono tornati nella riserva.",
+    "L'attività {front} non è più nostra. {leader} ha messo la sua gente alla porta."
+  ],
+  "damaged": [
+    "La banda {crew} ha distrutto l'attività {front}, ma è ancora nostra. Niente incasso stanotte mentre si sistema."
+  ],
+  "guardDied": [
+    "Per {guard} non c'è stato niente da fare all'attività {front}.",
+    "Abbiamo perso {guard} all'attività {front}.",
+    "{guard} è andato giù all'attività {front} e non si è più rialzato."
+  ],
+  "guardInjured": [
+    "Ferite per {guard} all'attività {front}. Torna tra due giorni."
+  ],
+  "leaderEscaped": [
+    "{leader} è scappato dall'attività {front}. Ferito, incazzato, e si ricorda le facce."
+  ],
+  "leaderDied": [
+    "{leader} non guiderà più nessuno da nessuna parte.",
+    "È stata l'ultima volta che {leader} si è avvicinato all'attività {front}."
+  ],
+  "nemesisReturns": [
+    "Ehi, {scar}. Mi sono rialzato. - {leader}",
+    "Ti ricordi di me? Già, {scar}. Presto tocca a me. - {leader}",
+    "Ogni volta che piove sento ancora {front}. - {leader}"
+  ],
+  "promotion": [
+    "{guard_new} è uscito vivo dall'attività {front}. La banda {crew} l'ha fatto luogotenente.",
+    "La banda {crew} ha riempito il posto vuoto. Ora {guard_new} è luogotenente."
+  ],
+  "newBoss": [
+    "Ora è {leader} a guidare la banda {crew}. Vorranno dimostrare qualcosa."
+  ],
+  "collapsed": [
+    "La banda {crew} non ha più nessuno al comando. Staranno buoni per un po'."
+  ],
+  "rebuilt": [
+    "La banda {crew} è tornata, sotto {leader}. Più piccola, più affamata."
+  ],
+  "frontTaken": [
+    "L'attività {front} è tua. Mettici delle guardie prima che la banda {crew} torni a riprendersela."
+  ],
+  "counterStrike": [
+    "La banda {crew} ha bruciato i suoi soldati in quell'attacco. La sua attività {front} adesso è sguarnita."
+  ],
+  "turfGrab": [
+    "Ieri notte la banda {crew} si è presa l'attività {front}, zona {area}. Nessuno l'ha fermata.",
+    "Ora la banda {crew} ha la sua gente all'attività {front}."
+  ],
+  "turfWar": [
+    "La banda {crew} ha cacciato la banda {rival} dall'attività {front}, zona {area}.",
+    "Spari a {area} ieri notte. Ora l'attività {front} è della banda {crew}."
+  ],
+  "brokerIntro": [
+    "Fronts & Rivals: i Dead Kings gestiscono l'Hands On Car Wash a Strawberry. Elimina i soldati che lo sorvegliano ed è la tua prima copertura. Premi {officeKeys} per aprire l'Ufficio."
+  ],
+  "brokerTip": [
+    "La banda {crew} controlla l'attività {front}, zona {area}. Elimina le guardie e prendi possesso della porta, ed è tua."
+  ],
+  "warnCK": [
+    "Questo è il nostro isolato. Cammina.",
+    "Ti sei perso? Girati.",
+    "Strada sbagliata, fratello. Vattene finché puoi.",
+    "Qui non si avvicina nessuno. Indietro."
+  ],
+  "warnIR": [
+    "Proprietà Hellfire. Sparisci.",
+    "Girati prima che ti seppelliamo.",
+    "Nessuno ti ha invitato. Muoviti.",
+    "Fai un altro passo e te ne vai in un sacco."
+  ],
+  "warnVS": [
+    "Affari privati. Ti conviene andartene.",
+    "Non riceviamo senza appuntamento. Arrivederci.",
+    "Non vuoi davvero la nostra attenzione. Vai.",
+    "Questa conversazione finisce con te che te ne vai."
+  ],
+  "lastWarning": [
+    "Ultimo avvertimento.",
+    "Non lo ripeto.",
+    "Ultima occasione. Cammina.",
+    "Un altro passo e basta."
+  ]
+}
