@@ -12,11 +12,33 @@ static class CoreTests
     {
         FailureWindowTests();
         FreeRoamTests();
+        LangTests();
         SchedulerTests();
         RngTests();
         ConfigTests();
         MarkerTests();
         DevFormatTests();
+    }
+
+    static void LangTests()
+    {
+        T.Section("Languages");
+        T.True("Auto follows GTA's own language; Turkish is picked by hand", Lang.Resolve("auto", 2) == "de" && Lang.Resolve("", 0) == "en" && Lang.Resolve("tr", 0) == "tr" && Lang.Resolve("TR", 7) == "tr" && Lang.Resolve("nonsense", 1) == "en");
+        T.True("All 13 of GTA's languages and Turkish", Lang.Codes.Length == 14 && Lang.Names.Length == 14 && Lang.CodeForGame(12) == "zh-Hans" && Lang.CodeForGame(5) == "pt-BR");
+        var en = new System.Collections.Generic.Dictionary<string, string> { { "raid.off", "Raid on the {front} called off." }, { "only.en", "Only in English" }, { "guards.one", "{n} guard" }, { "guards.other", "{n} guards" } };
+        var tr = new System.Collections.Generic.Dictionary<string, string> { { "raid.off", "{front} baskını iptal edildi." }, { "guards.other", "{n} koruma" } };
+        Lang.Use(en, tr, "tr");
+        T.True("A translated line fills its gaps", Lang.T("raid.off", "front", "Car Wash") == "Car Wash baskını iptal edildi.");
+        T.True("A line not yet translated falls back to English, never blank", Lang.T("only.en") == "Only in English" && Lang.T("no.such.key") == "no.such.key");
+        T.True("Plurals: Turkish uses one form for any count", Lang.Plural("guards", 1) == "1 koruma" && Lang.Plural("guards", 3) == "3 koruma");
+        Lang.Use(en, null, "en");
+        T.True("Plurals: English one and other", Lang.Plural("guards", 1) == "1 guard" && Lang.Plural("guards", 2) == "2 guards");
+        T.True("Plural forms: Russian 1 / 3 / 5 / 21 / 11", Lang.PluralForm("ru", 1) == "one" && Lang.PluralForm("ru", 3) == "few" && Lang.PluralForm("ru", 5) == "many" && Lang.PluralForm("ru", 21) == "one" && Lang.PluralForm("ru", 11) == "many");
+        T.True("Plural forms: Polish 1 / 2 / 5 / 22, French 0 and 1 are one, Japanese only other", Lang.PluralForm("pl", 1) == "one" && Lang.PluralForm("pl", 2) == "few" && Lang.PluralForm("pl", 5) == "many" && Lang.PluralForm("pl", 22) == "few"
+            && Lang.PluralForm("fr", 0) == "one" && Lang.PluralForm("ja", 1) == "other");
+        string p = Lang.Pseudo("Raid on the {front}, ~r~now~s~.");
+        T.True("The pseudo-language is longer and accented, and keeps gaps and colour codes", p.Length > 30 && p.Contains("{front}") && p.Contains("~r~") && p.Contains("Ràîd"));
+        T.True("Gap names can be compared across languages", string.Join(",", Lang.Gaps("{b} and {a}").ToArray()) == "a,b");
     }
 
     static void FreeRoamTests()
