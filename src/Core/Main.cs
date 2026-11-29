@@ -44,6 +44,7 @@ namespace FrontsAndRivals.Core
         private readonly Keys _officeKey = Keys.None;
         private readonly AutoScout _autoScout;
         private readonly AutoTest _autoTest;
+        private readonly FontCheck _fontCheck;
         private readonly FailureWindow _tickFailures = new FailureWindow();
 
         private EmpireState _state;
@@ -219,6 +220,7 @@ namespace FrontsAndRivals.Core
                     Gate = () => _gate, SaveNow = SaveNow, SavePath = () => _saves.MainPath,
                     Snapshot = TestSnapshot, Restore = TestRestore
                 });
+                _fontCheck = new FontCheck(_dev);
                 var mapColours = new BlipColourCheck();
                 _dev.AddAction("Map Colour Check", "Puts every candidate green, orange, blue and red map colour north of you, each named with its number, to pick the exact match for each crew.", mapColours.Show);
                 _dev.AddAction("Clear Map Colours", "Removes the map colour check.", mapColours.Clear);
@@ -243,7 +245,7 @@ namespace FrontsAndRivals.Core
             _scheduler.Add("Clock", "income and recruits", 2000, ClockTick);
             if (_dev != null)
             {
-                _scheduler.Add("DevUI", "dev tools", 0, () => _dev.Draw(_gate), runWhilePaused: true);
+                _scheduler.Add("DevUI", "dev tools", 0, () => { _dev.Draw(_gate); if (_fontCheck != null) _fontCheck.Draw(); }, runWhilePaused: true);
                 _scheduler.Add("DevCounter", "dev tools", 500, () => _dev.RefreshCounter(_gate), runWhilePaused: true);
             }
             _scheduler.Add("Streamer", "guards", 500, StreamerTick);
