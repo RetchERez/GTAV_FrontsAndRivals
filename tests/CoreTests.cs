@@ -42,8 +42,10 @@ static class CoreTests
         T.True("Gap names can be compared across languages", string.Join(",", Lang.Gaps("{b} and {a}").ToArray()) == "a,b");
         Lang.Use(en, null, "tr");
         T.True("Lowercasing mid-sentence follows the language: Turkish dotted I, German nouns keep their capital", Lang.Lower("KIRMIZI İŞ") == "kırmızı iş");
+        T.True("Turkish banner titles use letters the title font has", Lang.BannerTitle("İŞLETME KAYBEDİLDİ ığ Ğş ÖÜÇ") == "ISLETME KAYBEDILDI ig Gs ÖÜÇ");
         Lang.Use(en, null, "de");
         T.True("German keeps capitals", Lang.Lower("Kameras") == "Kameras");
+        T.True("Other languages' banner titles are untouched", Lang.BannerTitle("ERZFEIND GETÖTET") == "ERZFEIND GETÖTET");
         Program.LoadEnglish();
         T.True("English lowercases as before", Lang.Lower("Reinforced Doors") == "reinforced doors");
     }

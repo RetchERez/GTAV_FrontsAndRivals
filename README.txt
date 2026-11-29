@@ -1,4 +1,4 @@
-FRONTS & RIVALS 3.1
+FRONTS & RIVALS 3.2
 ===================
 
 A free single-player script mod for Grand Theft Auto V Enhanced (Story Mode).
@@ -89,8 +89,13 @@ GETTING STARTED
                        yours on the spot, or send a crew from the Office
 
 
-WHAT'S IN 3.1
+WHAT'S IN 3.2
 -------------
+
+  NEW IN 3.2
+ - Fronts & Rivals in your language: GTA's 13 languages plus Turkish (see
+   LANGUAGES below)
+ - It follows the game's own language unless you pick another one
 
   NEW IN 3.0
  - Only in free roam: everything pauses and clears away during story
@@ -250,6 +255,28 @@ rival turf moves, live defenses and permanent death.
 Everything else is in scripts\FrontsAndRivals.ini, with each line explained in
 the file (attack timing, notifications, income and wage multipliers, raids,
 bodyguards, map icons and more).
+
+
+LANGUAGES
+---------
+English, French, German, Italian, Spanish, Mexican Spanish, Brazilian
+Portuguese, Polish, Russian, Turkish, Japanese, Korean, Simplified Chinese and
+Traditional Chinese.
+
+ - By default the mod uses the same language as the game; change it under
+   The Office > Settings > Language, or with Language= in FrontsAndRivals.ini
+   (for example Language=tr)
+ - Turkish isn't one of GTA's own languages, so pick it there; the big
+   centre-screen banners show Turkish titles without the letters S, G and I
+   with marks, because the game's title font doesn't have them
+ - Japanese, Korean and Chinese only show when the game itself is set to that
+   language, since only then does GTA load those letters
+ - Business, crew, people and place names stay in English, like in the game
+ - The Office's title and phone contact switch language the next time you
+   start the game
+ - Translations are machine-assisted; if a line reads wrong, say so on Nexus
+   or GitHub
+ - Anything not translated yet shows in English, never blank
 
 
 COMPATIBILITY

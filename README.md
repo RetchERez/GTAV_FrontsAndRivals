@@ -1,4 +1,4 @@
-# Fronts & Rivals 3.1
+# Fronts & Rivals 3.2
 
 A free single-player script mod for Grand Theft Auto V Enhanced (Story Mode). Not affiliated with or endorsed by Rockstar Games.
 
@@ -43,7 +43,12 @@ Your empire is saved in `Documents\Fronts & Rivals`, outside the game folder, so
 - **Defend:** when a front is hit, a timer shows how long your guards can hold; race there and fight beside them, or leave it to them
 - **Take rival fronts:** take out every soldier at a crew's front and it's yours on the spot; or send a crew from the Office
 
-## What's in 3.1
+## What's in 3.2
+
+### New in 3.2
+
+- Fronts & Rivals in your language: GTA's 13 languages plus Turkish (see Languages below)
+- It follows the game's own language unless you pick another one
 
 ### New in 3.0
 
@@ -138,13 +143,25 @@ The everyday ones are in the game under **The Office > Settings**: notifications
 
 Everything else is in `scripts\FrontsAndRivals.ini`, with each line explained in the file:
 
-- General: `OfficeHotkey`, `OfficeButton`, `PurchaseShot` (the establishing shot when you take a front), `Tips`
+- General: `Language`, `OfficeHotkey`, `OfficeButton`, `PurchaseShot` (the establishing shot when you take a front), `Tips`
 - Attacks: `Difficulty`, `Frequency`, `CooldownMinutes`, `HoldMinutes`, `LiveDefense`, `PoliceRespond`, `EmpirePressure`
 - Turf: `Frequency` for how often crews move at night
 - Notifications: `Level`, `MinSecondsBetween`, `Taunts`, `StreetWord`, `MidnightReport`
 - Economy: `IncomeMultiplier`, `WageMultiplier`
 - Guards: `PermanentDeath`, `ProtectedMode` (fronts can't be lost), `Raids`, `Bodyguards`
 - Map: `ShowRivalFronts`, `FrontStaff`
+
+## Languages
+
+English, French, German, Italian, Spanish, Mexican Spanish, Brazilian Portuguese, Polish, Russian, Turkish, Japanese, Korean, Simplified Chinese and Traditional Chinese.
+
+- By default the mod uses the same language as the game; change it under **The Office > Settings > Language**, or with `Language=` in `FrontsAndRivals.ini` (for example `Language=tr`)
+- Turkish isn't one of GTA's own languages, so pick it there; the big centre-screen banners show Turkish titles without Ş, Ğ and İ, because the game's title font doesn't have them
+- Japanese, Korean and Chinese only show when the game itself is set to that language, since only then does GTA load those letters
+- Business, crew, people and place names stay in English, like in the game itself
+- The Office's title and phone contact switch language the next time you start the game
+- Translations are machine-assisted; if a line reads wrong, tell me on Nexus or GitHub; see `docs/TRANSLATING.md` to fix or add a language
+- Anything not translated yet shows in English, never blank
 
 ## Compatibility
 

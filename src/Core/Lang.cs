@@ -47,6 +47,12 @@ namespace FrontsAndRivals.Core
         {
             _log = log ?? (s => { });
             _en = Read(Path.Combine(dir, "en.json"));
+            if (_en.Count == 0)
+            {
+                // lang\ wasn't copied with the DLL: use the English built into it, so the mod still reads right.
+                _en = ReadBuiltIn();
+                _log("Language: lang\\en.json not found, using the built-in English (" + _en.Count + " lines)");
+            }
             _cur = code == "en" || code == "qps" ? new Dictionary<string, string>() : Read(Path.Combine(dir, code + ".json"));
             Current = code;
             _missing.Clear();
@@ -68,6 +74,21 @@ namespace FrontsAndRivals.Core
             var ser = new DataContractJsonSerializer(typeof(Dictionary<string, string>), new DataContractJsonSerializerSettings { UseSimpleDictionaryFormat = true });
             using (var s = new MemoryStream(Encoding.UTF8.GetBytes(File.ReadAllText(path, Encoding.UTF8))))
                 return (Dictionary<string, string>)ser.ReadObject(s);
+        }
+
+        /// <summary>en.json embedded in the DLL (FrontsAndRivals.en.json); empty when not there, as in the tests.</summary>
+        public static Dictionary<string, string> ReadBuiltIn()
+        {
+            try
+            {
+                using (var s = typeof(Lang).Assembly.GetManifestResourceStream("FrontsAndRivals.en.json"))
+                {
+                    if (s == null) return new Dictionary<string, string>();
+                    var ser = new DataContractJsonSerializer(typeof(Dictionary<string, string>), new DataContractJsonSerializerSettings { UseSimpleDictionaryFormat = true });
+                    return (Dictionary<string, string>)ser.ReadObject(s);
+                }
+            }
+            catch (Exception) { return new Dictionary<string, string>(); }
         }
 
         /// <summary>The line for a key, gaps filled: T("raid.calledOff", "front", "Car Wash").</summary>
@@ -104,6 +125,16 @@ namespace FrontsAndRivals.Core
             try { c = Current == "en" || Current == "qps" ? System.Globalization.CultureInfo.InvariantCulture : new System.Globalization.CultureInfo(Current); }
             catch (System.Globalization.CultureNotFoundException) { c = System.Globalization.CultureInfo.InvariantCulture; }
             return text.ToLower(c);
+        }
+
+        /// <summary>A title for the big centre-screen banner. Its title fonts have no Ş Ğ İ ı, and GTA never runs in
+        /// Turkish to swap them in, so Turkish titles use the plain letters there. Everything else is unchanged.</summary>
+        public static string BannerTitle(string text)
+        {
+            if (Current != "tr" || string.IsNullOrEmpty(text)) return text;
+            var sb = new StringBuilder(text);
+            sb.Replace('Ş', 'S').Replace('ş', 's').Replace('Ğ', 'G').Replace('ğ', 'g').Replace('İ', 'I').Replace('ı', 'i');
+            return sb.ToString();
         }
 
         public static bool Has(string key) { return _cur.ContainsKey(key) || _en.ContainsKey(key); }

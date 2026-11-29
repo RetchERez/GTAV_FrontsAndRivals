@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.2.0 (unreleased)
+## 3.2.0 (2026-11-28)
 
 Languages:
 
@@ -11,7 +11,9 @@ Languages:
 - Crew texts, the Office, alerts, tips and the fight line are all translated; names of businesses, crews, people and
   places stay in English, like the game itself
 - Translations are machine-assisted; corrections are welcome (see docs/TRANSLATING.md)
-- Anything not yet translated shows in English, never blank
+- Anything not yet translated shows in English, never blank, and English is built into the DLL in case the lang
+  folder is missing
+- Turkish banner titles use S, G and I in place of Ş, Ğ and İ, which the game's title font doesn't have
 
 ## 3.1.0 (2026-11-27)
 

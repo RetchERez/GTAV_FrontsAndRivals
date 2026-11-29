@@ -25,7 +25,7 @@ namespace FrontsAndRivals.UI
         /// moments that feel like finishing a job yourself, like taking a front.</param>
         public void Show(string title, string message, bool passed)
         {
-            _message.Title = title;
+            _message.Title = FrontsAndRivals.Core.Lang.BannerTitle(title);
             _message.Message = message;
             _message.Type = passed ? MessageType.MissionPassedOldGen : MessageType.Customizable;
             _message.Visible = true;
