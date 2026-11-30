@@ -863,9 +863,9 @@ namespace FrontsAndRivals.Core
                 {
                     FrontDef tf = _content.Front(tip);
                     CrewDef tc = _content.Crew(_empire.OwnerOf(tip));
-                    if (tf != null && tc != null)
-                        _notifier.Send(NoteKind.StreetWord, Lang.T("main.streetWord"), Lang.T("main.subject.tipOff"),
-                            Lang.T(new[] { "main.tipOff.line1", "main.tipOff.line2", "main.tipOff.line3" }[_rng.Next(3)], "crew", tc.Tagged, "front", tf.ShortName, "area", tf.Area));
+                    // One line in the midnight report rather than a text of its own: midnight already brings the most news.
+                    if (tf != null && tc != null && _notifier.Allows(NoteKind.StreetWord))
+                        report.Add(Lang.T(new[] { "main.tipOff.line1", "main.tipOff.line2", "main.tipOff.line3" }[_rng.Next(3)], "crew", tc.Tagged, "front", tf.ShortName, "area", tf.Area));
                     Log.Write("Tip-off: " + tip + " is short-handed today");
                 }
                 var promoted = new System.Collections.Generic.List<string>();
@@ -897,8 +897,6 @@ namespace FrontsAndRivals.Core
                 Log.Write("Midnight day " + _state.Day + ": income " + pay.Income + ", wages " + pay.Wages + ", net " + pay.Net);
                 if (pay.Net > 0) Sounds.Play(Cue.MidnightTake);
                 report.Insert(0, Lang.T("main.midnight.pay", "income", pay.Income.ToString("N0"), "wages", pay.Wages.ToString("N0"), "net", (pay.Net < 0 ? "-$" : "$") + Math.Abs(pay.Net).ToString("N0")));
-                if (_config.IncomeGoesTo == "split") report.Insert(1, Lang.T("main.midnight.split"));
-                else if (_config.IncomeGoesTo != "playing") report.Insert(1, Lang.T("main.midnight.paidTo", "who", Escorts.CharacterName(_config.IncomeGoesTo)));
                 _notifier.Send(NoteKind.Midnight, Lang.T("main.office"), Lang.T("main.subject.midnight"), string.Join(" ", report.ToArray()));
                 changed = true;
             }
