@@ -143,6 +143,8 @@ static class FrontTests
         using (var ms = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(oldJson)))
             fromOld = (EmpireState)new System.Runtime.Serialization.Json.DataContractJsonSerializer(typeof(EmpireState)).ReadObject(ms);
         T.True("A save from before 3.4 hasn't used today's crew call or reinforcement", fromOld.LastCrewCallDay == -1 && fromOld.LastReinforceDay == -1);
+        T.True("Crew names in their own colour in a sentence: Dead Kings green, Hellfire MC orange, Vinewood Elite blue",
+            content.Crew("CK").Tagged == "~g~" + content.Crew("CK").Name + "~s~" && content.Crew("IR").Tagged.StartsWith("~o~") && content.Crew("VS").Tagged.StartsWith("~b~"));
         T.True("Gossip and taunts: two pop-ups a day, attacks never capped", NotifyQueue.DailyCap(NoteKind.StreetWord) == 2 && NotifyQueue.DailyCap(NoteKind.Taunt) == 2 && NotifyQueue.DailyCap(NoteKind.AttackWarning) == int.MaxValue);
         be.RefreshOffers(rng, bs.Day);
         GuardState offerNow = bs.Offers[0];

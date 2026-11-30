@@ -833,7 +833,7 @@ namespace FrontsAndRivals.UI
                     CrewDef by = _content.Crew(fsHist.LastAttackCrew);
                     int ago = e.State.Day - fsHist.LastAttackDay;
                     string when = ago <= 0 ? Lang.T("office.lastAttack.today") : ago == 1 ? Lang.T("office.lastAttack.yesterday") : Lang.Plural("office.lastAttack.daysAgo", ago);
-                    string crewName = by != null ? by.Name : Lang.T("office.lastAttack.aCrew");
+                    string crewName = by != null ? by.Tagged : Lang.T("office.lastAttack.aCrew");
                     NativeItem last = Info(Lang.T("office.lastAttack.title"), fsHist.LastAttackHeld ? Lang.T("office.lastAttack.heldDesc", "crew", crewName, "when", Lang.Lower(when))
                         : Lang.T("office.lastAttack.lostDesc", "crew", crewName, "when", Lang.Lower(when)), fsHist.LastAttackHeld ? Lang.T("office.lastAttack.heldBadge", "when", when) : when);
                     _detail.Add(last);
@@ -932,7 +932,7 @@ namespace FrontsAndRivals.UI
             foreach (GuardState g in team) names.Add(g.ShortName);
             int odds = blocked == null ? (int)Math.Round(e.RaidOdds(def, Hour()) * 100) : 0;
             CrewDef holder = _content.Crew(e.OwnerOf(def.Id));
-            string shortNote = blocked == null && e.ShortHanded(def) ? " " + Lang.T("office.raid.shortHanded", "crew", holder != null ? holder.Name : Lang.T("office.raid.theCrew")) : "";
+            string shortNote = blocked == null && e.ShortHanded(def) ? " " + Lang.T("office.raid.shortHanded", "crew", holder != null ? holder.Tagged : Lang.T("office.raid.theCrew")) : "";
             string advice = odds < (int)(Rules.Raids.LongShot * 100) ? " " + Lang.T("office.raid.longShot") : "";
             NativeItem raid = Row(Lang.T("office.raid.send.title"), blocked ?? Lang.T("office.raid.send.desc", "names", string.Join(Lang.T("list.sep"), names.ToArray()), "odds", odds, "advice", advice, "short", shortNote),
                 blocked == null ? Lang.T("office.raid.oddsBadge", "odds", odds) : "");
@@ -1216,7 +1216,7 @@ namespace FrontsAndRivals.UI
             if (!string.IsNullOrEmpty(c.FeudWith))
             {
                 CrewDef enemy = _content.Crew(c.FeudWith);
-                NativeItem feud = Info(Lang.T("office.crew.atWar.title"), Lang.T("office.crew.atWar.desc", "crew", enemy != null ? enemy.Name : c.FeudWith),
+                NativeItem feud = Info(Lang.T("office.crew.atWar.title"), Lang.T("office.crew.atWar.desc", "crew", enemy != null ? enemy.Tagged : c.FeudWith),
                     enemy != null ? enemy.Name : c.FeudWith);
                 feud.Enabled = false;
                 _detail.Add(feud);
@@ -1241,7 +1241,7 @@ namespace FrontsAndRivals.UI
             waypoint.Activated += (s, a) =>
             {
                 GTA.World.WaypointPosition = new Vector3(theirs.Door.X, theirs.Door.Y, theirs.Door.Z);
-                GTA.UI.Notification.Show(Lang.T("office.crew.waypoint.set", "front", theirs.Name, "crew", def.Name));
+                GTA.UI.Notification.Show(Lang.T("office.crew.waypoint.set", "front", theirs.Name, "crew", def.Tagged));
             };
             _detail.Add(waypoint);
         }

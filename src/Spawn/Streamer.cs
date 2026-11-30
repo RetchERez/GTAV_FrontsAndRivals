@@ -588,7 +588,7 @@ namespace FrontsAndRivals.Spawn
             {
                 // A text from the boss, like the crews' other texts: who's coming and how he feels about it.
                 string who = cs.Boss != null && cs.Boss.Alive ? cs.Boss.DisplayName : crew.Name;
-                string line = Lang.T(new[] { "spawn.reinforce.line1", "spawn.reinforce.line2", "spawn.reinforce.line3" }[Math.Abs(Markers.Hash(f.Def.Id) + _empire.State.Day) % 3], "crew", crew.Name, "front", f.Def.ShortName);
+                string line = Lang.T(new[] { "spawn.reinforce.line1", "spawn.reinforce.line2", "spawn.reinforce.line3" }[Math.Abs(Markers.Hash(f.Def.Id) + _empire.State.Day) % 3], "crew", crew.Tagged, "front", f.Def.ShortName);
                 GTA.UI.Screen.ShowSubtitle(Lang.T("spawn.streamer.backup"), 4000); // the warning always shows
                 if (BossText != null) BossText(who, crew.Name, line); // and the boss's text, with the others' spacing and settings
                 Log.Write("Streamer: " + crew.Id + " boss called in his crew at " + f.Def.Id);

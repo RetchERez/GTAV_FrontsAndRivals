@@ -25,6 +25,10 @@ namespace FrontsAndRivals.Data
     {
         [DataMember(Name = "id")] public string Id;
         [DataMember(Name = "name")] public string Name;
+
+        /// <summary>The crew's name in its own colour (GTA's ~g~/~o~/~b~ text codes), for names inside a sentence: texts,
+        /// help boxes, subtitles and the Office. Not for map blips or banner titles, which show codes as plain text.</summary>
+        public string Tagged { get { return FrontsAndRivals.Data.CrewColors.Get(FrontsAndRivals.Data.CrewColors.ForCrew(Id)).Text + Name + "~s~"; } }
         [DataMember(Name = "style")] public string Style;
         [DataMember(Name = "soldierPower")] public double SoldierPower;
         [DataMember(Name = "aggression")] public double Aggression;

@@ -466,7 +466,7 @@ namespace FrontsAndRivals.Attacks
                 foreach (Ped p in _attackers)
                     if (p != null && p.Exists() && !p.IsDead && !Fleeing(p) && !runners.Contains(p)) runners.Add(p);
                 if (_leader != null && runners.Contains(_leader)) { _leaderFleeing = true; _leaderFleeStart = Game.GameTime; }
-                GTA.UI.Screen.ShowSubtitle(Lang.T("attack.live.breaking", "crew", _crew.Name), 4000);
+                GTA.UI.Screen.ShowSubtitle(Lang.T("attack.live.breaking", "crew", _crew.Tagged), 4000);
                 Log.Write("LiveDefense: outnumbered, the rest broke and ran");
             }
             if (runners.Count == 0) return;

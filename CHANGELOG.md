@@ -29,6 +29,10 @@ Office:
 - History at the bottom of the Overview: days in business, fronts taken and lost, attacks held off, bosses taken out, your longest-held front and your best guard; it's only a page, never a message
 - Changing the language now updates the Office title and the phone contact straight away
 
+Easier to read:
+
+- Crew names show in their crew's colour inside texts, help boxes, subtitles and the Office: Dead Kings in green, Hellfire MC in orange, Vinewood Elite in blue
+
 Fewer pop-ups:
 
 - Street gossip and crew taunts (boss threats included) pop up at most twice a game day each; the rest wait on the Messages page

@@ -538,7 +538,7 @@ namespace FrontsAndRivals.Core
             if (Owners.IsCrew(owner))
             {
                 CrewDef crew = _content.Crew(owner);
-                _notifier.Send(NoteKind.Staff, Lang.T("main.office"), best.ShortName, Lang.T("main.waypoint.marked", "front", best.Name, "crew", crew != null ? crew.Name : owner));
+                _notifier.Send(NoteKind.Staff, Lang.T("main.office"), best.ShortName, Lang.T("main.waypoint.marked", "front", best.Name, "crew", crew != null ? crew.Tagged : owner));
             }
         }
 
@@ -836,8 +836,8 @@ namespace FrontsAndRivals.Core
                     if (told || mover == null || where == null) continue;
                     var t = new System.Collections.Generic.Dictionary<string, string>
                     {
-                        { "crew", mover.Name }, { "front", where.ShortName }, { "area", where.Area },
-                        { "rival", move.FromCrew != null ? _content.Crew(move.FromCrew).Name : "" }
+                        { "crew", mover.Tagged }, { "front", where.ShortName }, { "area", where.Area },
+                        { "rival", move.FromCrew != null ? _content.Crew(move.FromCrew).Tagged : "" }
                     };
                     report.Add(_content.Lines.Pick(_rng, move.FromCrew != null ? "turfWar" : "turfGrab", t));
                     told = true;
@@ -848,7 +848,7 @@ namespace FrontsAndRivals.Core
                     FrontDef rescueFront = _content.Front("carwash_handson");
                     CrewDef rescueCrew = _content.Crew("CK");
                     _notifier.Send(NoteKind.Broker, Lang.T("main.streetWordBroker"), rescueFront != null ? rescueFront.ShortName : "Car Wash",
-                        Lang.T("main.brokerRescue", "crew", rescueCrew != null ? rescueCrew.Name : "Dead Kings", "front", rescueFront != null ? rescueFront.Name : "Hands On Car Wash"));
+                        Lang.T("main.brokerRescue", "crew", rescueCrew != null ? rescueCrew.Tagged : "Dead Kings", "front", rescueFront != null ? rescueFront.Name : "Hands On Car Wash"));
                 }
                 Economy.Payout pay = Economy.Midnight(_state, _content, Game.Player.Money, _config.IncomeMultiplier, _config.WageMultiplier, _rng);
                 if (pay.SwingFront != null)
@@ -865,7 +865,7 @@ namespace FrontsAndRivals.Core
                     CrewDef tc = _content.Crew(_empire.OwnerOf(tip));
                     if (tf != null && tc != null)
                         _notifier.Send(NoteKind.StreetWord, Lang.T("main.streetWord"), Lang.T("main.subject.tipOff"),
-                            Lang.T(new[] { "main.tipOff.line1", "main.tipOff.line2", "main.tipOff.line3" }[_rng.Next(3)], "crew", tc.Name, "front", tf.ShortName, "area", tf.Area));
+                            Lang.T(new[] { "main.tipOff.line1", "main.tipOff.line2", "main.tipOff.line3" }[_rng.Next(3)], "crew", tc.Tagged, "front", tf.ShortName, "area", tf.Area));
                     Log.Write("Tip-off: " + tip + " is short-handed today");
                 }
                 var promoted = new System.Collections.Generic.List<string>();

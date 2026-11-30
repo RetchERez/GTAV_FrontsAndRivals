@@ -114,7 +114,7 @@ namespace FrontsAndRivals.Attacks
                     a.Waited = true;
                     a.WindowEnds = now + Rules.Attacks.OnTheWayMs;
                     CrewDef waiting = _content.Crew(a.Crew);
-                    GTA.UI.Screen.ShowSubtitle(Lang.T("attack.window.onTheWay", "front", front.ShortName, "crew", waiting != null ? waiting.Name : Lang.T("attack.crewFallback")), 6000);
+                    GTA.UI.Screen.ShowSubtitle(Lang.T("attack.window.onTheWay", "front", front.ShortName, "crew", waiting != null ? waiting.Tagged : Lang.T("attack.crewFallback")), 6000);
                 }
                 if (now >= a.WindowEnds) FinishAuto(e, a, front, hour, now, null, 0);
             }
@@ -182,8 +182,8 @@ namespace FrontsAndRivals.Attacks
             int minutes = (int)Math.Max(1, Math.Round((a.WindowEnds - now) / (double)Rules.Attacks.Minute));
             bool live = _config.LiveDefense && !s.LiveDefenseOff;
             string text = leader != null
-                ? Lang.Plural("attack.alert.led", minutes, "crew", crew.Name, "front", front.ShortName, "leader", leader.DisplayName)
-                : Lang.Plural("attack.alert.unled", minutes, "crew", crew.Name, "front", front.ShortName);
+                ? Lang.Plural("attack.alert.led", minutes, "crew", crew.Tagged, "front", front.ShortName, "leader", leader.DisplayName)
+                : Lang.Plural("attack.alert.unled", minutes, "crew", crew.Tagged, "front", front.ShortName);
             if (live) text += " " + Lang.T("attack.alert.fight") + (s.RouteOff || s.HideBlips ? "" : " " + Lang.T("attack.alert.route"));
             _notifierPost(NoteKind.AttackWarning, Lang.T("attack.office"), Lang.T("attack.alert.subject", "front", front.ShortName), text);
             if (leader != null && leader.LeaderTrait == LeaderTrait.Showboat)
@@ -227,7 +227,7 @@ namespace FrontsAndRivals.Attacks
             if (!_live.Start(a, front, crew, leader, _config.PoliceRespond)) { _liveFailed = a; return false; }
             a.Phase = AttackPhase.Live;
             _streamer.SetFighting(front.Id, true);
-            GTA.UI.Screen.ShowSubtitle(Lang.T("attack.live.coming", "crew", crew.Name, "front", front.ShortName), 6000);
+            GTA.UI.Screen.ShowSubtitle(Lang.T("attack.live.coming", "crew", crew.Tagged, "front", front.ShortName), 6000);
             _changed();
             return true;
         }
@@ -401,7 +401,7 @@ namespace FrontsAndRivals.Attacks
                     CrewDef crew = _content.Crew(cs.Id);
                     var t = new Dictionary<string, string>
                     {
-                        { "leader", m.DisplayName }, { "crew", crew != null ? crew.Name : cs.Id },
+                        { "leader", m.DisplayName }, { "crew", crew != null ? crew.Tagged : cs.Id },
                         { "scar", m.Scars.Count > 0 ? Nemesis.ScarText(m.Scars[m.Scars.Count - 1]) : Lang.T("attack.nemesis.scarFallback") },
                         { "front", m.Scars.Count > 0 ? Nemesis.ScarFront(m.Scars[m.Scars.Count - 1]) : Lang.T("attack.nemesis.frontFallback") }
                     };
@@ -482,13 +482,13 @@ namespace FrontsAndRivals.Attacks
             Sounds.Play(Cue.FrontTaken);
             if (OnTaken != null) OnTaken(front);
             _notifierPost(NoteKind.FrontChange, Lang.T("attack.office"), Lang.T("attack.subject.yours", "front", front.ShortName), first
-                ? Lang.T("attack.claim.firstText", "front", front.ShortName, "crew", crew.Name)
+                ? Lang.T("attack.claim.firstText", "front", front.ShortName, "crew", crew.Tagged)
                 : _content.Lines.Pick(_rng(), "frontTaken", Tokens(crew, front, null, null)));
             // The crew's boss lets you know how he feels about it (a crew text: two a day at most, also on Messages).
             CrewState owner = Nemesis.Crew(e.State, crewId);
             if (!first && owner != null && owner.Boss != null && owner.Boss.Alive && crew != null)
                 _notifierPost(NoteKind.Taunt, owner.Boss.DisplayName, crew.Name,
-                    Lang.T(BossThreats[_rng().Next(BossThreats.Length)], "front", front.ShortName, "crew", crew.Name));
+                    Lang.T(BossThreats[_rng().Next(BossThreats.Length)], "front", front.ShortName, "crew", crew.Tagged));
             // Your first front: once the shot is over, a help box shows how to staff it. Nobody comes free.
             if (first) _firstFrontHelpAt = Game.GameTime + 5000;
             Log.Write("Director: player took " + front.Id + " from " + crewId);
@@ -520,16 +520,16 @@ namespace FrontsAndRivals.Attacks
             {
                 Sounds.Play(Cue.FrontTaken);
                 if (!CheckRuledAll(e)) _banners.Show(Lang.T("attack.banner.frontTaken"), Lang.T("attack.raid.wonBanner", "front", front.Name, "crew", crew.Name), true);
-                _notifierPost(NoteKind.FrontChange, Lang.T("attack.office"), Lang.T("attack.subject.ours", "front", front.ShortName), Lang.T("attack.raid.wonText", "crew", crew.Name, "front", front.ShortName, "cost", cost));
+                _notifierPost(NoteKind.FrontChange, Lang.T("attack.office"), Lang.T("attack.subject.ours", "front", front.ShortName), Lang.T("attack.raid.wonText", "crew", crew.Tagged, "front", front.ShortName, "cost", cost));
                 CrewState raided = Nemesis.Crew(e.State, o.CrewId);
                 if (raided != null && raided.Boss != null && raided.Boss.Alive)
                     _notifierPost(NoteKind.Taunt, raided.Boss.DisplayName, crew.Name,
-                        Lang.T(BossThreats[_rng().Next(BossThreats.Length)], "front", front.ShortName, "crew", crew.Name));
+                        Lang.T(BossThreats[_rng().Next(BossThreats.Length)], "front", front.ShortName, "crew", crew.Tagged));
             }
             else
             {
                 Sounds.Play(Cue.FrontLost);
-                _notifierPost(NoteKind.AttackResult, Lang.T("attack.office"), Lang.T("attack.raid.failed"), Lang.T("attack.raid.failedText", "crew", crew.Name, "front", front.ShortName, "cost", cost));
+                _notifierPost(NoteKind.AttackResult, Lang.T("attack.office"), Lang.T("attack.raid.failed"), Lang.T("attack.raid.failedText", "crew", crew.Tagged, "front", front.ShortName, "cost", cost));
             }
             foreach (GuardState g in o.Dead)
                 _notifierPost(NoteKind.GuardDeath, Lang.T("attack.office"), Lang.T("attack.subject.guardDown"), _content.Lines.Pick(_rng(), "guardDied", Tokens(crew, front, null, g.ShortName)));
@@ -578,7 +578,7 @@ namespace FrontsAndRivals.Attacks
         {
             return new Dictionary<string, string>
             {
-                { "crew", crew != null ? crew.Name : "" },
+                { "crew", crew != null ? crew.Tagged : "" },
                 { "front", front != null ? front.ShortName : "" },
                 { "area", front != null ? front.Area : "" },
                 { "leader", leader != null ? leader.DisplayName : Lang.T("attack.theirLeader") },

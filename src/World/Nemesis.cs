@@ -314,7 +314,7 @@ namespace FrontsAndRivals.Rules
             Promote(s, def, crew, rng, Lang.T("world.nemesis.streets"));
             crew.QuietUntilDay = -1;
             crew.Manpower = Math.Max(crew.Manpower, 6);
-            return Ev("rebuilt", "crew", def.Name, "leader", boss.DisplayName);
+            return Ev("rebuilt", "crew", def.Tagged, "leader", boss.DisplayName);
         }
 
         /// <summary>New soldiers a crew finds each midnight: 2 off the street plus 1 per front it holds.
