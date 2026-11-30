@@ -152,7 +152,7 @@ Everything else is in `scripts\FrontsAndRivals.ini`, with each line explained in
 - Attacks: `Difficulty`, `Frequency`, `CooldownMinutes`, `HoldMinutes`, `LiveDefense`, `PoliceRespond`, `EmpirePressure`
 - Turf: `Frequency` for how often crews move at night
 - Notifications: `Level`, `MinSecondsBetween`, `Taunts`, `StreetWord`, `MidnightReport`
-- Economy: `IncomeMultiplier`, `WageMultiplier`
+- Economy: `IncomeMultiplier`, `WageMultiplier`, `IncomeGoesTo` (playing, split, michael, franklin or trevor)
 - Guards: `PermanentDeath`, `ProtectedMode` (fronts can't be lost), `Raids`, `Bodyguards`, `BodyguardsStayWithCharacter` (each bodyguard stays with Michael, Franklin or Trevor, whoever called them)
 - Map: `ShowRivalFronts`, `FrontStaff`
 
@@ -164,7 +164,6 @@ English, French, German, Italian, Spanish, Mexican Spanish, Brazilian Portuguese
 - Turkish isn't one of GTA's own languages, so pick it there; the big centre-screen banners show Turkish titles without Ş, Ğ and İ, because the game's title font doesn't have them
 - Japanese, Korean and Chinese only show when the game itself is set to that language, since only then does GTA load those letters
 - Business, crew, people and place names stay in English, like in the game itself
-- The Office's title and phone contact switch language the next time you start the game
 - Translations are machine-assisted; if a line reads wrong, tell me on Nexus or GitHub; see `docs/TRANSLATING.md` to fix or add a language
 - Anything not translated yet shows in English, never blank
 

@@ -171,6 +171,20 @@ namespace FrontsAndRivals.Rules
             return free;
         }
 
+        /// <summary>Who answers Call in the Crew: reserve guards first, then posted guards whose front isn't one you're near
+        /// (nearFront says so; their post stays theirs). Healthy, not a bodyguard, not on a raid. Best first.</summary>
+        public List<GuardState> CrewCallTeam(Func<string, bool> nearFront)
+        {
+            var team = new List<GuardState>(FreeGuards());
+            var posted = new List<GuardState>();
+            foreach (GuardState g in _s.Guards)
+                if (g.Status == GuardStatus.Active && g.IsPosted && !g.Escort && !OnRaid(g) && (nearFront == null || !nearFront(g.Front))) posted.Add(g);
+            posted.Sort((a, b) => Power(b).CompareTo(Power(a)));
+            team.AddRange(posted);
+            if (team.Count > FrontsAndRivals.Spawn.EscortRules.CallSize) team.RemoveRange(FrontsAndRivals.Spawn.EscortRules.CallSize, team.Count - FrontsAndRivals.Spawn.EscortRules.CallSize);
+            return team;
+        }
+
         public int EmptyPosts(string frontId)
         {
             FrontDef def = _content.Front(frontId);

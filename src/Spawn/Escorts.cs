@@ -186,7 +186,7 @@ namespace FrontsAndRivals.Spawn
             _out.Add(new Entry { GuardId = g.Id, Ped = ped, Look = Wardrobe.PlayerColour() + "/" + Wardrobe.PlayerStyle(), Weapon = g.Weapon });
 
             ped.Weapons.Give(Streamer.WeaponFor(g.Weapon), 500, true, true);
-            ped.Accuracy = Stats.Accuracy(g.Shooting);
+            ped.Accuracy = Math.Min(100, Stats.Accuracy(g.Shooting) + EscortRules.AimBonus(CharacterNow()));
             ped.MaxHealth = Stats.Health(g.Strength);
             ped.Health = ped.MaxHealth;
             ped.Armor = g.Vest ? DefenseRating.VestArmor : 0; // body armour bought in the Office

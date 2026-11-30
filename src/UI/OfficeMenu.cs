@@ -108,6 +108,8 @@ namespace FrontsAndRivals.UI
 
         /// <summary>The Language row: the current choice ("auto" or a code) and how to change it. Set by Main.</summary>
         public Func<string> LanguageNow;
+        /// <summary>Call in the Crew: null when they're on the way, or a lang key saying why not. Set by Main.</summary>
+        public Func<string> CallCrew;
         public Action<string> LanguageSet;
 
         private NativeMenu Panel(string title, string subtitle, float width, float x)
@@ -408,6 +410,7 @@ namespace FrontsAndRivals.UI
         private void BuildSections()
         {
             Empire e = _empire();
+            SetTitles(_sections, Lang.T("office.title"), "FRONTS & RIVALS"); // again here, so a new language shows at once
             _sections.Clear();
             if (e == null) return;
             int net = e.DailyIncome() - e.DailyWages();
@@ -511,6 +514,34 @@ namespace FrontsAndRivals.UI
             AddListRow(heatRow, null, false);
             AddListRow(Info(Lang.T("office.guards.title"), Lang.T("office.overview.guards.desc"), e.LivingCount() + (injured > 0 ? Lang.T("list.sep") + Lang.T("office.badge.hurt", "n", injured) : "")), null, false);
             if (fallen > 0) AddListRow(Info(Lang.T("office.overview.fallen.title"), Lang.T("office.overview.fallen.desc"), fallen.ToString()), null, false);
+            AddHistory(e);
+        }
+
+        /// <summary>History at the bottom of the Overview: read-only rows, each shown only once it has something to say.
+        /// Nothing here is ever announced.</summary>
+        private void AddHistory(Empire e)
+        {
+            HistoryState h = e.State.History ?? new HistoryState();
+            AddListRow(Info(Lang.T("office.history.days.title"), Lang.T("office.history.days.desc"), (e.State.Day + 1).ToString()), null, false);
+            if (h.Taken > 0) AddListRow(Info(Lang.T("office.history.taken.title"), Lang.T("office.history.taken.desc"), h.Taken.ToString()), null, false);
+            if (h.Defended > 0) AddListRow(Info(Lang.T("office.history.defended.title"), Lang.T("office.history.defended.desc"), h.Defended.ToString()), null, false);
+            if (h.Lost > 0) AddListRow(Info(Lang.T("office.history.lost.title"), Lang.T("office.history.lost.desc"), h.Lost.ToString()), null, false);
+            if (h.Bosses > 0) AddListRow(Info(Lang.T("office.history.bosses.title"), Lang.T("office.history.bosses.desc"), h.Bosses.ToString()), null, false);
+            FrontDef oldest = null; int oldestDays = -1;
+            foreach (FrontDef d in _content.Fronts)
+            {
+                if (!e.PlayerOwns(d.Id)) continue;
+                FrontState fs = e.Find(d.Id);
+                int days = fs != null ? e.State.Day - fs.HeldSinceDay : 0;
+                if (days > oldestDays) { oldestDays = days; oldest = d; }
+            }
+            if (oldest != null && oldestDays > 0)
+                AddListRow(Info(Lang.T("office.history.longest.title"), Lang.T("office.history.longest.desc", "front", oldest.Name), Lang.Plural("office.history.daysBadge", oldestDays)), null, false);
+            GuardState best = null;
+            foreach (GuardState g in e.State.Guards)
+                if (g.Status != GuardStatus.Dead && (best == null || g.Rank > best.Rank || (g.Rank == best.Rank && g.Xp > best.Xp))) best = g;
+            if (best != null && best.Xp > 0)
+                AddListRow(Info(Lang.T("office.history.best.title"), Lang.T("office.history.best.desc", "guard", best.FullName, "rank", Economy.RankName((Rank)best.Rank)), best.ShortName), null, false);
         }
 
         private static string HeatDetail(int held)
@@ -565,6 +596,19 @@ namespace FrontsAndRivals.UI
         private void ListGuards(Empire e)
         {
             SetTitles(_list, Lang.T("office.guards.title"), Lang.T("office.guards.subtitle"));
+            if (CallCrew != null && e.OwnedCount() > 0)
+            {
+                bool used = e.State.LastCrewCallDay == e.State.Day;
+                NativeItem call = Row(Lang.T("office.crewCall.title"), Lang.T("office.crewCall.desc", "n", FrontsAndRivals.Spawn.EscortRules.CallSize),
+                    used ? Lang.T("office.crewCall.usedBadge") : Lang.T("office.crewCall.readyBadge"));
+                call.Activated += (s, a) => Safe("crew call", () =>
+                {
+                    string why = CallCrew();
+                    GTA.UI.Notification.Show(why == null ? Lang.T("office.crewCall.onTheWay") : Lang.T(why));
+                    if (why == null) { Sounds.Play(Cue.Purchase); Changed(true); }
+                });
+                AddListRow(call, null, false);
+            }
             int living = 0;
             foreach (GuardState g in e.State.Guards)
             {
@@ -675,6 +719,9 @@ namespace FrontsAndRivals.UI
                 lang.ItemChanged += (s, a) => Safe("setting", () =>
                 {
                     LanguageSet(codes[lang.SelectedIndex]);
+                    int keep = _sections.SelectedIndex;
+                    BuildSections(); // the Office title and section names in the new language right away
+                    if (keep >= 0 && keep < _sections.Items.Count) _sections.SelectedIndex = keep;
                     GTA.UI.Notification.Show(Lang.T("office.settings.language.changed", "language", names[lang.SelectedIndex]));
                     Changed(false);
                 });

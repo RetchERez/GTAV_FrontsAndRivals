@@ -9,6 +9,35 @@ namespace FrontsAndRivals.Rules
 {
     public static class Economy
     {
+        /// <summary>The three characters, as the save and the INI name them.</summary>
+        public static readonly string[] Characters = { "michael", "franklin", "trevor" };
+
+        /// <summary>INI [Economy] IncomeGoesTo: "playing" (whoever you play at midnight), "split" (three ways) or one
+        /// character. Anything else reads as "playing".</summary>
+        public static string IncomeMode(string setting)
+        {
+            string s = (setting ?? "").Trim().ToLowerInvariant();
+            if (s == "split" || Array.IndexOf(Characters, s) >= 0) return s;
+            return "playing";
+        }
+
+        /// <summary>Who gets the night's cash, and how much: everything to whoever is playing, a three-way split (the odd
+        /// dollar or two to whoever is playing), or everything to one character. The total is always the night's net.
+        /// "playing" stands for the current character when you're none of the three.</summary>
+        public static Dictionary<string, int> CashShares(int net, string mode, string playing)
+        {
+            var shares = new Dictionary<string, int>();
+            string me = Array.IndexOf(Characters, playing ?? "") >= 0 ? playing : "playing";
+            mode = IncomeMode(mode);
+            if (mode == "playing") { shares[me] = net; return shares; }
+            if (mode != "split") { shares[mode] = net; return shares; }
+            int each = net / 3;
+            foreach (string c in Characters) shares[c] = each;
+            string extraTo = me == "playing" ? "franklin" : me;
+            shares[extraTo] += net - each * 3;
+            return shares;
+        }
+
 
         /// <summary>Story Mode scale. A front pays about what a Story Mode property does (a small one about $7,000 a week,
         /// like Smoke on the Water's $9,300) and the running costs scale with it. Front prices don't: like property, a
@@ -217,6 +246,9 @@ namespace FrontsAndRivals.Rules
             public int Wages;
             public int Net { get { return Income - Wages; } }
             public List<GuardState> Quit = new List<GuardState>();
+            /// <summary>A good or bad night at one front (0 when every front had an ordinary night).</summary>
+            public string SwingFront;
+            public int SwingAmount;
             public int DamagedSkipped;
         }
 
@@ -277,7 +309,43 @@ namespace FrontsAndRivals.Rules
             return (int)Math.Round(def.Income * StoryScale * EstablishedFactor(day - (f != null ? f.HeldSinceDay : day)) * NetworkFactor(frontsHeld) * incomeMult);
         }
 
+        /// <summary>Tip-offs: about one morning in five, the street says one crew front is short-handed today. It is: that
+        /// front has fewer soldiers until midnight (FrontState.WeakUntilDay). Never the crew's boss front, never one
+        /// already thin. Returns the front's id, or null for no tip today.</summary>
+        public const double TipOffChance = 0.2;
+
+        public static string PickTipOff(EmpireState s, ContentDb content, Random rng)
+        {
+            if (rng == null || rng.NextDouble() >= TipOffChance) return null;
+            bool any = false;
+            foreach (FrontState f in s.Fronts) if (f.Owner == Owners.Player) { any = true; break; }
+            if (!any) return null; // only once you're in the game
+            var picks = new List<FrontState>();
+            foreach (FrontState f in s.Fronts)
+            {
+                if (!Owners.IsCrew(f.Owner) || f.WeakUntilDay >= s.Day) continue;
+                FrontDef def = content.Front(f.Id);
+                if (def == null || !def.Door.IsSet) continue;
+                if (f.Id == Nemesis.BossFront(s, content, f.Owner)) continue;
+                picks.Add(f);
+            }
+            if (picks.Count == 0) return null;
+            FrontState pick = picks[rng.Next(picks.Count)];
+            pick.WeakUntilDay = s.Day;
+            return pick.Id;
+        }
+
+        /// <summary>Good and bad nights: about one night in five, one of your fronts makes half again its take, or half of
+        /// it goes missing. Up and down are equally likely and the same size, so over time they cancel out.</summary>
+        public const double SwingChance = 0.2, SwingPart = 0.5;
+
         public static Payout Midnight(EmpireState s, ContentDb content, long playerCash, double incomeMult, double wageMult)
+        {
+            return Midnight(s, content, playerCash, incomeMult, wageMult, null);
+        }
+
+        /// <param name="rng">For good and bad nights; null for an ordinary night everywhere.</param>
+        public static Payout Midnight(EmpireState s, ContentDb content, long playerCash, double incomeMult, double wageMult, Random rng)
         {
             var p = new Payout();
             int held = 0;
@@ -287,6 +355,18 @@ namespace FrontsAndRivals.Rules
                 if (f.Owner != Owners.Player) continue;
                 if (f.Damaged) { f.Damaged = false; p.DamagedSkipped++; continue; } // protected mode: no take tonight, fixed by morning
                 p.Income += FrontIncome(content.Front(f.Id), f, s.Day, held, incomeMult);
+            }
+            if (rng != null && held > 0 && rng.NextDouble() < SwingChance)
+            {
+                var open = new List<FrontState>();
+                foreach (FrontState f in s.Fronts) if (f.Owner == Owners.Player && content.Front(f.Id) != null) open.Add(f);
+                if (open.Count > 0)
+                {
+                    FrontState lucky = open[rng.Next(open.Count)];
+                    int take = FrontIncome(content.Front(lucky.Id), lucky, s.Day, held, incomeMult);
+                    int amount = (int)Math.Round(take * SwingPart) * (rng.Next(2) == 0 ? 1 : -1);
+                    if (amount != 0) { p.Income = Math.Max(0, p.Income + amount); p.SwingFront = lucky.Id; p.SwingAmount = amount; }
+                }
             }
             while (true)
             {

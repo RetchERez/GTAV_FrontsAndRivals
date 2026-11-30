@@ -66,6 +66,13 @@ namespace FrontsAndRivals.Core
             }
         }
 
+        /// <summary>The most pop-ups of a kind in one game day: street gossip and crew taunts are flavour, so after two a
+        /// day the rest only go to the Office's Messages page. Everything that matters has no cap.</summary>
+        public static int DailyCap(NoteKind k)
+        {
+            return k == NoteKind.StreetWord || k == NoteKind.Taunt ? 2 : int.MaxValue;
+        }
+
         /// <summary>Does this kind get through at all with these settings?</summary>
         public static bool Allowed(NoteKind k, NoteSettings s)
         {

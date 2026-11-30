@@ -9,10 +9,11 @@ namespace FrontsAndRivals.UI
     public sealed class PhoneContact
     {
         private readonly CustomiFruit _phone = new CustomiFruit();
+        private readonly iFruitContact _office;
 
         public PhoneContact(Action open)
         {
-            var office = new iFruitContact(Lang.T("ui.phone.office"))
+            var office = _office = new iFruitContact(Lang.T("ui.phone.office"))
             {
                 DialTimeout = 1500, // ms before the call connects
                 Active = true,
@@ -26,6 +27,9 @@ namespace FrontsAndRivals.UI
             _phone.Contacts.Add(office);
         }
 
+        /// <summary>After a language change: the contact's name in the new language.</summary>
+        public void Rename() { _office.Name = Lang.T("ui.phone.office"); }
+
         /// <summary>Call every tick.</summary>
         public void Update() { _phone.Update(); }
     }
@@ -38,6 +42,12 @@ namespace FrontsAndRivals.UI
         public static object TryCreate(Action open)
         {
             return new PhoneContact(open);
+        }
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        public static void Rename(object contact)
+        {
+            ((PhoneContact)contact).Rename();
         }
 
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]

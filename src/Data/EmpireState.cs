@@ -68,6 +68,12 @@ namespace FrontsAndRivals.Data
         /// <summary>The Fronts & Rivals version that last saved this empire (a copy is kept before a different version uses it).</summary>
         [DataMember(Name = "modVersion", Order = 43)] public string ModVersion;
         [DataMember(Name = "turfMap", Order = 45)] public string TurfMap;           // Office: "map" (default), "radar" (map and radar) or "off"
+        /// <summary>Counts for the Office's History page. Null in saves from before 3.4 (read as zeros).</summary>
+        [DataMember(Name = "history", Order = 46)] public HistoryState History;
+        /// <summary>The last day you called in the crew (one call a day).</summary>
+        [DataMember(Name = "lastCrewCallDay", Order = 47)] public int LastCrewCallDay = -1;
+        /// <summary>The last day a boss called in his crew at a takeover (once a day at most).</summary>
+        [DataMember(Name = "lastReinforceDay", Order = 48)] public int LastReinforceDay = -1;
         [DataMember(Name = "streetDay", Order = 44)] public int StreetDay = -1;      // the day each crew's StreetGrudgeToday counts for      // last midnight you held a front (Broker rescue)              // first-time tips already shown (UI.Tip flags)
     }
 
@@ -103,6 +109,16 @@ namespace FrontsAndRivals.Data
         public const string Active = "active";
         public const string Injured = "injured";
         public const string Dead = "dead";
+    }
+
+    /// <summary>The Office's History page: what your empire has done, counted quietly (never announced).</summary>
+    [DataContract]
+    public sealed class HistoryState
+    {
+        [DataMember(Name = "taken", Order = 0)] public int Taken;       // fronts taken, by you or a raid
+        [DataMember(Name = "lost", Order = 1)] public int Lost;         // fronts lost to an attack
+        [DataMember(Name = "defended", Order = 2)] public int Defended; // attacks your guards held off
+        [DataMember(Name = "bosses", Order = 3)] public int Bosses;     // crew bosses and lieutenants you took out
     }
 
     [DataContract]

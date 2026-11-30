@@ -71,6 +71,7 @@ namespace FrontsAndRivals.Spawn
             public readonly HashSet<int> BackupCounted = new HashSet<int>();
             public Vehicle BackupCar;
             public Model BackupCarModel;
+            public int BackupSize = StreamRules.BackupSize; // 2 after a car kill, more when the boss calls in his crew
             public bool BackupOut;        // they've got out and joined the fight
             public bool KilledByYou;      // you (on foot, in a car) or your people dropped at least one soldier this visit
 
@@ -212,6 +213,7 @@ namespace FrontsAndRivals.Spawn
                     f.Patrol = null;
                     f.PatrolTried = false;
                     f.BackupCalled = false;
+                    f.BackupSize = StreamRules.BackupSize;
                     f.BackupAt = 0;
                     f.BackupOut = false;
                     f.Backup.Clear();
@@ -543,20 +545,55 @@ namespace FrontsAndRivals.Spawn
             catch { return false; }
         }
 
+        /// <summary>The fight at a crew front just started: now and then the boss calls in his crew (StreamRules.BossReinforces).</summary>
+        private readonly Random _roll = new Random();
+        /// <summary>Sends a boss's text (sender, subject, message). Set by Main to the Notifier.</summary>
+        public Action<string, string, string> BossText;
+
+        private void MaybeReinforce(StreamedFront f)
+        {
+            try
+            {
+                CrewDef crew = _content.Crew(f.Owner);
+                CrewState cs = Nemesis.Crew(_empire.State, f.Owner);
+                if (crew == null || cs == null) return;
+                int band = Nemesis.AngerBand(cs.Grudge);
+                if (!StreamRules.BossReinforces(_roll.NextDouble(), band, _empire.OwnedCount(), _empire.State.Day, _empire.State.LastReinforceDay, Escorts.CharacterNow())) return;
+                _empire.State.LastReinforceDay = _empire.State.Day;
+                CallBackup(f, crew, cs, true);
+            }
+            catch (Exception ex) { Log.Error("Reinforce " + f.Def.Id, ex); }
+        }
+
         // ---------------- backup: a crew car answering the call after a car kill ----------------
 
-        private void CallBackup(StreamedFront f, CrewDef crew, CrewState cs)
+        private void CallBackup(StreamedFront f, CrewDef crew, CrewState cs) { CallBackup(f, crew, cs, false); }
+
+        /// <param name="boss">The boss calling in his crew (a bigger car, and a text from him) rather than a car kill.</param>
+        private void CallBackup(StreamedFront f, CrewDef crew, CrewState cs, bool boss)
         {
             f.BackupCalled = true;
-            if (crew == null || cs == null || cs.Manpower < StreamRules.BackupSize) return; // nobody left to send
+            f.BackupSize = boss ? StreamRules.ReinforceSize : StreamRules.BackupSize;
+            if (crew == null || cs == null || cs.Manpower < f.BackupSize) return; // nobody left to send
             List<string> rides = crew.RidesFor(CrewDef.TierFor(cs.Grudge, _empire.State.Heat));
             if (rides == null || rides.Count == 0) return;
             f.BackupCarModel = new Model(rides[0]);
             f.BackupCarModel.Request();
             if (crew.Models != null) foreach (string m in crew.Models) new Model(m).Request(); // fallback looks, if outfits are missing
             f.BackupAt = Game.GameTime + StreamRules.BackupDelayMs;
-            GTA.UI.Screen.ShowSubtitle(Lang.T("spawn.streamer.backup"), 4000);
-            Log.Write("Streamer: " + f.Def.Id + " called for backup after a car kill");
+            if (boss)
+            {
+                // A text from the boss, like the crews' other texts: who's coming and how he feels about it.
+                string who = cs.Boss != null && cs.Boss.Alive ? cs.Boss.DisplayName : crew.Name;
+                string line = Lang.T(new[] { "spawn.reinforce.line1", "spawn.reinforce.line2", "spawn.reinforce.line3" }[Math.Abs(Markers.Hash(f.Def.Id) + _empire.State.Day) % 3], "crew", crew.Name, "front", f.Def.ShortName);
+                if (BossText != null) BossText(who, crew.Name, line); // a crew text, with the others' spacing and settings
+                Log.Write("Streamer: " + crew.Id + " boss called in his crew at " + f.Def.Id);
+            }
+            else
+            {
+                GTA.UI.Screen.ShowSubtitle(Lang.T("spawn.streamer.backup"), 4000);
+                Log.Write("Streamer: " + f.Def.Id + " called for backup after a car kill");
+            }
         }
 
         private void UpdateBackup(StreamedFront f, CrewDef crew, CrewState cs)
@@ -566,7 +603,7 @@ namespace FrontsAndRivals.Spawn
             {
                 // Keep trying for up to 20 s (a model loading, the ped budget full, no road spot yet); only then give up.
                 bool late = Game.GameTime - f.BackupAt > 20000;
-                if (!f.BackupCarModel.IsLoaded || !_registry.CanSpawnVehicle || _registry.PedCount + StreamRules.BackupSize > Registry.MaxPeds)
+                if (!f.BackupCarModel.IsLoaded || !_registry.CanSpawnVehicle || _registry.PedCount + f.BackupSize > Registry.MaxPeds)
                 {
                     if (late) f.BackupAt = 0;
                     return;
@@ -584,7 +621,7 @@ namespace FrontsAndRivals.Spawn
                 car.MaxHealth = 2000; car.Health = 2000; car.BodyHealth = 1000f; car.EngineHealth = 1000f; car.PetrolTankHealth = 1000f; Function.Call(Hash.SET_VEHICLE_EXPLODES_ON_HIGH_EXPLOSION_DAMAGE, car, false);
                 car.PlaceOnGround();
                 f.BackupCar = car;
-                int seats = Math.Min(StreamRules.BackupSize, car.PassengerCapacity + 1);
+                int seats = Math.Min(f.BackupSize, car.PassengerCapacity + 1);
                 for (int i = 0; i < seats; i++)
                 {
                     int pick = Markers.Hash(f.Def.Id) + 500 + i * 7;
@@ -596,7 +633,7 @@ namespace FrontsAndRivals.Spawn
                     ped.RelationshipGroup = Factions.CrewGroup(crew.Id);
                     _registry.Track(ped);
                     Wardrobe.Apply(ped, dress);
-                    ped.SetIntoVehicle(car, i == 0 ? VehicleSeat.Driver : VehicleSeat.Passenger);
+                    ped.SetIntoVehicle(car, i == 0 ? VehicleSeat.Driver : (VehicleSeat)(i - 1));
                     ped.Weapons.Give(CrewWeapon(crew.WeaponFor(pick, f.Def.Tier, cs != null ? cs.Grudge : 0)), 250, true, true);
                     ped.Accuracy = CrewDef.FrontAccuracy(f.Def.Tier) + Heat.CrewAccuracy(_empire.State.Heat) - 25;
                     ped.Armor = Math.Min(100, CrewDef.FrontArmor(f.Def.Tier) + Heat.ExtraArmor(_empire.State.Heat));
@@ -707,6 +744,7 @@ namespace FrontsAndRivals.Spawn
             f.LastWatchAt = gt;
             CrewState angry = _empire != null ? Nemesis.Crew(_empire.State, f.Owner) : null;
             int limit = WatchRules.WarnMs(f.Owner, f.Def.Tier, WatchRules.Temper(_empire != null ? _empire.State.Heat : 0, angry != null ? angry.Grudge : 0));
+            limit = (int)(limit * WatchRules.CharacterWarnScale(Escorts.CharacterNow())); // Michael gets longer, Trevor shorter
             int warned = f.Watch == Watch.Warning ? gt - f.WarnStart : 0;
             Watch next = WatchRules.Next(f.Watch, distance, !player.IsInVehicle(), aiming, WatchFx.HeardShot(distance),
                                          hurt, inTheGame, warned, limit, AlertOnFootRange, seen, scale, nearestSoldier);
@@ -795,7 +833,9 @@ namespace FrontsAndRivals.Spawn
 
         private void Alert(StreamedFront f, int count)
         {
+            bool wasAlerted = f.Alerted;
             f.Alerted = true;
+            if (!wasAlerted && !f.BackupCalled) MaybeReinforce(f);
             for (int i = 0; i < count; i++)
             {
                 Slot s = f.Slots[i];

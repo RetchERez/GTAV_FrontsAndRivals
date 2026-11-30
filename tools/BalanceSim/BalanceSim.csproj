@@ -36,5 +36,6 @@
     <Compile Include="../../src/World/Turf.cs" />
     <Compile Include="../../src/Core/NotifyQueue.cs" />
     <Compile Include="../../src/Data/Crews.cs" />
+    <Compile Include="../../src/Core/Lang.cs" />
   </ItemGroup>
 </Project>

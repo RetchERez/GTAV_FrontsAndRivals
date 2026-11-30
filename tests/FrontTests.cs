@@ -95,6 +95,40 @@ static class FrontTests
         T.True("Michael, Franklin and Trevor share the slots", be.EscortCount() == 1 && be.SetEscort(b3, true, "michael") && be.EscortCount() == 2);
         T.True("Sent back: with nobody", be.SetEscort(b2, false) && b2.EscortWith == null);
         be.SetEscort(b3, false);
+
+        // 3.4
+        var cs1 = Economy.CashShares(1000, "split", "trevor");
+        T.True("Split cash: three shares, the odd dollar to whoever plays, nothing lost", cs1["michael"] == 333 && cs1["franklin"] == 333 && cs1["trevor"] == 334);
+        T.True("Cash to one character, or to whoever plays", Economy.CashShares(500, "michael", "franklin")["michael"] == 500 && Economy.CashShares(500, "playing", "franklin")["franklin"] == 500);
+        T.True("A bad IncomeGoesTo reads as playing", Economy.IncomeMode("bob") == "playing" && Economy.IncomeMode(" Split ") == "split");
+        T.True("Call in the Crew: once a day, needs a front and someone free", EscortRules.CallBlocked(3, 3, 5, 2) == "usedToday" && EscortRules.CallBlocked(3, 2, 0, 2) == "noFronts" && EscortRules.CallBlocked(3, 2, 5, 0) == "nobody" && EscortRules.CallBlocked(3, 2, 5, 2) == null);
+        T.True("Boss reinforcements: Angry or worse, 3+ fronts, once a day, about 1 in 6", StreamRules.BossReinforces(0.1, 1, 3, 5, 4) && !StreamRules.BossReinforces(0.1, 0, 3, 5, 4) && !StreamRules.BossReinforces(0.1, 1, 2, 5, 4) && !StreamRules.BossReinforces(0.1, 1, 3, 5, 5) && !StreamRules.BossReinforces(0.5, 1, 3, 5, 4));
+        T.True("...but nobody sends people to face Trevor", !StreamRules.BossReinforces(0.1, 3, 10, 5, 4, "trevor") && StreamRules.BossReinforces(0.1, 3, 10, 5, 4, "michael"));
+        T.True("Characters: Michael gets longer warnings, Trevor shorter, Franklin's crew aims better", WatchRules.CharacterWarnScale("michael") > 1 && WatchRules.CharacterWarnScale("trevor") < 1 && EscortRules.AimBonus("franklin") > 0 && EscortRules.AimBonus("michael") == 0);
+        T.True("A quiet job: midnight to 5 am", Attacks.QuietHour(2) && !Attacks.QuietHour(5) && !Attacks.QuietHour(-1) && !Attacks.QuietHour(23));
+        var q34 = SaveService.NewEmpire(); var qe34 = new Empire(q34, content);
+        var d34 = SaveService.NewEmpire(); var de34 = new Empire(d34, content);
+        Nemesis.EnsureCrews(q34, content, new Random(1)); Nemesis.EnsureCrews(d34, content, new Random(1));
+        Attacks.TakeFront(q34, qe34, qe34.Find("carwash_handson"), Owners.CrownKings, 2);
+        Attacks.TakeFront(d34, de34, de34.Find("carwash_handson"), Owners.CrownKings, 14);
+        T.True("...makes the crew half as angry, the same street heat, and counts in History", q34.Heat == d34.Heat && Nemesis.Crew(q34, Owners.CrownKings).Grudge < Nemesis.Crew(d34, Owners.CrownKings).Grudge && q34.History.Taken == 1);
+        int tips = 0, weakRight = 0;
+        for (int i = 0; i < 400; i++)
+        {
+            var ts = SaveService.NewEmpire(); var te = new Empire(ts, content); te.SetOwner("carwash_handson", Owners.Player);
+            string tip = Economy.PickTipOff(ts, content, new Random(i));
+            if (tip != null) { tips++; if (te.Find(tip).WeakUntilDay == ts.Day && Owners.IsCrew(te.OwnerOf(tip)) && tip != Nemesis.BossFront(ts, content, te.OwnerOf(tip))) weakRight++; }
+        }
+        T.True("Tip-offs: about one morning in five, a crew front (never a boss's) is thin today", tips > 55 && tips < 105 && weakRight == tips);
+        long swingSum = 0; int swings = 0;
+        for (int i = 0; i < 2000; i++)
+        {
+            var ws = SaveService.NewEmpire(); var we = new Empire(ws, content); we.SetOwner("carwash_handson", Owners.Player);
+            var pay = Economy.Midnight(ws, content, 100000, 1.0, 1.0, new Random(i));
+            if (pay.SwingFront != null) { swings++; swingSum += pay.SwingAmount; }
+        }
+        T.True("Good and bad nights: about one in five, and they even out", swings > 330 && swings < 470 && Math.Abs(swingSum) < swings * 60);
+        T.True("Gossip and taunts: two pop-ups a day, attacks never capped", NotifyQueue.DailyCap(NoteKind.StreetWord) == 2 && NotifyQueue.DailyCap(NoteKind.Taunt) == 2 && NotifyQueue.DailyCap(NoteKind.AttackWarning) == int.MaxValue);
         be.RefreshOffers(rng, bs.Day);
         GuardState offerNow = bs.Offers[0];
         int calm = be.OfferPrice(offerNow);

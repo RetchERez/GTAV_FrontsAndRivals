@@ -351,15 +351,28 @@ namespace FrontsAndRivals.Rules
         /// so you can staff it before anyone comes for it.</summary>
         public static void GracePeriod(EmpireState s, string frontId, long nowMs) { s.FrontAttackedMs[frontId] = nowMs; }
 
+        /// <summary>The History counts, made on first use (saves from before 3.4 have none).</summary>
+        public static HistoryState History(EmpireState s) { if (s.History == null) s.History = new HistoryState(); return s.History; }
+
         /// <summary>The player claims a crew front at its door.</summary>
-        public static void TakeFront(EmpireState s, Empire empire, FrontState front, string fromCrew)
+        public static void TakeFront(EmpireState s, Empire empire, FrontState front, string fromCrew) { TakeFront(s, empire, front, fromCrew, -1); }
+
+        /// <summary>A quiet job: a front you take yourself between midnight and 5 am makes its crew half as angry (fewer
+        /// of them saw it). The streets heat up the same: cutting heat too made the whole game easier in
+        /// tools/BalanceSim.</summary>
+        public static bool QuietHour(int hour) { return hour >= 0 && hour < 5; }
+
+        /// <param name="hour">The game hour it happened (-1: unknown, an ordinary take).</param>
+        public static void TakeFront(EmpireState s, Empire empire, FrontState front, string fromCrew, int hour)
         {
+            bool quiet = QuietHour(hour);
             empire.SetOwner(front.Id, Owners.Player);
+            History(s).Taken++;
             Heat.Add(s, Heat.PerTake);
             front.TakenFrom = fromCrew;
             front.WeakUntilDay = -1;
             CrewState crew = Nemesis.Crew(s, fromCrew);
-            if (crew != null) { Nemesis.AddGrudge(crew, Nemesis.GrudgeTakeFront); crew.LastContactDay = s.Day; crew.LastMove = Lang.T("world.attacks.lastMove.lostToYou"); }
+            if (crew != null) { Nemesis.AddGrudge(crew, quiet ? Nemesis.GrudgeTakeFront / 2 : Nemesis.GrudgeTakeFront); crew.LastContactDay = s.Day; crew.LastMove = Lang.T("world.attacks.lastMove.lostToYou"); }
         }
 
         /// <summary>XP thresholds 3 / 8 / 15 raise the rank.</summary>

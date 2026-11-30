@@ -43,6 +43,10 @@ static class Sim
 
     static int Main(string[] args)
     {
+        // The rules write their log lines through the mod's language files (3.2+): English, from src/Content/lang.
+        string dir = System.AppDomain.CurrentDomain.BaseDirectory;
+        while (dir != null && !System.IO.Directory.Exists(System.IO.Path.Combine(dir, "src", "Content", "lang"))) dir = System.IO.Path.GetDirectoryName(dir);
+        if (dir != null) FrontsAndRivals.Core.Lang.Load(System.IO.Path.Combine(dir, "src", "Content", "lang"), "en", null);
         int runs = args.Length > 0 ? int.Parse(args[0]) : 200;
         int days = args.Length > 1 ? int.Parse(args[1]) : 30;
         string repo = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", ".."));
@@ -226,7 +230,8 @@ static class Sim
         foreach (CrewState crew in s.Crews) Nemesis.Rebuild(s, _content, crew, rng, s.Day);
         if (e.InTheGame()) Turf.Nightly(s, _content, rng, Turf.ChanceFor("Normal"));
         e.BrokerRescue();
-        Economy.Payout pay = Economy.Midnight(s, _content, cash, 1.0, 1.0);
+        Economy.Payout pay = Economy.Midnight(s, _content, cash, 1.0, 1.0, Environment.GetEnvironmentVariable("FR_NO34SWING") == "1" ? null : rng); // 3.4: good and bad nights
+        if (Environment.GetEnvironmentVariable("FR_NO34TIP") != "1") Economy.PickTipOff(s, _content, rng); // 3.4: a crew front short-handed today
         e.DayOnDuty();
         st.Quits += pay.Quit.Count;
         cash += pay.Net;
@@ -306,7 +311,7 @@ static class Sim
                 string crew = e.OwnerOf(t.Id);
                 CrewState cs = Nemesis.Crew(s, crew);
                 cs.Manpower = Math.Max(0, cs.Manpower - FrontDef.CrewSoldiers(t));
-                Attacks.TakeFront(s, e, e.Find(t.Id), crew);
+                Attacks.TakeFront(s, e, e.Find(t.Id), crew, Environment.GetEnvironmentVariable("FR_NO34NIGHT") == "1" ? -1 : hour);
                 Attacks.GracePeriod(s, t.Id, now);
                 st.Assaults++;
             }

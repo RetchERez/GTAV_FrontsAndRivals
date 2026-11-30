@@ -130,7 +130,7 @@ namespace FrontsAndRivals.Rules
             crew.LastContactDay = s.Day;
             if (o.Won)
             {
-                Attacks.TakeFront(s, empire, fs, raid.Crew);
+                Attacks.TakeFront(s, empire, fs, raid.Crew); // a raid is never a quiet job: a crowd of your people went in
                 Attacks.GracePeriod(s, def.Id, nowMs);
             }
             else

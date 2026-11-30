@@ -60,10 +60,19 @@ namespace FrontsAndRivals.UI
         public bool Allows(NoteKind kind) { return NotifyQueue.Allowed(kind, _settings()); }
 
         /// <summary>Queue a message from the world (warnings, results, texts). Filtered and spaced out by the settings.</summary>
+        private string _capDay;
+        private readonly System.Collections.Generic.Dictionary<NoteKind, int> _sentToday = new System.Collections.Generic.Dictionary<NoteKind, int>();
+
         public void Send(NoteKind kind, string sender, string subject, string message)
         {
             Remember(sender, subject, message);
             if (string.IsNullOrEmpty(message)) return;
+            // Flavour (gossip, taunts): two pop-ups a game day at most; the rest are still on the Messages page.
+            string today = GTA.World.CurrentDate.ToString("yyyy-MM-dd");
+            if (today != _capDay) { _capDay = today; _sentToday.Clear(); }
+            int sent; _sentToday.TryGetValue(kind, out sent);
+            if (sent >= NotifyQueue.DailyCap(kind)) return;
+            _sentToday[kind] = sent + 1;
             _queue.Enqueue(new Note { Kind = kind, Picture = "CHAR_DEFAULT", Sender = sender, Subject = subject, Message = message },
                            _settings(), Game.GameTime);
         }

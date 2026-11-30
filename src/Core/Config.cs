@@ -79,7 +79,7 @@ namespace FrontsAndRivals.Core
         public AttackFrequency TurfFrequency = AttackFrequency.Normal;
         // [Notifications]
         public NoteLevel NotifyLevel = NoteLevel.All;
-        public int MinSecondsBetweenTexts = 20;
+        public int MinSecondsBetweenTexts = 30;
         public bool Taunts = true;
         public bool StreetWord = true;
         public bool MidnightReport = true;
@@ -98,6 +98,7 @@ namespace FrontsAndRivals.Core
         public bool ArrivalCamera = true;
         // [Economy]
         public double IncomeMultiplier = 1.0;
+        public string IncomeGoesTo = "playing"; // playing, split, michael, franklin or trevor
         public double WageMultiplier = 1.0;
         // [Guards]
         public bool PermanentDeath = true;
@@ -172,6 +173,13 @@ namespace FrontsAndRivals.Core
             }
             c.ArrivalCamera = Bool(ini, "Attacks", "ArrivalCamera", c.ArrivalCamera, warn);
             c.IncomeMultiplier = Double(ini, "Economy", "IncomeMultiplier", c.IncomeMultiplier, 0, 100, warn);
+            string goesTo = ini.Get("Economy", "IncomeGoesTo");
+            if (!string.IsNullOrEmpty(goesTo))
+            {
+                c.IncomeGoesTo = FrontsAndRivals.Rules.Economy.IncomeMode(goesTo);
+                if (warn != null && c.IncomeGoesTo == "playing" && !goesTo.Trim().Equals("playing", StringComparison.OrdinalIgnoreCase))
+                    warn("[Economy] IncomeGoesTo=" + goesTo + " isn't playing, split, michael, franklin or trevor; using playing");
+            }
             c.WageMultiplier = Double(ini, "Economy", "WageMultiplier", c.WageMultiplier, 0, 100, warn);
             c.PermanentDeath = Bool(ini, "Guards", "PermanentDeath", c.PermanentDeath, warn);
             c.ProtectedMode = Bool(ini, "Guards", "ProtectedMode", c.ProtectedMode, warn);

@@ -261,6 +261,7 @@ namespace FrontsAndRivals.Attacks
                 if (r.LeaderKilled && leader != null && leader.Alive)
                 {
                     leader.Alive = false;
+                    Rules.Attacks.History(s).Bosses++;
                     leader.AddLog(Lang.T("attack.log.killedAt", "front", front.ShortName));
                     foreach (Nemesis.Event ev in Nemesis.OnMemberDied(s, _content, Nemesis.Crew(s, a.Crew), leader, front.ShortName, _rng(), s.Day))
                     {
@@ -336,6 +337,7 @@ namespace FrontsAndRivals.Attacks
 
             if (o.DefendersWon)
             {
+                Rules.Attacks.History(e.State).Defended++;
                 _notifierPost(NoteKind.AttackResult, Lang.T("attack.office"), Lang.T("attack.subject.held", "front", front.ShortName), _content.Lines.Pick(rng, o.AttackersLost > 0 ? "held" : "heldClean", tokens)); // nobody of theirs went down: they backed off
                 if (wasThere)
                 {
@@ -353,6 +355,7 @@ namespace FrontsAndRivals.Attacks
             }
             else
             {
+                Rules.Attacks.History(e.State).Lost++;
                 _notifierPost(NoteKind.AttackResult, Lang.T("attack.office"), Lang.T("attack.subject.lost", "front", front.ShortName), _content.Lines.Pick(rng, "lost", tokens));
                 _banners.Show(Lang.T("attack.banner.frontLost"), Lang.T("attack.banner.frontLostText", "crew", crew.Name, "front", front.ShortName));
                 Sounds.Play(Cue.FrontLost);
@@ -451,6 +454,7 @@ namespace FrontsAndRivals.Attacks
             if (boss == null || !boss.Alive || crew == null) return;
             boss.Alive = false;
             boss.AddLog(Lang.T("attack.log.killedAt", "front", front.ShortName));
+            if (byYou) Rules.Attacks.History(e.State).Bosses++;
             if (byYou) { _banners.Show(Lang.T("attack.banner.nemesisKilled"), Lang.T("attack.banner.wontBeBack", "leader", boss.DisplayName)); Sounds.Play(Cue.NemesisKilled); }
             foreach (Nemesis.Event ev in Nemesis.OnMemberDied(e.State, _content, cs, boss, front.ShortName, _rng(), e.State.Day))
             {
@@ -461,6 +465,8 @@ namespace FrontsAndRivals.Attacks
             _changed();
         }
 
+        private static readonly string[] BossThreats = { "attack.bossThreat.line1", "attack.bossThreat.line2", "attack.bossThreat.line3" };
+
         private string CrewName(string id) { CrewDef c = _content.Crew(id); return c != null ? c.Name : Lang.T("attack.crewFallback"); }
 
         /// <summary>Takes the front: Story Mode's gold shard, the property chime, the establishing shot, then a text.</summary>
@@ -468,7 +474,7 @@ namespace FrontsAndRivals.Attacks
         {
             FrontState fs = e.Find(front.Id);
             CrewDef crew = _content.Crew(crewId);
-            Rules.Attacks.TakeFront(e.State, e, fs, crewId);
+            Rules.Attacks.TakeFront(e.State, e, fs, crewId, GTA.World.CurrentTimeOfDay.Hours);
             Rules.Attacks.GracePeriod(e.State, front.Id, _now());
             bool first = e.OwnedCount() == 1 && e.LivingCount() == 0;
             if (!CheckRuledAll(e)) _banners.Show(Lang.T("attack.banner.frontTaken"), front.Name, true);
@@ -477,6 +483,11 @@ namespace FrontsAndRivals.Attacks
             _notifierPost(NoteKind.FrontChange, Lang.T("attack.office"), Lang.T("attack.subject.yours", "front", front.ShortName), first
                 ? Lang.T("attack.claim.firstText", "front", front.ShortName, "crew", crew.Name)
                 : _content.Lines.Pick(_rng(), "frontTaken", Tokens(crew, front, null, null)));
+            // The crew's boss lets you know how he feels about it (a crew text: two a day at most, also on Messages).
+            CrewState owner = Nemesis.Crew(e.State, crewId);
+            if (!first && owner != null && owner.Boss != null && owner.Boss.Alive && crew != null)
+                _notifierPost(NoteKind.Taunt, owner.Boss.DisplayName, crew.Name,
+                    Lang.T(BossThreats[_rng().Next(BossThreats.Length)], "front", front.ShortName, "crew", crew.Name));
             // Your first front: once the shot is over, a help box shows how to staff it. Nobody comes free.
             if (first) _firstFrontHelpAt = Game.GameTime + 5000;
             Log.Write("Director: player took " + front.Id + " from " + crewId);
@@ -509,6 +520,10 @@ namespace FrontsAndRivals.Attacks
                 Sounds.Play(Cue.FrontTaken);
                 if (!CheckRuledAll(e)) _banners.Show(Lang.T("attack.banner.frontTaken"), Lang.T("attack.raid.wonBanner", "front", front.Name, "crew", crew.Name), true);
                 _notifierPost(NoteKind.FrontChange, Lang.T("attack.office"), Lang.T("attack.subject.ours", "front", front.ShortName), Lang.T("attack.raid.wonText", "crew", crew.Name, "front", front.ShortName, "cost", cost));
+                CrewState raided = Nemesis.Crew(e.State, o.CrewId);
+                if (raided != null && raided.Boss != null && raided.Boss.Alive)
+                    _notifierPost(NoteKind.Taunt, raided.Boss.DisplayName, crew.Name,
+                        Lang.T(BossThreats[_rng().Next(BossThreats.Length)], "front", front.ShortName, "crew", crew.Name));
             }
             else
             {

@@ -35,6 +35,7 @@ namespace FrontsAndRivals.Core
         private readonly Streamer _streamer;
         private Workers _workers;
         private Escorts _escorts;
+        private CrewCall _crewCall;
         private Hangouts _hangouts;
         private readonly PurchaseShot _shot = new PurchaseShot();
         private readonly DevTools _dev;
@@ -119,8 +120,32 @@ namespace FrontsAndRivals.Core
                 try { game = (int)Game.Language; } catch (Exception ex) { Log.Error("Game language", ex); }
                 Lang.Load(_langDir, Lang.Resolve(setting ?? LanguageSetting(), game), Log.Write);
                 if (_content != null) _content.LoadLines();
+                if (setting != null && _phone != null) PhoneHost.Rename(_phone); // the contact's name in the new language
             }
             catch (Exception ex) { Log.Error("Language", ex); }
+        }
+
+        /// <summary>The night's net to the characters INI IncomeGoesTo names: the one you're playing through
+        /// Game.Player.Money, the others through their own Story Mode cash stats (SP0/SP1/SP2_TOTAL_CASH, the same stats
+        /// the game keeps each character's money in). Nobody goes below zero.</summary>
+        private void PayCharacters(int net)
+        {
+            string playing = Escorts.CharacterNow();
+            foreach (var kv in Economy.CashShares(net, _config.IncomeGoesTo, playing))
+            {
+                try
+                {
+                    if (kv.Value == 0) continue;
+                    if (kv.Key == "playing" || kv.Key == playing) { Game.Player.Money = (int)Math.Max(0L, (long)Game.Player.Money + kv.Value); continue; }
+                    int slot = Array.IndexOf(Economy.Characters, kv.Key); // 0 Michael, 1 Franklin, 2 Trevor
+                    int stat = Game.GenerateHash("SP" + slot + "_TOTAL_CASH");
+                    var cur = new GTA.Native.OutputArgument();
+                    if (!GTA.Native.Function.Call<bool>(GTA.Native.Hash.STAT_GET_INT, stat, cur, -1)) { Log.Write("Cash: couldn't read " + kv.Key + "'s cash"); continue; }
+                    long now = cur.GetResult<int>();
+                    GTA.Native.Function.Call(GTA.Native.Hash.STAT_SET_INT, stat, (int)Math.Max(0L, Math.Min(int.MaxValue, now + kv.Value)), true);
+                }
+                catch (Exception ex) { Log.Error("Cash to " + kv.Key, ex); }
+            }
         }
 
         /// <summary>What the Office's Language row shows as chosen: "auto" or a code.</summary>
@@ -168,6 +193,7 @@ namespace FrontsAndRivals.Core
             _content.Load(); // files only, no game calls
             Nemesis.Names = _content.Names; // new crew lieutenants draw from the same name pool
             _streamer = new Streamer(_registry, _content, ActiveNow, OnGuardDown);
+            _streamer.BossText = (who, subject, text) => { if (_notifier != null) _notifier.Send(NoteKind.Taunt, who, subject, text); };
             _live = new LiveDefense(_registry, _streamer);
             _live.Heat = () => _state != null ? _state.Heat : 0;
             Wardrobe.Registry = _registry;
@@ -178,6 +204,8 @@ namespace FrontsAndRivals.Core
             _live.Grudge = id => { CrewState c = _state != null ? Nemesis.Crew(_state, id) : null; return c != null ? c.Grudge : 0; };
             _workers = new Workers(_registry, _content, () => _empire);
             _escorts = new Escorts(_registry, () => _empire, OnBodyguardDown, () => _config.BodyguardsStayWithCharacter);
+            _crewCall = new CrewCall(_registry, () => _empire, OnBodyguardDown);
+            _crewCall.FrontDoor = id => { FrontDef d = _content.Front(id); return d != null && d.Door.IsSet ? (GTA.Math.Vector3?)new GTA.Math.Vector3(d.Door.X, d.Door.Y, d.Door.Z) : null; };
             _hangouts = new Hangouts(_registry, _content, () => _empire);
             _hangouts.PoliceOn = () => _config.PoliceRespond;
             _director = new Director(_content, _config, () => _empire, () => _rng, ActiveNow, () => _scheduler.ActiveMs,
@@ -194,6 +222,7 @@ namespace FrontsAndRivals.Core
             _office = new OfficeMenu(_content, _config, () => _empire, () => _rng, EmpireChanged, SaveNow);
             _office.LanguageNow = LanguageChoice;
             _office.LanguageSet = UseLanguage;
+            _office.CallCrew = () => _crewCall.Call();
             _office.StartOver = StartOver;
             _office.Messages = () => _notifier.Log;
             _notifier.Store = () => { if (_state == null) return null; if (_state.Messages == null) _state.Messages = new System.Collections.Generic.List<MessageEntry>(); return _state.Messages; };
@@ -288,6 +317,7 @@ namespace FrontsAndRivals.Core
             _scheduler.Add("AutoPosts", "guard posts", 1000, AutoPostsTick);
             if (_config.FrontStaff) _scheduler.Add("Workers", "front staff", 1000, () => _workers.Update());
             _scheduler.Add("Escorts", "bodyguards", 500, () => _escorts.Update());
+            _scheduler.Add("CrewCall", "called-in crew", 250, () => _crewCall.Update());
             if (_config.Hangouts) _scheduler.Add("Hangouts", "crew hangouts", 1000, () => _hangouts.Update());
             _scheduler.Add("Blips", "map blips", 2000, () => _blips.Refresh(_empire, _content));
             _scheduler.Add("World", "guard recovery", 60000, WorldTick);
@@ -557,7 +587,7 @@ namespace FrontsAndRivals.Core
         {
             if (_state == null) return;
             try { SaveNow(); File.Copy(_saves.MainPath, Path.Combine(Path.GetDirectoryName(_saves.MainPath), "empire.old.json"), true); }
-            catch (Exception ex) { Log.Error("StartOver backup", ex); GTA.UI.Notification.Show("Fronts & Rivals: couldn't back up the old empire, nothing changed. See log."); return; }
+            catch (Exception ex) { Log.Error("StartOver backup", ex); GTA.UI.Notification.Show(Lang.T("main.startOver.backupFailed")); return; }
             ClearWorld("start over");
             Tips.Clear();
             _notifier.Clear();
@@ -665,6 +695,7 @@ namespace FrontsAndRivals.Core
                 if (_streamer != null) _streamer.Reset();
                 if (_workers != null) _workers.Forget();
                 if (_escorts != null) _escorts.Forget();
+                if (_crewCall != null) _crewCall.Forget();
                 if (_hangouts != null) _hangouts.Forget();
                 if (n > 0) Log.Write("Cleared " + n + " mod entities (" + why + ")");
             }
@@ -816,7 +847,24 @@ namespace FrontsAndRivals.Core
                     _notifier.Send(NoteKind.Broker, Lang.T("main.streetWordBroker"), rescueFront != null ? rescueFront.ShortName : "Car Wash",
                         Lang.T("main.brokerRescue", "crew", rescueCrew != null ? rescueCrew.Name : "Dead Kings", "front", rescueFront != null ? rescueFront.Name : "Hands On Car Wash"));
                 }
-                Economy.Payout pay = Economy.Midnight(_state, _content, Game.Player.Money, _config.IncomeMultiplier, _config.WageMultiplier);
+                Economy.Payout pay = Economy.Midnight(_state, _content, Game.Player.Money, _config.IncomeMultiplier, _config.WageMultiplier, _rng);
+                if (pay.SwingFront != null)
+                {
+                    FrontDef sf = _content.Front(pay.SwingFront);
+                    string sfName = sf != null ? sf.ShortName : pay.SwingFront;
+                    report.Add(pay.SwingAmount > 0 ? Lang.T("main.midnight.goodNight", "front", sfName, "cash", "$" + pay.SwingAmount.ToString("N0"))
+                                                   : Lang.T("main.midnight.badNight", "front", sfName, "cash", "$" + (-pay.SwingAmount).ToString("N0")));
+                }
+                string tip = Economy.PickTipOff(_state, _content, _rng);
+                if (tip != null)
+                {
+                    FrontDef tf = _content.Front(tip);
+                    CrewDef tc = _content.Crew(_empire.OwnerOf(tip));
+                    if (tf != null && tc != null)
+                        _notifier.Send(NoteKind.StreetWord, Lang.T("main.streetWord"), Lang.T("main.subject.tipOff"),
+                            Lang.T(new[] { "main.tipOff.line1", "main.tipOff.line2", "main.tipOff.line3" }[_rng.Next(3)], "crew", tc.Name, "front", tf.ShortName, "area", tf.Area));
+                    Log.Write("Tip-off: " + tip + " is short-handed today");
+                }
                 var promoted = new System.Collections.Generic.List<string>();
                 foreach (GuardState up in _empire.DayOnDuty())
                 {
@@ -841,11 +889,13 @@ namespace FrontsAndRivals.Core
                     continue;
                 }
                 // Never below zero: only Loyal guards are left waiting for their money if it doesn't cover them.
-                Game.Player.Money = (int)Math.Max(0L, (long)Game.Player.Money + pay.Net);
+                PayCharacters(pay.Net);
                 _state.LastNet = pay.Net;
                 Log.Write("Midnight day " + _state.Day + ": income " + pay.Income + ", wages " + pay.Wages + ", net " + pay.Net);
                 if (pay.Net > 0) Sounds.Play(Cue.MidnightTake);
                 report.Insert(0, Lang.T("main.midnight.pay", "income", pay.Income.ToString("N0"), "wages", pay.Wages.ToString("N0"), "net", (pay.Net < 0 ? "-$" : "$") + Math.Abs(pay.Net).ToString("N0")));
+                if (_config.IncomeGoesTo == "split") report.Insert(1, Lang.T("main.midnight.split"));
+                else if (_config.IncomeGoesTo != "playing") report.Insert(1, Lang.T("main.midnight.paidTo", "who", Escorts.CharacterName(_config.IncomeGoesTo)));
                 _notifier.Send(NoteKind.Midnight, Lang.T("main.office"), Lang.T("main.subject.midnight"), string.Join(" ", report.ToArray()));
                 changed = true;
             }

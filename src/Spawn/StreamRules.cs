@@ -51,6 +51,20 @@ namespace FrontsAndRivals.Spawn
         public const int BackupDelayMs = 20000;    // the backup car arrives about this long after the call
         public const int BackupSize = 2;
 
+        /// <summary>The boss calls in his crew: once in a while, when you start a fight at a crew's front, a car of four
+        /// more of them comes to help. Only a crew that's at least Angry with you, only once you hold 3 fronts, at most
+        /// once a game day, and about one fight in six.</summary>
+        public const int ReinforceSize = 4;
+        public const double ReinforceChance = 1.0 / 6.0;
+        public const int ReinforceMinFronts = 3;
+        public static bool BossReinforces(double roll, int angerBand, int frontsHeld, int day, int lastReinforceDay) { return BossReinforces(roll, angerBand, frontsHeld, day, lastReinforceDay, null); }
+
+        /// <param name="who">Who you're playing: no boss sends more of his people to face Trevor.</param>
+        public static bool BossReinforces(double roll, int angerBand, int frontsHeld, int day, int lastReinforceDay, string who)
+        {
+            return who != "trevor" && angerBand >= 1 && frontsHeld >= ReinforceMinFronts && day != lastReinforceDay && roll < ReinforceChance;
+        }
+
         public static bool Patrols(int index, int count) { return count >= 2 && index % 2 == 1; }
 
         /// <summary>What a patroller does at each stop, and for how long: 12-25 seconds of standing guard, a smoke, a

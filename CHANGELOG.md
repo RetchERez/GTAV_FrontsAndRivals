@@ -7,6 +7,35 @@ Map:
 - A tidier map legend: your fronts are listed once under the game's own Owned Property heading and rival fronts once under Property, instead of a line for every front
 - Hovering a front on the map still shows its name and who holds it
 
+Your crew:
+
+- Call in the Crew (Office > Guards): once a day, up to three of your guards drive over to wherever you are, fight at your side for a few minutes, then head home
+- Michael, Franklin and Trevor each play a little differently: crews give Michael longer warnings, Trevor shorter ones (and no boss sends more people to face him), and Franklin's bodyguards and called-in crew aim better
+
+Rivals:
+
+- Bosses send threats: take a crew's front and its boss lets you know what he thinks of it
+- The boss calls in his crew: now and then, when you start a fight at a crew's front, a car with four more of them comes to help; only crews that are at least Angry with you, once you hold 3 fronts, at most once a day
+- Tip-offs: some mornings the street tells you a crew front is short on people today, and it is, until midnight
+- A quiet job: take a front yourself between midnight and 5 am and its crew gets half as angry
+
+Money:
+
+- Good and bad nights: now and then one front makes half again its take, or loses half of it; it evens out over time
+- New INI setting IncomeGoesTo: the midnight cash can go to whoever you're playing (as before), be split between Michael, Franklin and Trevor, or always go to one of them
+
+Office:
+
+- History at the bottom of the Overview: days in business, fronts taken and lost, attacks held off, bosses taken out, your longest-held front and your best guard; it's only a page, never a message
+- Changing the language now updates the Office title and the phone contact straight away
+
+Fewer pop-ups:
+
+- Street gossip and crew taunts (boss threats included) pop up at most twice a game day each; the rest wait on the Messages page
+- Texts are spaced at least 30 seconds apart by default (was 20)
+
+Balance: checked with the balance simulator against 3.3 on every difficulty and play style; the pace and money stay where they were
+
 ## 3.3.0 (2026-11-30)
 
 Bodyguards:

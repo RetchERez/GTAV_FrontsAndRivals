@@ -279,8 +279,6 @@ Traditional Chinese.
  - Japanese, Korean and Chinese only show when the game itself is set to that
    language, since only then does GTA load those letters
  - Business, crew, people and place names stay in English, like in the game
- - The Office's title and phone contact switch language the next time you
-   start the game
  - Translations are machine-assisted; if a line reads wrong, say so on Nexus
    or GitHub
  - Anything not translated yet shows in English, never blank
