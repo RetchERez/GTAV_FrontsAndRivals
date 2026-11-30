@@ -1,4 +1,4 @@
-FRONTS & RIVALS 3.2
+FRONTS & RIVALS 3.3
 ===================
 
 A free single-player script mod for Grand Theft Auto V Enhanced (Story Mode).
@@ -89,8 +89,15 @@ GETTING STARTED
                        yours on the spot, or send a crew from the Office
 
 
-WHAT'S IN 3.2
+WHAT'S IN 3.3
 -------------
+
+  NEW IN 3.3
+ - Bodyguards stay with the character who called them: Franklin's only show
+   up when you play as Franklin, and Michael's and Trevor's are their own
+ - The Office shows who each bodyguard is with; set
+   BodyguardsStayWithCharacter=false in the INI to have them follow whoever
+   you're playing
 
   NEW IN 3.2
  - Fronts & Rivals in your language: GTA's 13 languages plus Turkish (see

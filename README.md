@@ -1,4 +1,4 @@
-# Fronts & Rivals 3.2
+# Fronts & Rivals 3.3
 
 A free single-player script mod for Grand Theft Auto V Enhanced (Story Mode). Not affiliated with or endorsed by Rockstar Games.
 
@@ -43,7 +43,12 @@ Your empire is saved in `Documents\Fronts & Rivals`, outside the game folder, so
 - **Defend:** when a front is hit, a timer shows how long your guards can hold; race there and fight beside them, or leave it to them
 - **Take rival fronts:** take out every soldier at a crew's front and it's yours on the spot; or send a crew from the Office
 
-## What's in 3.2
+## What's in 3.3
+
+### New in 3.3
+
+- Bodyguards stay with the character who called them: Franklin's only show up when you play as Franklin, and Michael's and Trevor's are their own
+- The Office shows who each bodyguard is with; set `BodyguardsStayWithCharacter=false` in the INI if you'd rather they follow whoever you're playing
 
 ### New in 3.2
 
