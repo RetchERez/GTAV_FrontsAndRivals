@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.4.0 (unreleased)
+
+Map:
+
+- A tidier map legend: your fronts are listed once under the game's own Owned Property heading and rival fronts once under Property, instead of a line for every front
+- Hovering a front on the map still shows its name and who holds it
+
 ## 3.3.0 (2026-11-30)
 
 Bodyguards:

@@ -85,6 +85,10 @@ namespace FrontsAndRivals.UI
                         b.Name = crew != null ? Lang.T("ui.blips.rival", "front", def.Name, "crew", crew.Name) : def.Name;
                         break;
                 }
+                // One legend row each instead of one per front: yours under the game's own "Owned Property" heading, the
+                // rest under "Property". The game names those headings in every language; hovering still names the front.
+                b.CategoryType = owner == Owners.Player ? BlipCategoryType.OwnedProperty : BlipCategoryType.Property;
+                if (en.Ring != null) en.Ring.IsHiddenOnLegend = true; // the attack ring is part of the front's icon
                 if (route) b.ShowRoute = true;
                 b.Scale = owner == Owners.Player ? 0.9f : 0.8f;
                 if (changedHands && !want.StartsWith("attack") && !want.StartsWith("threat"))
