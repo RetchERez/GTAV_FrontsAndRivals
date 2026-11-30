@@ -18,7 +18,7 @@ namespace FrontsAndRivals.Core
 {
     public sealed class Main : Script
     {
-        public const string ModVersion = "3.2.0";
+        public const string ModVersion = "3.3.0";
         private const int SaveEveryMs = 120000;          // one in-game hour = 2 real minutes
         private const long InjuryRecoveryMs = 96L * 60000; // 2 in-game days = 96 real minutes of free roam
 
@@ -177,7 +177,7 @@ namespace FrontsAndRivals.Core
             catch (Exception ex) { Log.Error("Outfits", ex); }
             _live.Grudge = id => { CrewState c = _state != null ? Nemesis.Crew(_state, id) : null; return c != null ? c.Grudge : 0; };
             _workers = new Workers(_registry, _content, () => _empire);
-            _escorts = new Escorts(_registry, () => _empire, OnBodyguardDown);
+            _escorts = new Escorts(_registry, () => _empire, OnBodyguardDown, () => _config.BodyguardsStayWithCharacter);
             _hangouts = new Hangouts(_registry, _content, () => _empire);
             _hangouts.PoliceOn = () => _config.PoliceRespond;
             _director = new Director(_content, _config, () => _empire, () => _rng, ActiveNow, () => _scheduler.ActiveMs,

@@ -1,5 +1,15 @@
 # Changelog
 
+## 3.3.0 (unreleased)
+
+Bodyguards:
+
+- Each bodyguard stays with the character who called them: call one as Franklin and they only show up when you play as Franklin, and Michael's and Trevor's are their own
+- The Office shows who a bodyguard is with; untick one to send them back to their post, then tick again to take them yourself
+- Michael, Franklin and Trevor share the bodyguards you've earned (one at 8 fronts, two at 14)
+- Prefer the old way? Set BodyguardsStayWithCharacter=false in FrontsAndRivals.ini and they follow whoever you're playing
+- Bodyguards you already had stay with whoever you play first after updating
+
 ## 3.2.0 (2026-11-28)
 
 Languages:

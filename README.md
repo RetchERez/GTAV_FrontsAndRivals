@@ -148,7 +148,7 @@ Everything else is in `scripts\FrontsAndRivals.ini`, with each line explained in
 - Turf: `Frequency` for how often crews move at night
 - Notifications: `Level`, `MinSecondsBetween`, `Taunts`, `StreetWord`, `MidnightReport`
 - Economy: `IncomeMultiplier`, `WageMultiplier`
-- Guards: `PermanentDeath`, `ProtectedMode` (fronts can't be lost), `Raids`, `Bodyguards`
+- Guards: `PermanentDeath`, `ProtectedMode` (fronts can't be lost), `Raids`, `Bodyguards`, `BodyguardsStayWithCharacter` (each bodyguard stays with Michael, Franklin or Trevor, whoever called them)
 - Map: `ShowRivalFronts`, `FrontStaff`
 
 ## Languages

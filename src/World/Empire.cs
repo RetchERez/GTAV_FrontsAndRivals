@@ -384,7 +384,7 @@ namespace FrontsAndRivals.Rules
                 f.DugInUntilDay = 0;
                 f.HeldSinceDay = _s.Day;
             }
-            foreach (GuardState g in _s.Guards) { g.Front = null; g.Post = GuardState.Reserve; g.Escort = false; }
+            foreach (GuardState g in _s.Guards) { g.Front = null; g.Post = GuardState.Reserve; g.Escort = false; g.EscortWith = null; }
             _s.Crews.Clear();
             Nemesis.EnsureCrews(_s, _content, rng);
             _s.Attack = null;
@@ -422,18 +422,22 @@ namespace FrontsAndRivals.Rules
             int allowed = FrontsAndRivals.Spawn.EscortRules.Slots(OwnedCount());
             var on = new List<GuardState>();
             foreach (GuardState g in _s.Guards) if (g.Escort) on.Add(g);
-            for (int i = on.Count - 1; i >= 0 && on.Count - back.Count > allowed; i--) { on[i].Escort = false; back.Add(on[i]); }
+            for (int i = on.Count - 1; i >= 0 && on.Count - back.Count > allowed; i--) { on[i].Escort = false; on[i].EscortWith = null; back.Add(on[i]); }
             return back;
         }
 
-        public bool SetEscort(GuardState g, bool on)
+        public bool SetEscort(GuardState g, bool on) { return SetEscort(g, on, null); }
+
+        /// <param name="who">The character calling them ("michael", "franklin", "trevor"), who they'll stay with.</param>
+        public bool SetEscort(GuardState g, bool on, string who)
         {
             if (g == null) return false;
-            if (!on) { g.Escort = false; return true; }
+            if (!on) { g.Escort = false; g.EscortWith = null; return true; }
             if (OwnedCount() == 0) return false; // crews would fight them before you're even in the game
             if (OnRaid(g)) return false;
             if (!FrontsAndRivals.Spawn.EscortRules.CanCall(g.Status == GuardStatus.Active, g.Escort, EscortCount(), OwnedCount(), g.Rank)) return false;
             g.Escort = true;
+            g.EscortWith = who;
             return true;
         }
 

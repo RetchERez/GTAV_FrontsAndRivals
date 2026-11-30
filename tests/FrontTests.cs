@@ -88,6 +88,13 @@ static class FrontTests
         be.GuardDown(b1, "your side", false, 0, 1000);
         T.True("Hurt: no longer a bodyguard", !b1.Escort && be.EscortCount() == 1);
         T.True("Send back", be.SetEscort(b2, false) && be.EscortCount() == 0);
+        T.True("A bodyguard remembers who called them", be.SetEscort(b2, true, "franklin") && b2.EscortWith == "franklin");
+        T.True("...shows up only with that character", EscortRules.WithCharacter("franklin", "franklin", true) && !EscortRules.WithCharacter("franklin", "michael", true));
+        T.True("...or with anyone when the INI lock is off", EscortRules.WithCharacter("franklin", "trevor", false));
+        T.True("One from before 3.3 joins whoever is playing", EscortRules.WithCharacter(null, "trevor", true));
+        T.True("Michael, Franklin and Trevor share the slots", be.EscortCount() == 1 && be.SetEscort(b3, true, "michael") && be.EscortCount() == 2);
+        T.True("Sent back: with nobody", be.SetEscort(b2, false) && b2.EscortWith == null);
+        be.SetEscort(b3, false);
         be.RefreshOffers(rng, bs.Day);
         GuardState offerNow = bs.Offers[0];
         int calm = be.OfferPrice(offerNow);

@@ -149,6 +149,9 @@ namespace FrontsAndRivals.Data
         [DataMember(Name = "escort", Order = 20)] public bool Escort;
         /// <summary>Wears body armour: lasts longer in a live fight, hurt and killed less when it's decided without you.</summary>
         [DataMember(Name = "vest", Order = 21)] public bool Vest;
+        /// <summary>Who this bodyguard is with: "michael", "franklin" or "trevor"; null when not a bodyguard (or from
+        /// before 3.3, until someone plays with them).</summary>
+        [DataMember(Name = "escortWith", Order = 22)] public string EscortWith;
 
         /// <summary>Mateo "Smoke" Alvarez</summary>
         public string FullName { get { return string.IsNullOrEmpty(Nick) ? First + " " + Last : First + " \"" + Nick + "\" " + Last; } }

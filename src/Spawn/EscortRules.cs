@@ -32,6 +32,14 @@ namespace FrontsAndRivals.Spawn
             return active && !alreadyEscort && Trusted(rank) && escortsNow < Slots(frontsHeld);
         }
 
+        /// <summary>Does this bodyguard appear with the character you're playing? With the lock on, a bodyguard stays with
+        /// the character who called them (Michael, Franklin or Trevor); one from before 3.3 has nobody yet and joins
+        /// whoever is playing. With the lock off, they follow anyone.</summary>
+        public static bool WithCharacter(string escortWith, string playing, bool lockToCharacter)
+        {
+            return !lockToCharacter || string.IsNullOrEmpty(escortWith) || string.IsNullOrEmpty(playing) || escortWith == playing;
+        }
+
         /// <summary>Old form: two slots, any rank (kept for the tests of the ped budget).</summary>
         public static bool CanCall(bool active, bool alreadyEscort, int escortsNow)
         {

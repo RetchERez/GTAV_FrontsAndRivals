@@ -27,6 +27,7 @@ namespace FrontsAndRivals.Spawn
         private readonly Registry _registry;
         private readonly Func<Empire> _empire;
         private readonly Action<GuardState, Ped> _onDown; // a bodyguard was killed
+        private readonly Func<bool> _stayWithCharacter;   // INI BodyguardsStayWithCharacter
         private readonly List<Entry> _out = new List<Entry>();
         private readonly List<Ped> _bodies = new List<Ped>();
 
@@ -35,11 +36,36 @@ namespace FrontsAndRivals.Spawn
         private int _pendingFor;
         private int _requestedAt;
 
-        public Escorts(Registry registry, Func<Empire> empire, Action<GuardState, Ped> onDown)
+        public Escorts(Registry registry, Func<Empire> empire, Action<GuardState, Ped> onDown, Func<bool> stayWithCharacter)
         {
+            _stayWithCharacter = stayWithCharacter ?? (() => true);
             _registry = registry;
             _empire = empire;
             _onDown = onDown;
+        }
+
+        /// <summary>Who you're playing: "michael", "franklin" or "trevor"; null for anyone else.</summary>
+        public static string CharacterNow()
+        {
+            Ped me = Game.Player.Character;
+            if (me == null || !me.Exists()) return null;
+            int m = me.Model.Hash;
+            if (m == new Model(PedHash.Michael).Hash) return "michael";
+            if (m == new Model(PedHash.Franklin).Hash) return "franklin";
+            if (m == new Model(PedHash.Trevor).Hash) return "trevor";
+            return null;
+        }
+
+        /// <summary>How the Office names who a bodyguard is with: Michael, Franklin or Trevor (names stay English).</summary>
+        public static string CharacterName(string key)
+        {
+            switch (key) { case "michael": return "Michael"; case "franklin": return "Franklin"; case "trevor": return "Trevor"; default: return null; }
+        }
+
+        /// <summary>Is this bodyguard with the character you're playing now?</summary>
+        public bool WithMe(GuardState g, string playing)
+        {
+            return EscortRules.WithCharacter(g.EscortWith, playing, _stayWithCharacter());
         }
 
         /// <summary>Every 0.5 s with the gate open.</summary>
@@ -49,6 +75,10 @@ namespace FrontsAndRivals.Spawn
             if (e == null) { Clear(); return; }
             Ped me = Game.Player.Character;
             if (me == null || !me.Exists() || me.IsDead) return; // wasted: wait for the respawn
+            string playing = CharacterNow();
+            // Bodyguards from before 3.3 belong to nobody yet: they stay with whoever they're with now.
+            if (playing != null)
+                foreach (GuardState g0 in e.State.Guards) if (g0.Escort && string.IsNullOrEmpty(g0.EscortWith)) g0.EscortWith = playing;
 
             // Below a bodyguard threshold after losing fronts: the extra ones head back to their posts.
             foreach (GuardState back in e.TrimEscorts())
@@ -59,7 +89,7 @@ namespace FrontsAndRivals.Spawn
             {
                 Entry en = _out[i];
                 GuardState g = e.Guard(en.GuardId);
-                bool wanted = g != null && g.Escort && g.Status == GuardStatus.Active;
+                bool wanted = g != null && g.Escort && g.Status == GuardStatus.Active && WithMe(g, playing);
                 if (en.Ped == null || !en.Ped.Exists()) { _out.RemoveAt(i); continue; }
                 if (en.Ped.IsDead)
                 {
@@ -108,7 +138,7 @@ namespace FrontsAndRivals.Spawn
             {
                 int until;
                 if (_badModelUntil.TryGetValue(g.Id, out until) && Game.GameTime < until) continue;
-                if (g.Escort && g.Status == GuardStatus.Active && Find(g.Id) == null) { next = g; break; }
+                if (g.Escort && g.Status == GuardStatus.Active && WithMe(g, playing) && Find(g.Id) == null) { next = g; break; }
             }
             if (next == null) { CancelPending(); return; }
             if (me.IsInVehicle() && me.CurrentVehicle.Speed > 2f) return;

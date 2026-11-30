@@ -360,10 +360,23 @@ namespace FrontsAndRivals.UI
             }
         }
 
+        /// <summary>The name of the other character a bodyguard stays with (Michael, Franklin, Trevor), or null when
+        /// they're with you, follow anyone, or aren't a bodyguard.</summary>
+        private string EscortElsewhere(GuardState g)
+        {
+            if (!g.Escort || !_config.BodyguardsStayWithCharacter || string.IsNullOrEmpty(g.EscortWith)) return null;
+            string playing = FrontsAndRivals.Spawn.Escorts.CharacterNow();
+            return playing == null || playing == g.EscortWith ? null : FrontsAndRivals.Spawn.Escorts.CharacterName(g.EscortWith);
+        }
+
         private string PostLabel(GuardState g)
         {
             if (g.Status == GuardStatus.Injured) return Lang.T("office.guard.injured");
-            if (g.Escort) return Lang.T("office.guard.bodyguard");
+            if (g.Escort)
+            {
+                string with = EscortElsewhere(g);
+                return with != null ? Lang.T("office.guard.bodyguardWith", "who", with) : Lang.T("office.guard.bodyguard");
+            }
             if (_empire() != null && _empire().OnRaid(g)) return Lang.T("office.guard.onRaid");
             if (!g.IsPosted) return Lang.T("office.guard.reserve");
             FrontDef def = _content.Front(g.Front);
@@ -1045,11 +1058,15 @@ namespace FrontsAndRivals.UI
                 : !trusted ? Lang.T("office.escort.notTrusted", "name", g.ShortName)
                 : !g.Escort && escorts >= slots ? (nextAt > 0 ? Lang.Plural("office.escort.fullNext", slots, "at", nextAt) : Lang.Plural("office.escort.full", slots))
                 : nextAt > 0 ? Lang.T("office.escort.howNext", "n", slots, "at", nextAt) : Lang.T("office.escort.how", "n", slots);
+            string elsewhere = EscortElsewhere(g);
+            if (elsewhere != null) why = Lang.T("office.escort.withOther", "who", elsewhere);
+            else if (_config.BodyguardsStayWithCharacter && slots > 0 && trusted)
+                why += " " + Lang.T(!g.Escort && escorts >= slots ? "office.escort.shared" : "office.escort.staysWith");
             var guard = new NativeCheckboxItem(Lang.T("office.guard.bodyguard"), why, g.Escort);
             guard.Enabled = g.Escort || (g.Status == GuardStatus.Active && trusted && escorts < slots);
             guard.CheckboxChanged += (s, a) => Safe("bodyguard", () =>
             {
-                if (!e.SetEscort(g, guard.Checked)) { GTA.UI.Notification.Show(why); }
+                if (!e.SetEscort(g, guard.Checked, FrontsAndRivals.Spawn.Escorts.CharacterNow())) { GTA.UI.Notification.Show(why); }
                 else
                 {
                     GTA.UI.Notification.Show(guard.Checked ? Lang.T("office.escort.coming", "name", g.ShortName) : Lang.T("office.escort.goingBack", "name", g.ShortName));

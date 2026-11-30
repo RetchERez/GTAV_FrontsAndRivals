@@ -92,6 +92,7 @@ namespace FrontsAndRivals.Core
         public string Difficulty = "Normal";   // starting difficulty for a new empire (Office > Settings changes it later)
         public bool Raids = true;              // Send a Crew on rival fronts
         public bool Bodyguards = true;         // guards can follow you
+        public bool BodyguardsStayWithCharacter = true; // each bodyguard stays with Michael, Franklin or Trevor, whoever called them
         public bool PurchaseShot = true;       // the establishing shot when you buy a front
         public bool Tips = true;               // first-time tips
         public bool ArrivalCamera = true;
@@ -160,6 +161,7 @@ namespace FrontsAndRivals.Core
             c.Hangouts = Bool(ini, "Map", "Hangouts", c.Hangouts, warn);
             c.Raids = Bool(ini, "Guards", "Raids", c.Raids, warn);
             c.Bodyguards = Bool(ini, "Guards", "Bodyguards", c.Bodyguards, warn);
+            c.BodyguardsStayWithCharacter = Bool(ini, "Guards", "BodyguardsStayWithCharacter", c.BodyguardsStayWithCharacter, warn);
             c.PurchaseShot = Bool(ini, "General", "PurchaseShot", c.PurchaseShot, warn);
             c.Tips = Bool(ini, "General", "Tips", c.Tips, warn);
             string diff = ini.Get("Attacks", "Difficulty");
