@@ -858,7 +858,7 @@ namespace FrontsAndRivals.Core
                     report.Add(pay.SwingAmount > 0 ? Lang.T("main.midnight.goodNight", "front", sfName, "cash", "$" + pay.SwingAmount.ToString("N0"))
                                                    : Lang.T("main.midnight.badNight", "front", sfName, "cash", "$" + (-pay.SwingAmount).ToString("N0")));
                 }
-                string tip = Economy.PickTipOff(_state, _content, _rng);
+                string tip = _notifier.Allows(NoteKind.StreetWord) && _notifier.Allows(NoteKind.Midnight) ? Economy.PickTipOff(_state, _content, _rng) : null;
                 if (tip != null)
                 {
                     FrontDef tf = _content.Front(tip);

@@ -1,4 +1,4 @@
-# Fronts & Rivals 3.3
+# Fronts & Rivals 3.4
 
 A free single-player script mod for Grand Theft Auto V Enhanced (Story Mode). Not affiliated with or endorsed by Rockstar Games.
 
@@ -43,7 +43,15 @@ Your empire is saved in `Documents\Fronts & Rivals`, outside the game folder, so
 - **Defend:** when a front is hit, a timer shows how long your guards can hold; race there and fight beside them, or leave it to them
 - **Take rival fronts:** take out every soldier at a crew's front and it's yours on the spot; or send a crew from the Office
 
-## What's in 3.3
+## What's in 3.4
+
+### New in 3.4
+
+- Call in the Crew: once a day, up to three of your guards drive to you and fight at your side for a few minutes (Office > Guards)
+- Bosses send threats when you take their fronts, and now and then call in more of their crew during a fight
+- Tip-offs in the midnight report, good and bad nights at your fronts, and quieter takeovers between midnight and 5 am
+- Michael, Franklin and Trevor each play a little differently, and `IncomeGoesTo` in the INI decides who gets the midnight cash
+- A tidier map legend, crew names in their crew's colour, a History list in the Office Overview, and fewer pop-ups
 
 ### New in 3.3
 

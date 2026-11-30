@@ -63,6 +63,17 @@ namespace FrontsAndRivals.UI
         private string _capDay;
         private readonly System.Collections.Generic.Dictionary<NoteKind, int> _sentToday = new System.Collections.Generic.Dictionary<NoteKind, int>();
 
+        /// <summary>Counts a pop-up toward today's cap; false when the day's two of this kind have already shown.</summary>
+        private bool UnderCap(NoteKind kind)
+        {
+            string today = GTA.World.CurrentDate.ToString("yyyy-MM-dd");
+            if (today != _capDay) { _capDay = today; _sentToday.Clear(); }
+            int sent; _sentToday.TryGetValue(kind, out sent);
+            if (sent >= NotifyQueue.DailyCap(kind)) return false;
+            _sentToday[kind] = sent + 1;
+            return true;
+        }
+
         public void Send(NoteKind kind, string sender, string subject, string message)
         {
             Remember(sender, subject, message);
@@ -72,9 +83,8 @@ namespace FrontsAndRivals.UI
             if (today != _capDay) { _capDay = today; _sentToday.Clear(); }
             int sent; _sentToday.TryGetValue(kind, out sent);
             if (sent >= NotifyQueue.DailyCap(kind)) return;
-            if (_queue.Enqueue(new Note { Kind = kind, Picture = "CHAR_DEFAULT", Sender = sender, Subject = subject, Message = message },
-                               _settings(), Game.GameTime))
-                _sentToday[kind] = sent + 1; // only what really got through counts toward the day's two
+            _queue.Enqueue(new Note { Kind = kind, Picture = "CHAR_DEFAULT", Sender = sender, Subject = subject, Message = message },
+                           _settings(), Game.GameTime);
         }
 
         /// <summary>Plain feed message right now, with a stock contact picture. Use for replies to the player's own actions.</summary>
@@ -104,7 +114,7 @@ namespace FrontsAndRivals.UI
             if (!Hold)
             {
                 Note n = _queue.Next(_settings(), Game.GameTime);
-                if (n != null) Post(n.Picture, n.Sender, n.Subject, n.Message);
+                if (n != null && UnderCap(n.Kind)) Post(n.Picture, n.Sender, n.Subject, n.Message); // over the cap: it stays on Messages
             }
             for (int i = _shots.Count - 1; i >= 0; i--)
             {

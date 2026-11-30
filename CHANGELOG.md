@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.4.0 (unreleased)
+## 3.4.0 (2026-11-30)
 
 Map:
 
@@ -16,7 +16,7 @@ Rivals:
 
 - Bosses send threats: take a crew's front and its boss lets you know what he thinks of it
 - The boss calls in his crew: now and then, when you start a fight at a crew's front, a car with four more of them comes to help; only crews that are at least Angry with you, once you hold 3 fronts, at most once a day
-- Tip-offs: some nights the midnight report says a crew front is short on people the next day, and it is, until midnight
+- Tip-offs: some nights the midnight report says a crew front will be short on people the next day, and it is
 - A quiet job: take a front yourself between midnight and 5 am and its crew gets half as angry
 
 Money:

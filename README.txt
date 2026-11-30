@@ -1,4 +1,4 @@
-FRONTS & RIVALS 3.3
+FRONTS & RIVALS 3.4
 ===================
 
 A free single-player script mod for Grand Theft Auto V Enhanced (Story Mode).
@@ -89,8 +89,20 @@ GETTING STARTED
                        yours on the spot, or send a crew from the Office
 
 
-WHAT'S IN 3.3
+WHAT'S IN 3.4
 -------------
+
+  NEW IN 3.4
+ - Call in the Crew: once a day, up to three of your guards drive to you and
+   fight at your side for a few minutes (Office > Guards)
+ - Bosses send threats when you take their fronts, and now and then call in
+   more of their crew during a fight
+ - Tip-offs in the midnight report, good and bad nights at your fronts, and
+   quieter takeovers between midnight and 5 am
+ - Michael, Franklin and Trevor each play a little differently, and
+   IncomeGoesTo in the INI decides who gets the midnight cash
+ - A tidier map legend, crew names in their crew's colour, a History list in
+   the Office Overview, and fewer pop-ups
 
   NEW IN 3.3
  - Bodyguards stay with the character who called them: Franklin's only show

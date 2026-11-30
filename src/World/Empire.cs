@@ -519,7 +519,7 @@ namespace FrontsAndRivals.Rules
             var posted = new List<GuardRecord>();
             foreach (GuardState g in _s.Guards)
             {
-                if (g.Front != frontId || g.Status == GuardStatus.Dead || g.Escort || OnRaid(g)) continue; // with you, or out on a raid
+                if (g.Front != frontId || g.Status == GuardStatus.Dead || g.Escort || Away(g)) continue; // with you, out on a raid or called in
                 posted.Add(Record(g));
             }
             FrontState fs = Find(frontId);

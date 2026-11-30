@@ -111,25 +111,25 @@ namespace FrontsAndRivals.Spawn
             foreach (Model m in _models) ready &= m.IsLoaded;
             if (!ready)
             {
-                if (now - _stageAt > LoadTimeoutMs) { Log.Write("CrewCall: models didn't load, called off"); Finish(); }
+                if (now - _stageAt > LoadTimeoutMs) { CallOff("models didn't load"); }
                 return;
             }
             // Still room for three more people and a car (the streets may have filled up while the models loaded)?
             if (!EscortRules.CallFits(_registry.PedCount, Registry.MaxPeds, _registry.VehicleCount, Registry.MaxVehicles))
             {
-                if (now - _stageAt > LoadTimeoutMs) { Log.Write("CrewCall: no room for them, called off"); Finish(); }
+                if (now - _stageAt > LoadTimeoutMs) { CallOff("no room for them"); }
                 return;
             }
             // A street about 150 m away, so they're seen driving up rather than appearing.
             Vector3 probe = me.Position - me.ForwardVector * 150f;
             Vector3 road = GTA.World.GetNextPositionOnStreet(probe, true);
             if (road == Vector3.Zero || road.DistanceTo(me.Position) > 300f) road = GTA.World.GetNextPositionOnStreet(me.Position + me.RightVector * 120f, true);
-            if (road == Vector3.Zero) { Log.Write("CrewCall: no street nearby, called off"); Finish(); return; }
+            if (road == Vector3.Zero) { CallOff("no street nearby"); return; }
             Vector3 to = me.Position - road;
             float heading = (float)(-Math.Atan2(to.X, to.Y) * 180.0 / Math.PI);
 
             _vehicle = GTA.World.CreateVehicle(_car, road + new Vector3(0f, 0f, 0.5f), heading);
-            if (_vehicle == null) { Finish(); return; }
+            if (_vehicle == null) { CallOff("no car"); return; }
             _registry.Track(_vehicle, Markers.MakePlate(0, Markers.OwnerPlayer));
             CrewColor paint = CrewColors.Get(Wardrobe.PlayerColour());
             _vehicle.Mods.CustomPrimaryColor = System.Drawing.Color.FromArgb(paint.R, paint.G, paint.B);
@@ -162,7 +162,7 @@ namespace FrontsAndRivals.Spawn
             foreach (Model m in _models) m.MarkAsNoLongerNeeded();
             _car.MarkAsNoLongerNeeded();
             _carRequested = false;
-            if (_peds.Count == 0) { Finish(); return; }
+            if (_peds.Count == 0) { CallOff("nobody could be placed"); return; }
             Empire e = _empire();
             if (e != null) e.State.LastCrewCallDay = e.State.Day; // today's call is used once they've actually set off
             Drive(me);
@@ -208,7 +208,8 @@ namespace FrontsAndRivals.Spawn
                 if (group != null && group.Exists() && !group.Contains(p)) { group.Add(p, false); p.NeverLeavesGroup = true; }
                 else if (group == null || !group.Exists()) p.Task.FightAgainstHatedTargets(60f);
             }
-            if (_vehicle != null && _vehicle.Exists()) _vehicle.IsPersistent = false; // the car stays where they left it
+            // The car stays where they left it, handed back to the game: drive it if you like, it's never deleted under you.
+            if (_vehicle != null) { _registry.Release(_vehicle); _vehicle = null; }
             _stage = Stage.WithYou;
             _stageAt = now;
             _calmSince = 0;
@@ -244,7 +245,9 @@ namespace FrontsAndRivals.Spawn
             {
                 Ped p = _peds[i];
                 if (!p.IsInVehicle() && now - _stageAt > 2000 && p.IsIdle) p.Task.WanderAround(); // out of the car: walk off
-                bool gone = !p.IsOnScreen || p.Position.DistanceTo(me.Position) > 80f || now - _stageAt > LeaveMs * 2;
+                float far = p.Position.DistanceTo(me.Position);
+                bool inYourCar = me.IsInVehicle() && p.IsInVehicle(me.CurrentVehicle);
+                bool gone = !inYourCar && ((!p.IsOnScreen && far > 25f) || far > 80f || now - _stageAt > LeaveMs * 2);
                 if (!gone || now - _stageAt < 3000) continue;
                 _registry.Despawn(p);
                 _peds.RemoveAt(i);
@@ -280,6 +283,14 @@ namespace FrontsAndRivals.Spawn
                 _peds.RemoveAt(i);
                 if (i < _with.Count) _with.RemoveAt(i);
             }
+        }
+
+        /// <summary>The call fell through before anyone set off: tell the player (the day isn't used up).</summary>
+        private void CallOff(string why)
+        {
+            Log.Write("CrewCall: " + why + ", called off");
+            GTA.UI.Notification.Show(Lang.T("office.crewCall.notNow"));
+            Finish();
         }
 
         private void Finish()

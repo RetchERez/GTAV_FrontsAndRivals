@@ -297,6 +297,7 @@ namespace FrontsAndRivals.Rules
                     {
                         o.LeaderDied = Nemesis.LeaderLost(leader, frontName, rng, nowMs);
                         o.LeaderEscaped = !o.LeaderDied;
+                        if (o.LeaderDied) History(s).Bosses++;
                     }
                 }
                 if (o.LeaderDied && crew != null) o.Events.AddRange(Nemesis.OnMemberDied(s, content, crew, leader, frontName, rng, s.Day));
