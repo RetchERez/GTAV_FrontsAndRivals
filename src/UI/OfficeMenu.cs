@@ -110,6 +110,8 @@ namespace FrontsAndRivals.UI
         public Func<string> LanguageNow;
         /// <summary>Call in the Crew: null when they're on the way, or a lang key saying why not. Set by Main.</summary>
         public Func<string> CallCrew;
+        /// <summary>True while a called-in crew is on the way or with you. Set by Main.</summary>
+        public Func<bool> CrewBusy;
         public Action<string> LanguageSet;
 
         private NativeMenu Panel(string title, string subtitle, float width, float x)
@@ -598,7 +600,7 @@ namespace FrontsAndRivals.UI
             SetTitles(_list, Lang.T("office.guards.title"), Lang.T("office.guards.subtitle"));
             if (CallCrew != null && e.OwnedCount() > 0)
             {
-                bool used = e.State.LastCrewCallDay == e.State.Day;
+                bool used = e.State.LastCrewCallDay == e.State.Day || (CrewBusy != null && CrewBusy());
                 NativeItem call = Row(Lang.T("office.crewCall.title"), Lang.T("office.crewCall.desc", "n", FrontsAndRivals.Spawn.EscortRules.CallSize),
                     used ? Lang.T("office.crewCall.usedBadge") : Lang.T("office.crewCall.readyBadge"));
                 call.Activated += (s, a) => Safe("crew call", () =>

@@ -128,6 +128,21 @@ static class FrontTests
             if (pay.SwingFront != null) { swings++; swingSum += pay.SwingAmount; }
         }
         T.True("Good and bad nights: about one in five, and they even out", swings > 330 && swings < 470 && Math.Abs(swingSum) < swings * 60);
+        var cos = SaveService.NewEmpire(); var coe = new Empire(cos, content); coe.SetOwner("carwash_handson", Owners.Player);
+        GuardState called = coe.Recruit(new Random(5)); called.Rank = 1;
+        coe.CalledOut.Add(called.Id);
+        T.True("A called-in guard isn't free, can't be a bodyguard and isn't called twice", !coe.FreeGuards().Contains(called) && !coe.SetEscort(called, true) && !coe.CrewCallTeam(null).Contains(called));
+        coe.CalledOut.Remove(called.Id);
+        T.True("...and is back once the call ends", coe.FreeGuards().Contains(called));
+        var dmg = SaveService.NewEmpire(); var dme = new Empire(dmg, content); dme.SetOwner("carwash_handson", Owners.Player);
+        bool swungDamaged = false;
+        for (int i = 0; i < 300; i++) { dme.Find("carwash_handson").Damaged = true; var dp = Economy.Midnight(dmg, content, 100000, 1.0, 1.0, new Random(i)); if (dp.SwingFront != null) swungDamaged = true; }
+        T.True("Good and bad nights never pick a front that made nothing tonight", !swungDamaged);
+        var oldJson = "{\"schemaVersion\":3,\"day\":0}";
+        EmpireState fromOld;
+        using (var ms = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(oldJson)))
+            fromOld = (EmpireState)new System.Runtime.Serialization.Json.DataContractJsonSerializer(typeof(EmpireState)).ReadObject(ms);
+        T.True("A save from before 3.4 hasn't used today's crew call or reinforcement", fromOld.LastCrewCallDay == -1 && fromOld.LastReinforceDay == -1);
         T.True("Gossip and taunts: two pop-ups a day, attacks never capped", NotifyQueue.DailyCap(NoteKind.StreetWord) == 2 && NotifyQueue.DailyCap(NoteKind.Taunt) == 2 && NotifyQueue.DailyCap(NoteKind.AttackWarning) == int.MaxValue);
         be.RefreshOffers(rng, bs.Day);
         GuardState offerNow = bs.Offers[0];

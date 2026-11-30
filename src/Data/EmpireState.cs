@@ -74,6 +74,11 @@ namespace FrontsAndRivals.Data
         [DataMember(Name = "lastCrewCallDay", Order = 47)] public int LastCrewCallDay = -1;
         /// <summary>The last day a boss called in his crew at a takeover (once a day at most).</summary>
         [DataMember(Name = "lastReinforceDay", Order = 48)] public int LastReinforceDay = -1;
+
+        /// <summary>The JSON reader skips field initialisers: saves from before 3.4 would read these as day 0 ("already
+        /// used today"). Set the defaults first; values in the save overwrite them.</summary>
+        [OnDeserializing]
+        private void Defaults34(StreamingContext c) { LastCrewCallDay = -1; LastReinforceDay = -1; }
         [DataMember(Name = "streetDay", Order = 44)] public int StreetDay = -1;      // the day each crew's StreetGrudgeToday counts for      // last midnight you held a front (Broker rescue)              // first-time tips already shown (UI.Tip flags)
     }
 

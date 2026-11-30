@@ -61,12 +61,12 @@ namespace FrontsAndRivals.Spawn
             return ms;
         }
 
-        /// <summary>What sets a crew's fuse: the city's heat or that crew's own anger, whichever is higher (both 0-100),
-        /// so a crew with a vendetta shoots first even on quiet streets.</summary>
         /// <summary>Who's walking up changes how long crews give you: Michael talks, so they give him longer (x1.3);
         /// everyone knows what Trevor is like, so they don't wait around (x0.7); Franklin is one of their own (x1).</summary>
         public static double CharacterWarnScale(string who) { return who == "michael" ? 1.3 : who == "trevor" ? 0.7 : 1.0; }
 
+        /// <summary>What sets a crew's fuse: the city's heat or that crew's own anger, whichever is higher (both 0-100),
+        /// so a crew with a vendetta shoots first even on quiet streets.</summary>
         public static int Temper(int heat, int grudge) { return Math.Max(heat, grudge); }
 
         /// <summary>Street crews on the pavement: a shorter fuse than a front (three fifths of a small front's).</summary>

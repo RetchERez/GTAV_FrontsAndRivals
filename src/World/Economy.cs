@@ -348,6 +348,7 @@ namespace FrontsAndRivals.Rules
         public static Payout Midnight(EmpireState s, ContentDb content, long playerCash, double incomeMult, double wageMult, Random rng)
         {
             var p = new Payout();
+            var earned = new List<FrontState>(); // fronts that made money tonight (a damaged one is skipped)
             int held = 0;
             foreach (FrontState f in s.Fronts) if (f.Owner == Owners.Player) held++;
             foreach (FrontState f in s.Fronts)
@@ -355,11 +356,11 @@ namespace FrontsAndRivals.Rules
                 if (f.Owner != Owners.Player) continue;
                 if (f.Damaged) { f.Damaged = false; p.DamagedSkipped++; continue; } // protected mode: no take tonight, fixed by morning
                 p.Income += FrontIncome(content.Front(f.Id), f, s.Day, held, incomeMult);
+                if (content.Front(f.Id) != null) earned.Add(f);
             }
             if (rng != null && held > 0 && rng.NextDouble() < SwingChance)
             {
-                var open = new List<FrontState>();
-                foreach (FrontState f in s.Fronts) if (f.Owner == Owners.Player && content.Front(f.Id) != null) open.Add(f);
+                var open = earned;
                 if (open.Count > 0)
                 {
                     FrontState lucky = open[rng.Next(open.Count)];

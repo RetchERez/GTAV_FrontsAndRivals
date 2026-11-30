@@ -72,9 +72,9 @@ namespace FrontsAndRivals.UI
             if (today != _capDay) { _capDay = today; _sentToday.Clear(); }
             int sent; _sentToday.TryGetValue(kind, out sent);
             if (sent >= NotifyQueue.DailyCap(kind)) return;
-            _sentToday[kind] = sent + 1;
-            _queue.Enqueue(new Note { Kind = kind, Picture = "CHAR_DEFAULT", Sender = sender, Subject = subject, Message = message },
-                           _settings(), Game.GameTime);
+            if (_queue.Enqueue(new Note { Kind = kind, Picture = "CHAR_DEFAULT", Sender = sender, Subject = subject, Message = message },
+                               _settings(), Game.GameTime))
+                _sentToday[kind] = sent + 1; // only what really got through counts toward the day's two
         }
 
         /// <summary>Plain feed message right now, with a stock contact picture. Use for replies to the player's own actions.</summary>

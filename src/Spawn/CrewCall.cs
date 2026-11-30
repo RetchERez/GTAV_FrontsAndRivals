@@ -26,6 +26,9 @@ namespace FrontsAndRivals.Spawn
         private readonly List<GuardState> _team = new List<GuardState>();
         private readonly List<Ped> _peds = new List<Ped>();
         private readonly List<GuardState> _with = new List<GuardState>(); // _with[i] is the guard _peds[i] stands for
+        private readonly List<Ped> _bodies = new List<Ped>();             // fallen, cleared once you're well away
+        private readonly List<int> _out = new List<int>();               // guard ids marked Empire.CalledOut
+        private bool _carRequested;
         private readonly List<Model> _models = new List<Model>();
         private Model _car;
         private Vehicle _vehicle;
@@ -53,6 +56,7 @@ namespace FrontsAndRivals.Spawn
             if (!EscortRules.CallFits(_registry.PedCount, Registry.MaxPeds, _registry.VehicleCount, Registry.MaxVehicles)) return "office.crewCall.busyStreets";
 
             _team.Clear(); _team.AddRange(team);
+            foreach (GuardState g in _team) { e.CalledOut.Add(g.Id); _out.Add(g.Id); } // not at their post while they're out
             _models.Clear();
             foreach (GuardState g in _team)
             {
@@ -63,6 +67,7 @@ namespace FrontsAndRivals.Spawn
             }
             _car = new Model(CarModel);
             _car.Request();
+            _carRequested = true;
             _stage = Stage.Loading;
             _stageAt = Game.GameTime;
             Log.Write("CrewCall: " + _team.Count + " on the way");
@@ -86,9 +91,10 @@ namespace FrontsAndRivals.Spawn
         /// <summary>Every 250 ms with the gate open.</summary>
         public void Update()
         {
-            if (_stage == Stage.Idle) return;
             Ped me = Game.Player.Character;
             if (me == null || !me.Exists()) return;
+            ClearBodies(me, false);
+            if (_stage == Stage.Idle) return;
             int now = Game.GameTime;
             switch (_stage)
             {
@@ -106,6 +112,12 @@ namespace FrontsAndRivals.Spawn
             if (!ready)
             {
                 if (now - _stageAt > LoadTimeoutMs) { Log.Write("CrewCall: models didn't load, called off"); Finish(); }
+                return;
+            }
+            // Still room for three more people and a car (the streets may have filled up while the models loaded)?
+            if (!EscortRules.CallFits(_registry.PedCount, Registry.MaxPeds, _registry.VehicleCount, Registry.MaxVehicles))
+            {
+                if (now - _stageAt > LoadTimeoutMs) { Log.Write("CrewCall: no room for them, called off"); Finish(); }
                 return;
             }
             // A street about 150 m away, so they're seen driving up rather than appearing.
@@ -149,6 +161,7 @@ namespace FrontsAndRivals.Spawn
             }
             foreach (Model m in _models) m.MarkAsNoLongerNeeded();
             _car.MarkAsNoLongerNeeded();
+            _carRequested = false;
             if (_peds.Count == 0) { Finish(); return; }
             Empire e = _empire();
             if (e != null) e.State.LastCrewCallDay = e.State.Day; // today's call is used once they've actually set off
@@ -173,6 +186,19 @@ namespace FrontsAndRivals.Spawn
             {
                 if (now - _lastDrive > 5000) Drive(me); // you keep moving: follow you
                 return;
+            }
+            if (!there && _vehicle.Position.DistanceTo(me.Position) > 120f && !_vehicle.IsOnScreen)
+            {
+                // Stuck in traffic, or you outran them: they catch up out of sight, on a street just behind you.
+                Vector3 near = GTA.World.GetNextPositionOnStreet(me.Position - me.ForwardVector * 70f, true);
+                if (near != Vector3.Zero && near.DistanceTo(me.Position) < 150f)
+                {
+                    _vehicle.Position = near;
+                    _vehicle.PlaceOnGround();
+                    Drive(me);
+                    _stageAt = now - DriveTimeoutMs + 30000; // another 30 s to pull up
+                    return;
+                }
             }
             // Out of the car and at your side, in your group like bodyguards.
             PedGroup group = me.PedGroup;
@@ -203,7 +229,8 @@ namespace FrontsAndRivals.Spawn
                 p.NeverLeavesGroup = false;
                 if (group != null && group.Exists() && group.Contains(p)) group.Remove(p);
                 if (p.AttachedBlip != null && p.AttachedBlip.Exists()) p.AttachedBlip.Delete();
-                p.Task.WanderAround();
+                if (p.IsInVehicle()) p.Task.LeaveVehicle(LeaveVehicleFlags.None); // out of your car first
+                else p.Task.WanderAround();
             }
             _stage = Stage.Leaving;
             _stageAt = now;
@@ -211,9 +238,30 @@ namespace FrontsAndRivals.Spawn
 
         private void UpdateLeaving(Ped me, int now)
         {
-            bool allGone = true;
-            foreach (Ped p in _peds) if (p != null && p.Exists() && p.Position.DistanceTo(me.Position) < 80f && !(now - _stageAt > LeaveMs)) allGone = false;
-            if (allGone) Finish();
+            CheckDowned();
+            // Each one goes once they're out of sight or well away; after a while, whoever is left goes anyway.
+            for (int i = _peds.Count - 1; i >= 0; i--)
+            {
+                Ped p = _peds[i];
+                if (!p.IsInVehicle() && now - _stageAt > 2000 && p.IsIdle) p.Task.WanderAround(); // out of the car: walk off
+                bool gone = !p.IsOnScreen || p.Position.DistanceTo(me.Position) > 80f || now - _stageAt > LeaveMs * 2;
+                if (!gone || now - _stageAt < 3000) continue;
+                _registry.Despawn(p);
+                _peds.RemoveAt(i);
+                if (i < _with.Count) _with.RemoveAt(i);
+            }
+            if (_peds.Count == 0) Finish();
+        }
+
+        /// <summary>Bodies of fallen guards: cleared once you're well away (like a bodyguard's), and at a reset.</summary>
+        private void ClearBodies(Ped me, bool all)
+        {
+            for (int i = _bodies.Count - 1; i >= 0; i--)
+            {
+                Ped b = _bodies[i];
+                if (b == null || !b.Exists()) { _bodies.RemoveAt(i); continue; }
+                if (all || me == null || b.Position.DistanceTo(me.Position) > EscortRules.BodyRange) { _registry.Despawn(b); _bodies.RemoveAt(i); }
+            }
         }
 
         /// <summary>A guard who went down here is hurt or killed like a bodyguard (the same rules, through Main).</summary>
@@ -228,6 +276,7 @@ namespace FrontsAndRivals.Spawn
                 if (p.AttachedBlip != null && p.AttachedBlip.Exists()) p.AttachedBlip.Delete();
                 GuardState g = i < _with.Count ? _with[i] : null;
                 if (g != null && e != null && g.Status == GuardStatus.Active && _onDown != null) _onDown(g, p);
+                _bodies.Add(p);
                 _peds.RemoveAt(i);
                 if (i < _with.Count) _with.RemoveAt(i);
             }
@@ -241,13 +290,23 @@ namespace FrontsAndRivals.Spawn
                 if (p.AttachedBlip != null && p.AttachedBlip.Exists()) p.AttachedBlip.Delete();
                 _registry.Despawn(p);
             }
-            if (_vehicle != null && _vehicle.Exists()) _registry.Despawn(_vehicle);
+            if (_vehicle != null && _vehicle.Exists())
+            {
+                // You took their car: it's yours to keep driving, never deleted under you.
+                Ped me = Game.Player.Character;
+                bool yours = me != null && me.Exists() && (me.IsInVehicle(_vehicle) || me.LastVehicle == _vehicle);
+                if (yours) _registry.Release(_vehicle); else _registry.Despawn(_vehicle);
+            }
             Reset();
         }
 
         private void Reset()
         {
             _peds.Clear(); _team.Clear(); _with.Clear();
+            Empire e = _empire();
+            if (e != null) foreach (int id in _out) e.CalledOut.Remove(id); // back at their posts
+            _out.Clear();
+            if (_carRequested) { _car.MarkAsNoLongerNeeded(); _carRequested = false; }
             foreach (Model m in _models) m.MarkAsNoLongerNeeded();
             _models.Clear();
             _vehicle = null;
@@ -255,6 +314,6 @@ namespace FrontsAndRivals.Spawn
         }
 
         /// <summary>After Registry.DeleteAll (a mission, a switch): the peds are gone already.</summary>
-        public void Forget() { Reset(); }
+        public void Forget() { _bodies.Clear(); Reset(); }
     }
 }

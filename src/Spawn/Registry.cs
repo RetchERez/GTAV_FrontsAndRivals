@@ -77,6 +77,15 @@ namespace FrontsAndRivals.Spawn
             _peds.Remove(ped);
         }
 
+        /// <summary>Hands a car back to the game (the player took it): no longer ours, no longer persistent, never deleted
+        /// under them. The game cleans it up like any other car.</summary>
+        public void Release(Vehicle vehicle)
+        {
+            if (vehicle == null) return;
+            _vehicles.Remove(vehicle);
+            if (vehicle.Exists()) { vehicle.IsPersistent = false; vehicle.MarkAsNoLongerNeeded(); }
+        }
+
         public void Despawn(Vehicle vehicle)
         {
             if (vehicle != null && vehicle.Exists()) vehicle.Delete();

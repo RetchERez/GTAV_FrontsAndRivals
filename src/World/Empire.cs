@@ -166,7 +166,7 @@ namespace FrontsAndRivals.Rules
         public List<GuardState> FreeGuards()
         {
             var free = new List<GuardState>();
-            foreach (GuardState g in _s.Guards) if (g.Status == GuardStatus.Active && !g.IsPosted && !g.Escort && !OnRaid(g)) free.Add(g);
+            foreach (GuardState g in _s.Guards) if (g.Status == GuardStatus.Active && !g.IsPosted && !g.Escort && !Away(g)) free.Add(g);
             free.Sort((a, b) => Power(b).CompareTo(Power(a)));
             return free;
         }
@@ -178,7 +178,7 @@ namespace FrontsAndRivals.Rules
             var team = new List<GuardState>(FreeGuards());
             var posted = new List<GuardState>();
             foreach (GuardState g in _s.Guards)
-                if (g.Status == GuardStatus.Active && g.IsPosted && !g.Escort && !OnRaid(g) && (nearFront == null || !nearFront(g.Front))) posted.Add(g);
+                if (g.Status == GuardStatus.Active && g.IsPosted && !g.Escort && !Away(g) && (nearFront == null || !nearFront(g.Front))) posted.Add(g);
             posted.Sort((a, b) => Power(b).CompareTo(Power(a)));
             team.AddRange(posted);
             if (team.Count > FrontsAndRivals.Spawn.EscortRules.CallSize) team.RemoveRange(FrontsAndRivals.Spawn.EscortRules.CallSize, team.Count - FrontsAndRivals.Spawn.EscortRules.CallSize);
@@ -247,6 +247,11 @@ namespace FrontsAndRivals.Rules
 
         // ---- raids ----
 
+        /// <summary>Guards out with you on a crew call right now (not saved: a reload sends them home). They aren't at
+        /// their post, can't be raided, called as bodyguards or counted defending their front until they're back.</summary>
+        public readonly HashSet<int> CalledOut = new HashSet<int>();
+        public bool Away(GuardState g) { return g != null && (OnRaid(g) || CalledOut.Contains(g.Id)); }
+
         public bool OnRaid(GuardState g) { return g != null && _s.Raid != null && _s.Raid.GuardIds.Contains(g.Id); }
 
         /// <summary>Your strongest healthy guards waiting in the reserve: up to four, five once you hold 10 fronts, six at 20
@@ -255,7 +260,7 @@ namespace FrontsAndRivals.Rules
         public List<GuardState> RaidTeam()
         {
             var team = new List<GuardState>();
-            foreach (GuardState g in _s.Guards) if (g.Status == GuardStatus.Active && !g.IsPosted && !g.Escort && !OnRaid(g)) team.Add(g);
+            foreach (GuardState g in _s.Guards) if (g.Status == GuardStatus.Active && !g.IsPosted && !g.Escort && !Away(g)) team.Add(g);
             team.Sort((a, b) => Power(b).CompareTo(Power(a)));
             int size = Raids.PartySize(OwnedCount());
             if (team.Count > size) team.RemoveRange(size, team.Count - size);
@@ -448,7 +453,7 @@ namespace FrontsAndRivals.Rules
             if (g == null) return false;
             if (!on) { g.Escort = false; g.EscortWith = null; return true; }
             if (OwnedCount() == 0) return false; // crews would fight them before you're even in the game
-            if (OnRaid(g)) return false;
+            if (Away(g)) return false;
             if (!FrontsAndRivals.Spawn.EscortRules.CanCall(g.Status == GuardStatus.Active, g.Escort, EscortCount(), OwnedCount(), g.Rank)) return false;
             g.Escort = true;
             g.EscortWith = who;

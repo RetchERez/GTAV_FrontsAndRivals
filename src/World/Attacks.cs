@@ -249,7 +249,7 @@ namespace FrontsAndRivals.Rules
             bool medic = false;
             foreach (GuardState g in s.Guards)
             {
-                if (g.Front != attack.Front || g.Status == GuardStatus.Dead || g.Escort || empire.OnRaid(g)) continue; // away from the front
+                if (g.Front != attack.Front || g.Status == GuardStatus.Dead || g.Escort || empire.Away(g)) continue; // away from the front (bodyguard, raid, called in)
                 posted.Add(g);
                 records.Add(Empire.Record(g));
                 if (g.Trait == (int)Trait.Medic && g.Status == GuardStatus.Active) medic = true;

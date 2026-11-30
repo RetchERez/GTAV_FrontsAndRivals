@@ -335,7 +335,7 @@ namespace FrontsAndRivals.Spawn
             {
                 Slot slot = f.Slots[post];
                 GuardState g = _empire.AtPost(f.Def.Id, post);
-                int wantId = (g != null && g.Status == GuardStatus.Active && !g.Escort && !_empire.OnRaid(g)) ? g.Id : 0; // with you, or out raiding
+                int wantId = (g != null && g.Status == GuardStatus.Active && !g.Escort && !_empire.Away(g)) ? g.Id : 0; // with you, out raiding or called in
 
                 if (slot.Ped != null)
                 {
@@ -559,6 +559,9 @@ namespace FrontsAndRivals.Spawn
                 if (crew == null || cs == null) return;
                 int band = Nemesis.AngerBand(cs.Grudge);
                 if (!StreamRules.BossReinforces(_roll.NextDouble(), band, _empire.OwnedCount(), _empire.State.Day, _empire.State.LastReinforceDay, Escorts.CharacterNow())) return;
+                if (cs.Manpower < StreamRules.ReinforceSize) return; // nobody to send: the day isn't used up
+                List<string> rides = crew.RidesFor(CrewDef.TierFor(cs.Grudge, _empire.State.Heat));
+                if (rides == null || rides.Count == 0) return;
                 _empire.State.LastReinforceDay = _empire.State.Day;
                 CallBackup(f, crew, cs, true);
             }
@@ -586,7 +589,8 @@ namespace FrontsAndRivals.Spawn
                 // A text from the boss, like the crews' other texts: who's coming and how he feels about it.
                 string who = cs.Boss != null && cs.Boss.Alive ? cs.Boss.DisplayName : crew.Name;
                 string line = Lang.T(new[] { "spawn.reinforce.line1", "spawn.reinforce.line2", "spawn.reinforce.line3" }[Math.Abs(Markers.Hash(f.Def.Id) + _empire.State.Day) % 3], "crew", crew.Name, "front", f.Def.ShortName);
-                if (BossText != null) BossText(who, crew.Name, line); // a crew text, with the others' spacing and settings
+                GTA.UI.Screen.ShowSubtitle(Lang.T("spawn.streamer.backup"), 4000); // the warning always shows
+                if (BossText != null) BossText(who, crew.Name, line); // and the boss's text, with the others' spacing and settings
                 Log.Write("Streamer: " + crew.Id + " boss called in his crew at " + f.Def.Id);
             }
             else

@@ -295,6 +295,7 @@ namespace FrontsAndRivals.Attacks
                 if (r.LeaderKilled && leader.Alive)
                 {
                     leader.Alive = false;
+                    Rules.Attacks.History(s).Bosses++;
                     leader.AddLog(Lang.T("attack.log.killedAt", "front", front.ShortName));
                     o.Events.AddRange(Nemesis.OnMemberDied(s, _content, cs, leader, front.ShortName, _rng(), s.Day));
                     _banners.Show(Lang.T("attack.banner.nemesisKilled"), Lang.T("attack.banner.wontBeBack", "leader", leader.DisplayName));
