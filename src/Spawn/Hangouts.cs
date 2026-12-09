@@ -469,6 +469,7 @@ namespace FrontsAndRivals.Spawn
                 g.WarnStart = gt;
                 g.LastWarned = false;
                 WatchFx.Say(_content, g.Crew, "warn" + g.Crew);
+                Voices.SayNearest(g.Peds, Game.Player.Character.Position, Bark.Warn);
             }
             int k = 0;
             foreach (Ped ped in g.Peds)
@@ -493,6 +494,7 @@ namespace FrontsAndRivals.Spawn
         {
             g.Alerted = true;
             g.Watch = Watch.Hostile;
+            Voices.SayNearest(g.Peds, Game.Player.Character.Position, Bark.Fight, true);
             foreach (Ped ped in g.Peds)
             {
                 if (ped == null || !ped.Exists() || ped.IsDead) continue;

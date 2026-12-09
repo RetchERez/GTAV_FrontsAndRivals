@@ -711,6 +711,7 @@ namespace FrontsAndRivals.Core
                 if (_escorts != null) _escorts.Forget();
                 if (_crewCall != null) _crewCall.Forget();
                 if (_hangouts != null) _hangouts.Forget();
+                Voices.Clear();
                 if (n > 0) Log.Write("Cleared " + n + " mod entities (" + why + ")");
             }
             catch (Exception ex) { Log.Error("ClearWorld", ex); }

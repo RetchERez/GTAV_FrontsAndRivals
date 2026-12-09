@@ -10,6 +10,7 @@ Your crew's wardrobe & rides:
 - Promotions and front transfers re-dress spawned guards and bodyguards on the spot
 - Women's outfits now wear chains too, and crew hats cover all 19 crew colours
 - Crew rides follow your styles: hangout cars and Call in the Crew rides match the styles you ticked (Call in the Crew always sends 4-seat vehicles so your whole crew fits)
+- Natural GTA V ambient voices: guards, bodyguards, called-in crew and rival soldiers now speak using verified, gang-neutral Los Santos ambient voices matching their gender and style (greetings at your fronts, backup callouts, warnings and combat shouts)
 
 Rivals:
 

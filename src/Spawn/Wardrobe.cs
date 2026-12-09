@@ -190,6 +190,7 @@ namespace FrontsAndRivals.Spawn
                         if (PropValid(ped, x.Index, x.Drawable, x.Texture))
                             Function.Call(Hash.SET_PED_PROP_INDEX, ped, x.Index, x.Drawable, x.Texture, true);
                     }
+                Voices.Assign(ped, d.Voice);
             }
             catch (Exception ex) { Log.Error("Wardrobe", ex); }
         }

@@ -390,13 +390,16 @@ namespace FrontsAndRivals.Attacks
 
         private void Unload(Vehicle v)
         {
+            Ped speaker = null;
             foreach (Ped p in _attackers)
             {
                 if (!p.Exists() || p.IsDead || p.CurrentVehicle != v) continue;
+                if (speaker == null) speaker = p;
                 p.Task.ClearAll();
                 p.Task.LeaveVehicle(v, false);
                 p.AlwaysKeepTask = true;
             }
+            if (speaker != null) Voices.Say(speaker, Bark.Fight, true);
         }
 
         /// <summary>Attackers on foot head for the door; once close, they fight whoever they hate (you and your guards).</summary>
@@ -515,6 +518,7 @@ namespace FrontsAndRivals.Attacks
                     if (p != null && p.Exists() && !p.IsDead && !Fleeing(p) && !runners.Contains(p)) runners.Add(p);
                 if (_leader != null && runners.Contains(_leader)) { _leaderFleeing = true; _leaderFleeStart = Game.GameTime; }
                 GTA.UI.Screen.ShowSubtitle(Lang.T("attack.live.breaking", "crew", _crew.Tagged), 4000);
+                Voices.SayNearest(runners, Game.Player.Character.Position, Bark.Curse, true, 75f);
                 Log.Write("LiveDefense: outnumbered, the rest broke and ran");
             }
             if (runners.Count == 0) return;

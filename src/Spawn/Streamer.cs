@@ -74,6 +74,7 @@ namespace FrontsAndRivals.Spawn
             public int BackupSize = StreamRules.BackupSize; // 2 after a car kill, more when the boss calls in his crew
             public bool BackupOut;        // they've got out and joined the fight
             public bool KilledByYou;      // you (on foot, in a car) or your people dropped at least one soldier this visit
+            public bool GreetedThisVisit; // one posted guard greeted you on foot this visit
 
             public StreamedFront(FrontDef def, string owner)
             {
@@ -220,6 +221,7 @@ namespace FrontsAndRivals.Spawn
                     f.BackupCounted.Clear();
                     f.BackupCar = null;
                     f.KilledByYou = false;
+                    f.GreetedThisVisit = false;
                     for (int i = 0; i < f.Slots.Length; i++) f.Slots[i].PatrolAt = -1;
                     StreamIns++;
                 }
@@ -388,6 +390,24 @@ namespace FrontsAndRivals.Spawn
                     SpawnGuard(slot, g, f.Def.Posts[post], hour, f.Def.Id == LiveFrontId);
                     if (slot.Ped != null && gd != null) { Wardrobe.Apply(slot.Ped, gd); slot.Colour = Wardrobe.PlayerLookKey(g); }
                 });
+            }
+            if (!f.GreetedThisVisit && f.Def.Id != LiveFrontId && f.Distance < VoiceRules.GreetRange + 15f)
+            {
+                Ped me = Game.Player.Character;
+                if (me != null && me.Exists() && me.IsOnFoot && !me.IsInCombat)
+                {
+                    Ped best = null;
+                    float bestD = VoiceRules.GreetRange;
+                    for (int p = 0; p < f.Def.PlacedPosts; p++)
+                    {
+                        Ped gp = f.Slots[p].Ped;
+                        if (gp == null || !gp.Exists() || gp.IsDead || gp.IsInCombat) continue;
+                        float d = gp.Position.DistanceTo(me.Position);
+                        if (d < bestD) { bestD = d; best = gp; }
+                    }
+                    if (best != null && Voices.Say(best, Bark.Greet, false, VoiceRules.GreetCooldownMs))
+                        f.GreetedThisVisit = true;
+                }
             }
         }
 
@@ -769,6 +789,7 @@ namespace FrontsAndRivals.Spawn
             {
                 f.LastWarned = true;
                 WatchFx.Say(_content, f.Owner, "lastWarning");
+                SpeakNearestSlot(f, count, Bark.LastWarn, false);
             }
         }
 
@@ -800,6 +821,7 @@ namespace FrontsAndRivals.Spawn
                 f.WarnStart = gt;
                 f.LastWarned = false;
                 WatchFx.Say(_content, f.Owner, "warn" + f.Owner);
+                SpeakNearestSlot(f, count, Bark.Warn, false);
             }
             for (int i = 0; i < count; i++)
             {
@@ -839,6 +861,7 @@ namespace FrontsAndRivals.Spawn
         {
             bool wasAlerted = f.Alerted;
             f.Alerted = true;
+            if (!wasAlerted) SpeakNearestSlot(f, count, Bark.Fight, true);
             if (!wasAlerted && !f.BackupCalled) MaybeReinforce(f);
             for (int i = 0; i < count; i++)
             {
@@ -851,6 +874,22 @@ namespace FrontsAndRivals.Spawn
                 if (s.MemberId > 0) WatchFx.NameBlip(s.Ped, BossName(f, s));
             }
             Log.Write("Streamer: crew at " + f.Def.Id + " alerted");
+        }
+
+        private static void SpeakNearestSlot(StreamedFront f, int count, Bark bark, bool shouted)
+        {
+            Ped me = Game.Player.Character;
+            if (me == null || !me.Exists()) return;
+            Ped best = null;
+            float bestD = 45f;
+            for (int i = 0; i < count; i++)
+            {
+                Ped p = f.Slots[i].Ped;
+                if (p == null || !p.Exists() || p.IsDead) continue;
+                float d = p.Position.DistanceTo(me.Position);
+                if (d < bestD) { bestD = d; best = p; }
+            }
+            if (best != null) Voices.Say(best, bark, shouted);
         }
 
         /// <summary>The crew's boss in person: the best gun, a full vest, half again the health, and his name on the map

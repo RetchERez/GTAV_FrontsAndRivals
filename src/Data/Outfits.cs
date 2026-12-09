@@ -118,6 +118,7 @@ namespace FrontsAndRivals.Data
         public float BeardOpacity;
         public int Brows;                    // eyebrow style
         public float BrowsOpacity;
+        public string Voice;                 // verified GTA V ambient voice bank matching gender & style
     }
 
     public static class OutfitRules
@@ -330,6 +331,7 @@ namespace FrontsAndRivals.Data
             if (d.Extras.Exists(x => x.Slot == "hat") && data.HatHair != null && data.HatHair.TryGetValue(g, out shortHair) && shortHair.Count > 0)
                 d.Hair = shortHair[Pick(seed, 59, shortHair.Count)];
             Faces(d, female, seed, data.HairTints);
+            d.Voice = VoiceRules.Pick(style, female, seed);
             return d;
         }
 

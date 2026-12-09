@@ -209,6 +209,7 @@ namespace FrontsAndRivals.Spawn
             b.Color = (BlipColor)CrewColors.Get(_empire() != null ? _empire().State.CrewColor ?? CrewColors.DefaultPlayer : CrewColors.DefaultPlayer).Blip; // your crew's colour
             b.Scale = 0.7f;
             b.Name = Lang.T("spawn.escorts.blip");
+            Voices.Say(ped, Bark.Greet);
             Log.Write("Escorts: " + g.FullName + " is with you");
         }
 

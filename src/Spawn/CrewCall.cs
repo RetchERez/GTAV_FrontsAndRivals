@@ -233,6 +233,7 @@ namespace FrontsAndRivals.Spawn
                 if (group != null && group.Exists() && !group.Contains(p)) { group.Add(p, false); p.NeverLeavesGroup = true; }
                 else if (group == null || !group.Exists()) p.Task.FightAgainstHatedTargets(60f);
             }
+            Voices.SayNearest(_peds, me.Position, Bark.Rally, true);
             // The car stays where they left it, handed back to the game: drive it if you like, it's never deleted under you.
             if (_vehicle != null) { _registry.Release(_vehicle); _vehicle = null; }
             _stage = Stage.WithYou;

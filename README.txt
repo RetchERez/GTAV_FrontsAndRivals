@@ -97,7 +97,8 @@ WHAT'S IN 4.0
    Varied outfits, Dress by Rank and Dress for the Front under Office >
    Settings > Crew Styles, with instant live re-dressing
  - Crew rides follow your styles for both hangouts and Call in the Crew (with
-   4-seat vehicles guaranteed for backup)
+   4-seat vehicles guaranteed for backup), and guards and rivals speak with
+   natural Los Santos ambient voices matching their gender and style
  - Per-crew fighting styles: Dead Kings bring larger, lighter squads with
    passenger drive-bys on approach; Hellfire MC hit fast and tight; Vinewood
    Elite bring smaller, heavier-armed, better-armoured squads and delay police

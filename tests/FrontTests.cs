@@ -476,6 +476,25 @@ static class FrontTests
                 PerkRules.NeedsWash(true, true, 3f) && !PerkRules.NeedsWash(true, false, 3f) && !PerkRules.NeedsWash(true, true, 0f)
                 && PerkRules.NeedsRepairOrWash(true, true, true, 1000f, 1000f, 0f) && !PerkRules.NeedsRepairOrWash(true, true, false, 1000f, 1000f, 0f)
                 && PerkRules.NeedsHealth(true, 150, 200) && !PerkRules.NeedsHealth(true, 200, 200));
+
+            // Natural GTA V ambient voices
+            string[] voiceStyles = { "CK", "IR", "VS", "player_street", "player_smart", "player_biker", "player_club", "player_tactical", "player_mixed" };
+            T.True("Every crew and player style maps both genders to verified gang-neutral GTA V voices",
+                voiceStyles.All(st => !string.IsNullOrEmpty(VoiceRules.Pick(st, false, 7)) && !string.IsNullOrEmpty(VoiceRules.Pick(st, true, 7)))
+                && VoiceRules.Pick("player_street", false, 42) == VoiceRules.Pick("player_street", false, 42)
+                && Enumerable.Range(1, 30).Select(id => VoiceRules.Pick("CK", false, id)).Distinct().Count() >= 5
+                && !VoiceRules.Pick("CK", false, 1).Contains("FAM") && !VoiceRules.Pick("IR", false, 1).Contains("LOST"));
+            T.True("OutfitRules.Choose assigns a matching voice on every dressed ped",
+                !string.IsNullOrEmpty(OutfitRules.Choose(od, "CK", "forest", 10).Voice)
+                && !string.IsNullOrEmpty(OutfitRules.Choose(od, "player_tactical", "red", 11, false, false, false).Voice));
+            T.True("Voice cooldowns prevent overlap and recover from GameTime rollback",
+                VoiceRules.CanSpeak(50000, 0, false, 0, false, 12000, 3500)
+                && !VoiceRules.CanSpeak(52000, 0, false, 50000, true, 12000, 3500)
+                && !VoiceRules.CanSpeak(58000, 50000, true, 50000, true, 12000, 3500)
+                && VoiceRules.CanSpeak(65000, 50000, true, 50000, true, 12000, 3500)
+                && VoiceRules.CanSpeak(1000, 50000, true, 50000, true, 12000, 3500));
+            T.True("Every Bark maps to a verified speech name",
+                Enum.GetValues(typeof(Bark)).Cast<Bark>().All(b => !string.IsNullOrEmpty(VoiceRules.SpeechName(b))));
         }
         T.True("Vinewood Elite all wear the black long suit, the men with a shirt and tie, the women in a plain white shirt", Enumerable.Range(0, 200).All(i => { var x = OutfitRules.Choose(od, "VS", "blue", i); return x.Look.Uniform && x.Look.Under == (x.Female ? "plain" : "shirt"); }));
         T.True("Your crew wears the uniform of your style when it comes in your colour, the nearest look otherwise", Enumerable.Range(0, 100).All(i => OutfitRules.Choose(od, "player_smart", "blue", i).Look.Uniform)
