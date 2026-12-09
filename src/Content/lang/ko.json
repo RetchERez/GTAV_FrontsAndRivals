@@ -446,7 +446,7 @@
   "office.settings.difficulty.title": "난이도",
   "office.settings.dressByRank.desc": "베테랑은 전술, 간부는 금목걸이·시계·선글라스와 함께 클럽 스타일을 입습니다. 다음 등장 시 적용됩니다.",
   "office.settings.dressByRank.title": "계급별 복장",
-  "office.settings.dressForFront.desc": "클럽 경비원은 클럽, 정비소와 세차장 경비원은 전술 복장을 입습니다. 계급 규칙이 우선합니다.",
+  "office.settings.dressForFront.desc": "클럽 경비원은 클럽, 정비소·창고·공장 경비원은 전술 복장을 입습니다. 계급 규칙이 우선합니다.",
   "office.settings.dressForFront.title": "거점별 복장",
   "office.settings.freq.high": "높음",
   "office.settings.freq.low": "낮음",

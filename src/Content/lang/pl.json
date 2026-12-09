@@ -491,7 +491,7 @@
   "office.settings.difficulty.title": "Poziom trudności",
   "office.settings.dressByRank.desc": "Weterani noszą Taktyczny, a porucznicy Klubowy ze złotym łańcuchem, zegarkiem i okularami. Widać przy kolejnym pojawieniu.",
   "office.settings.dressByRank.title": "Strój według rangi",
-  "office.settings.dressForFront.desc": "W klubach noszą Klubowy, w warsztacie i myjni Taktyczny. Ranga nadal ma pierwszeństwo.",
+  "office.settings.dressForFront.desc": "W klubach noszą Klubowy, w warsztacie, magazynach i fabrykach Taktyczny. Ranga nadal ma pierwszeństwo.",
   "office.settings.dressForFront.title": "Strój według lokalu",
   "office.settings.freq.high": "Wysoka",
   "office.settings.freq.low": "Niska",

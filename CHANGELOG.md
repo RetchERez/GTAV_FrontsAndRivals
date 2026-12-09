@@ -6,7 +6,7 @@ Your crew's wardrobe & rides:
 
 - Two new crew styles: Club (blazers, fitted shirts, bomber and varsity looks) and Tactical (combat tops and vests, with your crew colour carried on a matching beanie or trucker cap)
 - Pick one or more styles under Office > Settings > Crew Styles instead of just one, and switch between Matching (one uniform) and Varied (each guard gets a different look from the style, still in your colour)
-- Dress by Rank: Veterans wear Tactical and Lieutenants wear Club with gold chains, watches and shades; Dress for the Front: club guards wear Club, and auto shop and car wash guards wear Tactical (rank rules come first)
+- Dress by Rank: Veterans wear Tactical and Lieutenants wear Club with gold chains, watches and shades; Dress for the Front: club guards wear Club, and auto shop, depot and factory guards wear Tactical (rank rules come first)
 - Promotions and front transfers re-dress spawned guards and bodyguards on the spot
 - Women's outfits now wear chains too, and crew hats cover all 19 crew colours
 - Crew rides follow your styles: hangout cars and Call in the Crew rides match the styles you ticked (Call in the Crew always sends 4-seat vehicles so your whole crew fits)

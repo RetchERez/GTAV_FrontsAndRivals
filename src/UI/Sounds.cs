@@ -6,7 +6,7 @@ using GTA.Native;
 
 namespace FrontsAndRivals.UI
 {
-    public enum Cue { AttackWarning, AttackStarted, Purchase, MidnightTake, FrontTaken, FrontDefended, FrontLost, NemesisKilled }
+    public enum Cue { AttackWarning, AttackStarted, Purchase, Perk, MidnightTake, FrontTaken, FrontDefended, FrontLost, NemesisKilled }
 
     public static class Sounds
     {
@@ -22,6 +22,7 @@ namespace FrontsAndRivals.UI
                 case Cue.AttackWarning: name = "TIMER_STOP"; set = "HUD_MINI_GAME_SOUNDSET"; break;
                 case Cue.AttackStarted: name = "5_SEC_WARNING"; set = "HUD_MINI_GAME_SOUNDSET"; break;
                 case Cue.Purchase: name = "PURCHASE"; set = "HUD_LIQUOR_STORE_SOUNDSET"; break;
+                case Cue.Perk: name = "SELECT"; set = "HUD_FRONTEND_DEFAULT_SOUNDSET"; break;
                 case Cue.MidnightTake: name = "ROBBERY_MONEY_TOTAL"; set = "HUD_FRONTEND_CUSTOM_SOUNDSET"; break;
                 case Cue.FrontTaken: name = "PROPERTY_PURCHASE"; set = "HUD_AWARDS"; break;
                 case Cue.FrontDefended: name = "MP_WAVE_COMPLETE"; set = "HUD_FRONTEND_DEFAULT_SOUNDSET"; break;

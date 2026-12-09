@@ -446,7 +446,7 @@
   "office.settings.difficulty.title": "難易度",
   "office.settings.dressByRank.desc": "ベテランはタクティカル、幹部は金チェーン・時計・サングラス付きのクラブ系になる。次回出現時から反映。",
   "office.settings.dressByRank.title": "ランク別の服装",
-  "office.settings.dressForFront.desc": "クラブのガードはクラブ系、整備工場と洗車場はタクティカルになる。ランク設定が優先。",
+  "office.settings.dressForFront.desc": "クラブのガードはクラブ系、整備工場・倉庫・工場はタクティカルになる。ランク設定が優先。",
   "office.settings.dressForFront.title": "拠点別の服装",
   "office.settings.freq.high": "高",
   "office.settings.freq.low": "低",

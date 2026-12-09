@@ -365,10 +365,12 @@ static class FrontTests
             T.True("Dress by Rank: Veteran -> Tactical, Lieutenant -> Club + leader extras",
                 CrewColors.PickStyleForGuard(1, (int)Rank.Veteran, "bar_himen", st1, "Street", true, true, out leadEx) == "Tactical" && !leadEx
                 && CrewColors.PickStyleForGuard(1, (int)Rank.Lieutenant, "autoshop_atomic", st1, "Street", true, true, out leadEx) == "Club" && leadEx);
-            T.True("Dress for the Front: clubs -> Club, auto shop/car wash -> Tactical (rank still wins first)",
+            T.True("Dress for the Front: clubs -> Club, auto shop/depot/factory -> Tactical, car wash/bar -> normal (rank still wins first)",
                 CrewColors.PickStyleForGuard(2, (int)Rank.Soldier, "club_cockatoos", st1, "Street", true, true, out leadEx) == "Club" && !leadEx
                 && CrewColors.PickStyleForGuard(2, (int)Rank.Soldier, "autoshop_atomic", st1, "Street", true, true, out leadEx) == "Tactical"
-                && CrewColors.PickStyleForGuard(2, (int)Rank.Soldier, "carwash_handson", st1, "Street", false, true, out leadEx) == "Tactical"
+                && CrewColors.PickStyleForGuard(2, (int)Rank.Soldier, "depot_fridgit", st1, "Street", false, true, out leadEx) == "Tactical"
+                && CrewColors.PickStyleForGuard(2, (int)Rank.Soldier, "factory_bagco", st1, "Street", false, true, out leadEx) == "Tactical"
+                && CrewColors.PickStyleForGuard(2, (int)Rank.Soldier, "carwash_handson", st1, "Street", false, true, out leadEx) == "Street"
                 && CrewColors.PickStyleForGuard(2, (int)Rank.Soldier, "bar_himen", st1, "Street", false, true, out leadEx) == "Street");
             string baseSig = CrewColors.LookSignature("red", st1, "Street", false, true, true);
             T.True("Per-guard look signature changes on rank promotion or front transfer",

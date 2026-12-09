@@ -11,6 +11,7 @@ using GTA.Math;
 using FrontsAndRivals.Core;
 using FrontsAndRivals.Data;
 using FrontsAndRivals.Rules;
+using FrontsAndRivals.UI;
 
 namespace FrontsAndRivals.Spawn
 {
@@ -80,6 +81,7 @@ namespace FrontsAndRivals.Spawn
                     v.Wash();
                     v.DirtLevel = 0f;
                     _lastUsed[def.Id] = now;
+                    Sounds.Play(Cue.Perk);
                     GTA.UI.Notification.Show(Lang.T("perk.wash", "front", def.ShortName));
                     Log.Write("Perks: washed vehicle at " + def.Id);
                     return true;
@@ -92,6 +94,7 @@ namespace FrontsAndRivals.Spawn
                     v.Wash();
                     v.DirtLevel = 0f;
                     _lastUsed[def.Id] = now;
+                    Sounds.Play(Cue.Perk);
                     GTA.UI.Notification.Show(Lang.T("perk.repair", "front", def.ShortName));
                     Log.Write("Perks: repaired and washed vehicle at " + def.Id);
                     return true;
@@ -101,6 +104,7 @@ namespace FrontsAndRivals.Spawn
                     if (!PerkRules.NeedsHealth(me.IsOnFoot, me.Health, me.MaxHealth)) return false;
                     me.Health = me.MaxHealth;
                     _lastUsed[def.Id] = now;
+                    Sounds.Play(Cue.Perk);
                     GTA.UI.Notification.Show(Lang.T("perk.health", "front", def.ShortName));
                     Log.Write("Perks: topped up health at " + def.Id);
                     return true;
@@ -112,6 +116,7 @@ namespace FrontsAndRivals.Spawn
                     if (!PerkRules.NeedsAmmo(me.IsOnFoot, firearm, firearm ? w.Ammo : 0, firearm ? w.MaxAmmo : 0)) return false;
                     w.Ammo = w.MaxAmmo;
                     _lastUsed[def.Id] = now;
+                    Sounds.Play(Cue.Perk);
                     GTA.UI.Notification.Show(Lang.T("perk.ammo", "front", def.ShortName));
                     Log.Write("Perks: topped up ammo (" + w.Hash + ") at " + def.Id);
                     return true;
@@ -122,9 +127,9 @@ namespace FrontsAndRivals.Spawn
 
         private static bool IsFirearm(WeaponGroup g)
         {
+            // Small arms and rifles only; excludes Heavy (RPG, Homing Launcher, Grenade Launcher, Minigun, Railgun).
             return g == WeaponGroup.Pistol || g == WeaponGroup.SMG || g == WeaponGroup.Shotgun
-                || g == WeaponGroup.AssaultRifle || g == WeaponGroup.MG || g == WeaponGroup.Sniper
-                || g == WeaponGroup.Heavy;
+                || g == WeaponGroup.AssaultRifle || g == WeaponGroup.MG || g == WeaponGroup.Sniper;
         }
     }
 }

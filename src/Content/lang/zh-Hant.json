@@ -446,7 +446,7 @@
   "office.settings.difficulty.title": "難度",
   "office.settings.dressByRank.desc": "老兵穿戰術風，副手穿夜店風並配金鍊、手錶與墨鏡。晉升後下次出場生效。",
   "office.settings.dressByRank.title": "依階級穿著",
-  "office.settings.dressForFront.desc": "夜店守衛穿夜店風，修車廠與洗車場守衛穿戰術風。階級規則依然優先。",
+  "office.settings.dressForFront.desc": "夜店守衛穿夜店風，修車廠、倉庫與工廠守衛穿戰術風。階級規則依然優先。",
   "office.settings.dressForFront.title": "依據點穿著",
   "office.settings.freq.high": "高",
   "office.settings.freq.low": "低",

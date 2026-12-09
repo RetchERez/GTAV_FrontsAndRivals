@@ -126,13 +126,13 @@ namespace FrontsAndRivals.Data
             int cut = frontId.IndexOf('_');
             string kind = cut > 0 ? frontId.Substring(0, cut) : frontId;
             if (kind == "club") return "Club";
-            if (kind == "autoshop" || kind == "carwash") return "Tactical";
+            if (kind == "autoshop" || kind == "depot" || kind == "factory") return "Tactical";
             return null;
         }
 
         /// <summary>The style (and whether leader extras apply) for one guard.
         /// Order: Dress by Rank first (Veteran -> Tactical, Lieutenant -> Club + leader extras), then Dress for the Front
-        /// (clubs -> Club, auto shop and car wash -> Tactical), then the ticked styles by guard id.</summary>
+        /// (clubs -> Club, auto shop / depots / factories -> Tactical), then the ticked styles by guard id.</summary>
         public static string PickStyleForGuard(int guardId, int rank, string frontId, IList<string> styles, string legacy,
                                                bool byRank, bool forFront, out bool leadExtras)
         {

@@ -461,7 +461,7 @@
   "office.settings.difficulty.title": "Difficoltà",
   "office.settings.dressByRank.desc": "I veterani vestono Tattico e i tenenti Club con catene d'oro, orologi e occhiali. Visibile alla prossima comparsa.",
   "office.settings.dressByRank.title": "Vesti per grado",
-  "office.settings.dressForFront.desc": "Le guardie dei club vestono Club; officina e autolavaggio Tattico. Il grado ha comunque la precedenza.",
+  "office.settings.dressForFront.desc": "Le guardie dei club vestono Club; officina, depositi e fabbriche Tattico. Il grado ha comunque la precedenza.",
   "office.settings.dressForFront.title": "Vesti per attività",
   "office.settings.freq.high": "Alta",
   "office.settings.freq.low": "Bassa",

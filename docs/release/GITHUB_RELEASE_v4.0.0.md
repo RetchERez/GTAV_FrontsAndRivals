@@ -5,7 +5,7 @@ More styles and matching rides for your crew, distinct fighting styles for every
 ## Your crew's wardrobe & rides
 
 - Two new styles under Office > Settings > Crew Styles: Club (blazers, fitted shirts, bomber and varsity looks) and Tactical (combat tops and vests with crew-coloured beanies and trucker caps)
-- Pick one or more styles at once, switch between Matching and Varied, or turn on Dress by Rank (Veterans in Tactical, Lieutenants in Club with gold extras) and Dress for the Front (Club at clubs, Tactical at the auto shop and car wash)
+- Pick one or more styles at once, switch between Matching and Varied, or turn on Dress by Rank (Veterans in Tactical, Lieutenants in Club with gold extras) and Dress for the Front (Club at clubs, Tactical at the auto shop, depots and factories)
 - Promotions and front transfers re-dress spawned guards and bodyguards on the spot
 - Women's outfits now wear chains too, and crew hats cover all 19 crew colours
 - Hangout cars and Call in the Crew rides match your ticked styles, with 4-seat vehicles guaranteed when calling in backup

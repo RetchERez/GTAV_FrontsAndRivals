@@ -461,7 +461,7 @@
   "office.settings.difficulty.title": "Difficulté",
   "office.settings.dressByRank.desc": "Les vétérans portent du Tactique et les lieutenants du Club avec chaînes en or, montres et lunettes. Visible à la prochaine apparition.",
   "office.settings.dressByRank.title": "Tenue par rang",
-  "office.settings.dressForFront.desc": "Les gardes de boîte portent du Club ; ceux du garage et du lavage auto du Tactique. Le rang reste prioritaire.",
+  "office.settings.dressForFront.desc": "Les gardes de boîte portent du Club ; ceux du garage, des dépôts et des usines du Tactique. Le rang reste prioritaire.",
   "office.settings.dressForFront.title": "Tenue par façade",
   "office.settings.freq.high": "Haute",
   "office.settings.freq.low": "Basse",

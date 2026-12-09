@@ -461,7 +461,7 @@
   "office.settings.difficulty.title": "Difficulty",
   "office.settings.dressByRank.desc": "Veterans wear Tactical and Lieutenants wear Club with gold chains, watches and shades. Shows next time a promoted guard appears.",
   "office.settings.dressByRank.title": "Dress by Rank",
-  "office.settings.dressForFront.desc": "Club guards wear Club; auto shop and car wash guards wear Tactical. Rank rules still come first.",
+  "office.settings.dressForFront.desc": "Club guards wear Club; auto shop, depot and factory guards wear Tactical. Rank rules still come first.",
   "office.settings.dressForFront.title": "Dress for the Front",
   "office.settings.freq.high": "High",
   "office.settings.freq.low": "Low",

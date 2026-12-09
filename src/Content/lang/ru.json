@@ -491,7 +491,7 @@
   "office.settings.difficulty.title": "Сложность",
   "office.settings.dressByRank.desc": "Ветераны носят Тактический, лейтенанты — Клубный с золотыми цепями, часами и очками. Видно при следующем появлении.",
   "office.settings.dressByRank.title": "Одежда по рангу",
-  "office.settings.dressForFront.desc": "В клубах носят Клубный, на автосервисе и автомойке — Тактический. Ранг всё равно важнее.",
+  "office.settings.dressForFront.desc": "В клубах носят Клубный, на автосервисе, складах и заводах — Тактический. Ранг всё равно важнее.",
   "office.settings.dressForFront.title": "Одежда по точке",
   "office.settings.freq.high": "Часто",
   "office.settings.freq.low": "Редко",
