@@ -18,16 +18,33 @@ namespace FrontsAndRivals.UI
             SetTitles(_list, Lang.T("office.guards.title"), Lang.T("office.guards.subtitle"));
             if (CallCrew != null && e.OwnedCount() > 0)
             {
-                bool used = e.State.LastCrewCallDay == e.State.Day || (CrewBusy != null && CrewBusy());
-                NativeItem call = Row(Lang.T("office.crewCall.title"), Lang.T("office.crewCall.desc", "n", FrontsAndRivals.Spawn.EscortRules.CallSize),
-                    used ? Lang.T("office.crewCall.usedBadge") : Lang.T("office.crewCall.readyBadge"));
-                call.Activated += (s, a) => Safe("crew call", () =>
+                if (DismissCrew != null && CrewOut != null && CrewOut())
                 {
-                    string why = CallCrew();
-                    GTA.UI.Notification.Show(why == null ? Lang.T("office.crewCall.onTheWay") : Lang.T(why));
-                    if (why == null) { Sounds.Play(Cue.Purchase); Changed(true); }
-                });
-                AddListRow(call, null, false);
+                    NativeItem dismiss = Row(Lang.T("office.crewCall.dismiss.title"), Lang.T("office.crewCall.dismiss.desc"), Lang.T("office.crewCall.dismiss.badge"));
+                    dismiss.Activated += (s, a) => Safe("crew dismiss", () =>
+                    {
+                        if (DismissCrew())
+                        {
+                            GTA.UI.Notification.Show(Lang.T("office.crewCall.dismiss.done"));
+                            Sounds.Play(Cue.Perk);
+                            Changed(true);
+                        }
+                    });
+                    AddListRow(dismiss, null, false);
+                }
+                else
+                {
+                    bool used = e.State.LastCrewCallDay == e.State.Day || (CrewBusy != null && CrewBusy());
+                    NativeItem call = Row(Lang.T("office.crewCall.title"), Lang.T("office.crewCall.desc", "n", FrontsAndRivals.Spawn.EscortRules.CallSize),
+                        used ? Lang.T("office.crewCall.usedBadge") : Lang.T("office.crewCall.readyBadge"));
+                    call.Activated += (s, a) => Safe("crew call", () =>
+                    {
+                        string why = CallCrew();
+                        GTA.UI.Notification.Show(why == null ? Lang.T("office.crewCall.onTheWay") : Lang.T(why));
+                        if (why == null) { Sounds.Play(Cue.Purchase); Changed(true); }
+                    });
+                    AddListRow(call, null, false);
+                }
             }
 
             // Group living guards for quick management: Bodyguards -> Reserve (free) -> Posted (by front) -> Injured.

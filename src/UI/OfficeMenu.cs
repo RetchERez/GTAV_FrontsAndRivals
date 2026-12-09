@@ -72,6 +72,10 @@ namespace FrontsAndRivals.UI
         public Func<string> CallCrew;
         /// <summary>True while a called-in crew is on the way or with you. Set by Main.</summary>
         public Func<bool> CrewBusy;
+        /// <summary>True while a called-in crew can be sent home early. Set by Main.</summary>
+        public Func<bool> CrewOut;
+        /// <summary>Sends the called-in crew home right away. Set by Main.</summary>
+        public Func<bool> DismissCrew;
 
         /// <summary>Set by Main: the message log (newest first).</summary>
         public Func<List<MessageEntry>> Messages;

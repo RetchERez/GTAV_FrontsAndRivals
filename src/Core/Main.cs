@@ -232,6 +232,8 @@ namespace FrontsAndRivals.Core
             _office.LanguageSet = UseLanguage;
             _office.CallCrew = () => _crewCall.Call();
             _office.CrewBusy = () => _crewCall.Busy;
+            _office.CrewOut = () => _crewCall.CanDismiss;
+            _office.DismissCrew = () => _crewCall.Dismiss();
             _office.StartOver = StartOver;
             _office.Messages = () => _notifier.Log;
             _notifier.Store = () => { if (_state == null) return null; if (_state.Messages == null) _state.Messages = new System.Collections.Generic.List<MessageEntry>(); return _state.Messages; };

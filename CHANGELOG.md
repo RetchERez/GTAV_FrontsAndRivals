@@ -26,6 +26,7 @@ Front perks:
 Office & polish:
 
 - Tidier Settings menu: Difficulty, Attack Frequency, Rival Turf Moves, Live Defenses, Permanent Death and Front Perks now live under Settings > Gameplay
+- Send Crew Home: dismiss called-in backup back to their posts early from Office > Guards, plus Office notices when a rival crew loses its last front or when every front in Los Santos is yours
 - Fixed a bug where guards without nicknames showed their surname twice on the Guards list, and sorted the Guards list cleanly (Bodyguards, Reserve, Posted, Injured)
 - Expanded Settings > How It Works with guides for Crew Styles & Rides, Front Perks, and Backup & Turncoats
 - Cleaned up internal HUD/menu code and cleared all compiler warnings

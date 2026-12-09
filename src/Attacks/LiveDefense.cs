@@ -593,6 +593,16 @@ namespace FrontsAndRivals.Attacks
             foreach (Ped p in _fleeing) if (p != null && p != _leader && (!p.Exists() || !p.IsDead)) fled++;
             _result.AttackersFled = fled;
             if (!_result.LeaderKilled && won && _leaderMember != null) _result.LeaderEscaped = true;
+            if (won)
+            {
+                Ped me = Game.Player.Character;
+                if (me != null && me.Exists())
+                {
+                    var guardPeds = new List<Ped>();
+                    foreach (KeyValuePair<GuardState, Ped> kv in _streamer.GuardPedsAt(_front.Id)) guardPeds.Add(kv.Value);
+                    Voices.SayNearest(guardPeds, me.Position, Bark.Thanks, false, 40f);
+                }
+            }
             Log.Write("LiveDefense: over, " + (won ? "held" : "lost") + ", attackers lost " + _result.AttackersLost + (fled > 0 ? ", fled " + fled : ""));
             End(won);
             return _result;

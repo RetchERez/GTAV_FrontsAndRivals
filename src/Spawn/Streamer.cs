@@ -379,6 +379,9 @@ namespace FrontsAndRivals.Spawn
                         slot.Ped.Weapons.RemoveAll();
                         slot.Ped.Weapons.Give(WeaponFor(g.Weapon), 250, f.Def.Id == LiveFrontId, true);
                         slot.Weapon = g.Weapon;
+                        Ped me = Game.Player.Character;
+                        if (me != null && me.Exists() && slot.Ped.Position.DistanceTo(me.Position) < 20f)
+                            Voices.Say(slot.Ped, Bark.Thanks);
                     }
                 }
 

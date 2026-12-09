@@ -44,6 +44,34 @@ namespace FrontsAndRivals.Spawn
 
         public bool Busy { get { return _stage != Stage.Idle; } }
 
+        /// <summary>True while called-in guards are loading, on the way or fighting beside you (can be sent home).</summary>
+        public bool CanDismiss { get { return _stage == Stage.Loading || _stage == Stage.Driving || _stage == Stage.WithYou; } }
+
+        /// <summary>Tells called-in guards to head home right away. Returns true if they were out.</summary>
+        public bool Dismiss()
+        {
+            if (!CanDismiss) return false;
+            Ped me = Game.Player.Character;
+            if (_stage == Stage.Loading)
+            {
+                Log.Write("CrewCall: dismissed before spawning");
+                Finish();
+                return true;
+            }
+            if (_stage == Stage.Driving && _vehicle != null && _vehicle.Exists()
+                && (me == null || !me.Exists() || (!_vehicle.IsOnScreen && _vehicle.Position.DistanceTo(me.Position) > 40f)))
+            {
+                Log.Write("CrewCall: dismissed while still off-screen");
+                Finish();
+                return true;
+            }
+            if (_stage == Stage.WithYou && me != null && me.Exists())
+                Voices.SayNearest(_peds, me.Position, Bark.Ack);
+            Log.Write("CrewCall: dismissed by player");
+            StartLeaving(me, Game.GameTime);
+            return true;
+        }
+
         /// <summary>Starts a call. Returns null when the crew is on the way, or the reason they can't come (a lang key).</summary>
         public string Call()
         {
@@ -250,14 +278,25 @@ namespace FrontsAndRivals.Spawn
             if (fighting) _calmSince = 0; else if (_calmSince == 0) _calmSince = now;
             if (now - _stageAt < EscortRules.CallStayMs || _calmSince == 0 || now - _calmSince < CalmBeforeLeavingMs) return;
             // Time's up and it's quiet: they head home.
-            PedGroup group = me.PedGroup;
+            StartLeaving(me, now);
+        }
+
+        private void StartLeaving(Ped me, int now)
+        {
+            PedGroup group = me != null && me.Exists() ? me.PedGroup : null;
             foreach (Ped p in _peds)
             {
+                if (p == null || !p.Exists()) continue;
                 p.NeverLeavesGroup = false;
                 if (group != null && group.Exists() && group.Contains(p)) group.Remove(p);
                 if (p.AttachedBlip != null && p.AttachedBlip.Exists()) p.AttachedBlip.Delete();
                 if (p.IsInVehicle()) p.Task.LeaveVehicle(LeaveVehicleFlags.None); // out of your car first
                 else p.Task.WanderAround();
+            }
+            if (_vehicle != null && _vehicle.Exists())
+            {
+                _registry.Release(_vehicle); // leave the car for the world/player, never delete it under them
+                _vehicle = null;
             }
             _stage = Stage.Leaving;
             _stageAt = now;

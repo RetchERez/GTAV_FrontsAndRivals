@@ -474,12 +474,14 @@ namespace FrontsAndRivals.Attacks
             Rules.Attacks.TakeFront(e.State, e, fs, crewId, GTA.World.CurrentTimeOfDay.Hours);
             Rules.Attacks.GracePeriod(e.State, front.Id, _now());
             bool first = e.OwnedCount() == 1 && e.LivingCount() == 0;
-            if (!CheckRuledAll(e)) _banners.Show(Lang.T("attack.banner.frontTaken"), front.Name, true);
+            bool ruledAll = CheckRuledAll(e);
+            if (!ruledAll) _banners.Show(Lang.T("attack.banner.frontTaken"), front.Name, true);
             Sounds.Play(Cue.FrontTaken);
             if (OnTaken != null) OnTaken(front);
             _notifierPost(NoteKind.FrontChange, Lang.T("attack.office"), Lang.T("attack.subject.yours", "front", front.ShortName), first
                 ? Lang.T("attack.claim.firstText", "front", front.ShortName, "crew", crew.Tagged)
                 : _content.Lines.Pick(_rng(), "frontTaken", Tokens(crew, front, null, null)));
+            if (!ruledAll) CheckCrewWiped(e, crewId, crew);
             // The crew's boss lets you know how he feels about it (a crew text: two a day at most, also on Messages).
             CrewState owner = Nemesis.Crew(e.State, crewId);
             if (!first && owner != null && owner.Boss != null && owner.Boss.Alive && crew != null)
@@ -515,8 +517,10 @@ namespace FrontsAndRivals.Attacks
             if (o.Won)
             {
                 Sounds.Play(Cue.FrontTaken);
-                if (!CheckRuledAll(e)) _banners.Show(Lang.T("attack.banner.frontTaken"), Lang.T("attack.raid.wonBanner", "front", front.Name, "crew", crew.Name), true);
+                bool ruledAll = CheckRuledAll(e);
+                if (!ruledAll) _banners.Show(Lang.T("attack.banner.frontTaken"), Lang.T("attack.raid.wonBanner", "front", front.Name, "crew", crew.Name), true);
                 _notifierPost(NoteKind.FrontChange, Lang.T("attack.office"), Lang.T("attack.subject.ours", "front", front.ShortName), Lang.T("attack.raid.wonText", "crew", crew.Tagged, "front", front.ShortName, "cost", cost));
+                if (!ruledAll) CheckCrewWiped(e, o.CrewId, crew);
                 CrewState raided = Nemesis.Crew(e.State, o.CrewId);
                 if (raided != null && raided.Boss != null && raided.Boss.Alive)
                     _notifierPost(NoteKind.Taunt, raided.Boss.DisplayName, crew.Name,
@@ -564,8 +568,19 @@ namespace FrontsAndRivals.Attacks
                 if (def.Door.IsSet && !e.PlayerOwns(def.Id)) return false;
             e.State.RuledAll = true;
             _banners.Show(Lang.T("attack.banner.ruledAll"), Lang.T("attack.banner.ruledAllText"), true);
+            _notifierPost(NoteKind.FrontChange, Lang.T("attack.office"), Lang.T("attack.banner.ruledAll"), Lang.T("attack.ruledAll.text", "n", e.OwnedCount()));
             Log.Write("Director: player holds every front");
             return true;
+        }
+
+        /// <summary>When a rival crew loses its very last front in the city: one clean Office notice.</summary>
+        private void CheckCrewWiped(Empire e, string crewId, CrewDef crew)
+        {
+            if (crew == null || !Owners.IsCrew(crewId)) return;
+            foreach (FrontDef def in _content.Fronts)
+                if (def.Door.IsSet && e.OwnerOf(def.Id) == crewId) return;
+            _notifierPost(NoteKind.FrontChange, Lang.T("attack.office"), Lang.T("attack.crewWiped.subject", "crew", crew.Name), Lang.T("attack.crewWiped.text", "crew", crew.Tagged));
+            Log.Write("Director: " + crewId + " wiped off the map (0 fronts held)");
         }
 
         // ---------------------------------------------------------------- helpers

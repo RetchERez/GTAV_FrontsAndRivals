@@ -117,6 +117,7 @@ namespace FrontsAndRivals.Spawn
                     en.Ped.Weapons.RemoveAll();
                     en.Ped.Weapons.Give(Streamer.WeaponFor(g.Weapon), 500, true, true);
                     en.Weapon = g.Weapon;
+                    Voices.Say(en.Ped, Bark.Thanks);
                 }
                 // Left far behind (a fast car, a flight): they catch up instead of running across the map.
                 if (!me.IsInVehicle() && en.Ped.Position.DistanceTo(me.Position) > EscortRules.LeftBehindRange)
