@@ -157,14 +157,23 @@ Workwear out of the style list; Lieutenants and the auto shop use Club or Tactic
 ## 6. Front perks (doable with limits)
 
 All calls exist in SHVDN 3.6.0: Vehicle.Wash(), Vehicle.Repair(), Entity.Health/MaxHealth, Player.WantedLevel,
-Vehicle.IsStopped, Ped.IsInVehicle/CurrentVehicle.
+Vehicle.IsStopped, Ped.IsInVehicle/CurrentVehicle, Ped.Weapons.Current, Weapon.Ammo/MaxAmmo.
+
+Why these and no more: the perks reward owning fronts without asking anything of the player (no chores), health
+covers 13 of 29 fronts across the city, the rest are small extras; no money perks, so the balance stays where the
+simulator has it.
 
 | Perk | Fronts |
 |---|---|
 | Wash your car (stopped in the bay) | carwash_handson (the only car wash front) |
 | Repair and wash your car | autoshop_atomic |
 | Top up your health at the door | liquor_brewersdrop, liquor_brouge, liquor_robsmurrieta, liquor_robsdelperro, shop_krapea, market_gabriela, mall_chamberlain, plaza_arirang, cafe_noodleexchange, cafe_tacolibre, diner_hornys, restaurant_laspada, noodles_sho |
-| None | bars, lounge, clubs, motels, jewellery, depot, factories |
+| Top up the ammo of the gun in your hands at the door | depot_fridgit (Fridgit Cold Storage), factory_pisswasser (Pisswasser Factory), factory_bagco (Los Santos Bag Co) |
+| None | bars, lounge, clubs, motels, jewellery (by choice: no bar perks; motels would touch GTA's own sleep/save; jewellery would be a money perk) |
+
+Ammo, checked by reflection on SHVDN 3.6.0: Ped.Weapons.Current (Weapon), Weapon.Ammo (get and set), Weapon.MaxAmmo
+(get), Weapon.Hash. The perk sets Ammo to MaxAmmo for the gun you're holding; nothing when unarmed or holding a melee
+weapon or a thrown weapon (MaxAmmo of 1 or less, or WeaponHash.Unarmed).
 
 - Only when you own the front, it isn't under attack, you aren't wanted, and the mod isn't paused (missions etc.)
 - Cooldown per front (a few minutes, not saved); one short feed line; INI FrontPerks and an Office switch
@@ -185,7 +194,7 @@ Vehicle.IsStopped, Ped.IsInVehicle/CurrentVehicle.
 5. Two independent code reviews, fixes
 6. Reinstall GTA V Enhanced + requirements, install the build, in-game check:
    Wardrobe Lineup, Matching/Varied, Dress by Rank, Force Attack once per crew, a defense that ends in a rout,
-   a midnight, each perk once, the game's own car wash with the perk on
+   a midnight, each perk once (wash, repair, health, ammo), the game's own car wash with the perk on
 7. Fix what the look turns up, then release 3.5
 
 ## Not in 3.5
