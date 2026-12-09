@@ -43,10 +43,10 @@ reinstalled, with Script Hook V, SHVDN Enhanced, LemonUI and iFruitAddon2, befor
 - Limit: ticking or unticking a style re-deals some guards' looks (stable only while the set is unchanged)
 
 ### 1c. Dress by rank, dress for the front (certain, one known limit)
-- Dress by Rank (off by default): Veterans in Tactical, Lieutenants in Club or Suits-like looks (see 1e), and
+- Dress by Rank (off by default): Veterans in Tactical, Lieutenants in Club (see 1e), and
   Lieutenants also get the leader extras (chain, watch, shades) that rival bosses already use (lead=true)
 - Dress for the Front (off by default): guards at club fronts (club_cockatoos, club_hornbills) in Club, at the auto
-  shop and car wash (autoshop_atomic, carwash_handson) in Workwear-style looks (see 1e); fronts have no type field, the
+  shop and car wash (autoshop_atomic, carwash_handson) in Tactical (see 1e); fronts have no type field, the
   type comes from the id prefix (Spawn/WorkerRules.cs:34-39)
 - Limit: a promotion or a new post changes the outfit the next time the guard appears, not instantly (re-dress keys at
   Streamer.cs:369-372 and Escorts.cs:108 only cover colour and style)
