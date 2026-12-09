@@ -37,5 +37,7 @@
     <Compile Include="../../src/Core/NotifyQueue.cs" />
     <Compile Include="../../src/Data/Crews.cs" />
     <Compile Include="../../src/Core/Lang.cs" />
+    <Compile Include="../../src/Spawn/CrewRides.cs" />
+    <Compile Include="../../src/World/PerkRules.cs" />
   </ItemGroup>
 </Project>

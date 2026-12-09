@@ -16,19 +16,20 @@ namespace FrontsAndRivals.Spawn
     {
         private enum Stage { Idle, Loading, Driving, WithYou, Leaving }
 
-        private const string CarModel = "granger"; // a four-seat SUV, common in the city
         private const int LoadTimeoutMs = 15000, DriveTimeoutMs = 90000, LeaveMs = 25000, CalmBeforeLeavingMs = 15000;
 
         private readonly Registry _registry;
         private readonly Func<Empire> _empire;
         private readonly Action<GuardState, Ped> _onDown;
+        private readonly Random _rng = new Random();
         private Stage _stage = Stage.Idle;
         private readonly List<GuardState> _team = new List<GuardState>();
         private readonly List<Ped> _peds = new List<Ped>();
         private readonly List<GuardState> _with = new List<GuardState>(); // _with[i] is the guard _peds[i] stands for
         private readonly List<Ped> _bodies = new List<Ped>();             // fallen, cleared once you're well away
         private readonly List<int> _out = new List<int>();               // guard ids marked Empire.CalledOut
-        private bool _carRequested;
+        private bool _carRequested, _carFallbackUsed;
+        private string _carName;
         private readonly List<Model> _models = new List<Model>();
         private Model _car;
         private Vehicle _vehicle;
@@ -65,12 +66,21 @@ namespace FrontsAndRivals.Spawn
                 m.Request();
                 _models.Add(m);
             }
-            _car = new Model(CarModel);
+            _carFallbackUsed = false;
+            _carName = CrewRides.PickCallCar(e.State.CrewStyles, e.State.CrewStyle, _rng.Next());
+            _car = new Model(_carName);
+            if (!_car.IsValid || !_car.IsVehicle)
+            {
+                Log.Write("CrewCall: invalid vehicle model '" + _carName + "', falling back to " + CrewRides.FallbackCallCar);
+                _carName = CrewRides.FallbackCallCar;
+                _car = new Model(_carName);
+                _carFallbackUsed = true;
+            }
             _car.Request();
             _carRequested = true;
             _stage = Stage.Loading;
             _stageAt = Game.GameTime;
-            Log.Write("CrewCall: " + _team.Count + " on the way");
+            Log.Write("CrewCall: " + _team.Count + " on the way in a " + _carName);
             return null;
         }
 
@@ -130,13 +140,28 @@ namespace FrontsAndRivals.Spawn
 
             _vehicle = GTA.World.CreateVehicle(_car, road + new Vector3(0f, 0f, 0.5f), heading);
             if (_vehicle == null) { CallOff("no car"); return; }
+            int seats = _vehicle.PassengerCapacity + 1;
+            if (seats < _team.Count && !_carFallbackUsed)
+            {
+                Log.Write("CrewCall: " + _carName + " only has " + seats + " seats for " + _team.Count + ", switching to " + CrewRides.FallbackCallCar);
+                _vehicle.Delete();
+                _vehicle = null;
+                _car.MarkAsNoLongerNeeded();
+                _carName = CrewRides.FallbackCallCar;
+                _car = new Model(_carName);
+                _car.Request();
+                _carFallbackUsed = true;
+                _stageAt = now;
+                return;
+            }
             _registry.Track(_vehicle, Markers.MakePlate(0, Markers.OwnerPlayer));
             CrewColor paint = CrewColors.Get(Wardrobe.PlayerColour());
             _vehicle.Mods.CustomPrimaryColor = System.Drawing.Color.FromArgb(paint.R, paint.G, paint.B);
             _vehicle.Mods.CustomSecondaryColor = System.Drawing.Color.FromArgb(paint.R / 3, paint.G / 3, paint.B / 3);
             _vehicle.PlaceOnGround();
 
-            for (int i = 0; i < _team.Count && i < _models.Count; i++)
+            int limit = Math.Min(_team.Count, Math.Min(_models.Count, Math.Max(1, seats)));
+            for (int i = 0; i < limit; i++)
             {
                 GuardState g = _team[i];
                 Ped ped = GTA.World.CreatePed(_models[i], road + new Vector3(0f, 0f, 2f), heading);

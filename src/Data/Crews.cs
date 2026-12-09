@@ -116,12 +116,43 @@ namespace FrontsAndRivals.Data
         [DataMember(Name = "heavyWeapons")] public List<string> HeavyWeapons;
         /// <summary>The rare explosive a crew brings to a hit: grenades, Molotovs, pipe bombs, a launcher.</summary>
         [DataMember(Name = "explosives")] public List<string> Explosives;
+        // ---- 3.5: per-crew fighting style (SoldierPower stays untouched for raids and estimates) ----
+        [DataMember(Name = "squadOffset")] public int SquadOffset;
+        [DataMember(Name = "strengthFactor")] public double StrengthFactor;
+        [DataMember(Name = "heavyShareFactor")] public double HeavyShareFactor;
+        [DataMember(Name = "liveArmor")] public int LiveArmor;
+        [DataMember(Name = "liveAccuracy")] public int LiveAccuracy;
+        [DataMember(Name = "driveSpeed")] public float DriveSpeed;
+        [DataMember(Name = "convoySpacing")] public float ConvoySpacing;
+        [DataMember(Name = "policeDelaySec")] public int PoliceDelaySec;
+        [DataMember(Name = "driveBy")] public bool DriveBy;
+
+        public double EffectiveStrengthFactor { get { return StrengthFactor > 0 ? StrengthFactor : 1.0; } }
+        public double EffectiveHeavyShareFactor { get { return HeavyShareFactor > 0 ? HeavyShareFactor : 1.0; } }
+        public int EffectiveLiveArmor { get { return LiveArmor > 0 ? LiveArmor : (int)(SoldierPower * 2); } }
+        public int EffectiveLiveAccuracy { get { return LiveAccuracy > 0 ? LiveAccuracy : 20 + (int)SoldierPower; } }
+        public float EffectiveDriveSpeed { get { return DriveSpeed > 0f ? DriveSpeed : 22f; } }
+        public float EffectiveConvoySpacing { get { return ConvoySpacing > 0f ? ConvoySpacing : 9f; } }
+        public int EffectivePoliceDelayMs { get { return (PoliceDelaySec > 0 ? PoliceDelaySec : 90) * 1000; } }
+
+        /// <summary>Applies this crew's squad offset (+1 Dead Kings, -1 Vinewood Elite), clamped to 1..9 and manpower.</summary>
+        public int AdjustSquad(int baseSquad, int manpower)
+        {
+            if (baseSquad <= 0 || manpower <= 0) return 0;
+            return Math.Max(1, Math.Min(9, Math.Min(manpower, baseSquad + SquadOffset)));
+        }
 
         /// <summary>Share of a crew's soldiers carrying a heavy gun: 10% at a small front, 35% mid-size, 60% big,
         /// plus up to 25% more at full grudge (never over 80%).</summary>
         public static double HeavyShare(int tier, int grudge)
         {
             return Math.Min(0.8, 0.1 + 0.25 * Math.Max(0, Math.Min(2, tier)) + Math.Max(0, Math.Min(100, grudge)) / 400.0);
+        }
+
+        /// <summary>This crew's share of heavy guns (scales the base share by HeavyShareFactor, capped at 90%).</summary>
+        public double EffectiveHeavyShare(int tier, int grudge)
+        {
+            return Math.Min(0.9, HeavyShare(tier, grudge) * EffectiveHeavyShareFactor);
         }
 
         private static uint Mix(int pick) { return unchecked((uint)pick * 2654435761u); }
@@ -131,7 +162,7 @@ namespace FrontsAndRivals.Data
         public string WeaponFor(int pick, int tier, int grudge)
         {
             uint h = Mix(pick);
-            bool heavy = HeavyWeapons != null && HeavyWeapons.Count > 0 && (h % 1000) / 1000.0 < HeavyShare(tier, grudge);
+            bool heavy = HeavyWeapons != null && HeavyWeapons.Count > 0 && (h % 1000) / 1000.0 < EffectiveHeavyShare(tier, grudge);
             List<string> from = heavy ? HeavyWeapons : Weapons;
             if (from == null || from.Count == 0) return "pistol";
             return from[(int)((h / 1000) % (uint)from.Count)];

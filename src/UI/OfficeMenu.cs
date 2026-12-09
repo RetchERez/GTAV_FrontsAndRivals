@@ -247,8 +247,10 @@ namespace FrontsAndRivals.UI
             {
                 CrewState cs = Nemesis.Crew(e.State, crew.Id);
                 int grudge = cs != null ? cs.Grudge : 0;
-                int squad = Resolver.SquadSize(def.Tier, grudge, cs != null ? cs.Manpower : 10);
-                double attack = Resolver.AttackStrength(squad, crew.SoldierPower, 10, false, grudge) * Difficulty.Strength(e.State.Difficulty);
+                int manpower = cs != null ? cs.Manpower : 10;
+                int squad = crew.AdjustSquad(Resolver.SquadSize(def.Tier, grudge, manpower), manpower);
+                double attack = Resolver.AttackStrength(squad, crew.SoldierPower, 10, false, grudge)
+                    * crew.EffectiveStrengthFactor * Difficulty.Strength(e.State.Difficulty);
                 worst = Math.Min(worst, Resolver.WinChance(defense, attack));
             }
             return worst >= 0.7 ? Lang.T("office.defense.strong") : worst >= 0.45 ? Lang.T("office.defense.fair") : Lang.T("office.defense.weak");
@@ -480,7 +482,7 @@ namespace FrontsAndRivals.UI
                 case Section.Messages: ListMessages(); break;
             }
             if (resetSelection && _list.Items.Count > 0) _list.SelectedIndex = 0;
-            if (_focus >= 2) BuildDetail();
+            if (resetSelection && _focus >= 2) BuildDetail();
         }
 
         private void AddListRow(NativeItem item, object key, bool opensDetail)
@@ -649,8 +651,13 @@ namespace FrontsAndRivals.UI
             foreach (GuardState offer in e.State.Offers)
             {
                 Trait t = (Trait)offer.Trait;
-                NativeItem row = Row(offer.FullName, Lang.T("office.hire.rowDesc", "trait", Economy.TraitName(t), "effect", Economy.TraitEffect(t)),
-                    Money(e.OfferPrice(offer)) + Open);
+                string desc = Lang.T("office.hire.rowDesc", "trait", Economy.TraitName(t), "effect", Economy.TraitEffect(t));
+                if (!string.IsNullOrEmpty(offer.FromCrew))
+                {
+                    CrewDef from = _content.Crew(offer.FromCrew);
+                    desc = Lang.T("office.turncoat.from", "crew", from != null ? from.Tagged : offer.FromCrew) + " " + desc;
+                }
+                NativeItem row = Row(offer.FullName, desc, Money(e.OfferPrice(offer)) + Open);
                 AddListRow(row, offer, true);
             }
         }
@@ -699,10 +706,12 @@ namespace FrontsAndRivals.UI
             };
             AddListRow(color, null, false);
 
-            var style = new NativeListItem<string>(Lang.T("office.settings.style.title"), Lang.T("office.settings.style.desc"), CrewColors.StyleLabels());
-            style.SelectedIndex = Math.Max(0, Array.IndexOf(CrewColors.Styles, e.State.CrewStyle ?? CrewColors.DefaultStyle));
-            style.ItemChanged += (s, a) => Safe("setting", () => { e.State.CrewStyle = CrewColors.Styles[style.SelectedIndex]; Changed(true); });
-            AddListRow(style, null, false);
+            AddListRow(Row(Lang.T("office.settings.styles.title"), Lang.T("office.settings.styles.desc"), StylesBadge(e)), CrewStylesPage, true);
+
+            var perks = new NativeCheckboxItem(Lang.T("office.settings.perks.title"), Lang.T("office.settings.perks.desc"), _config.FrontPerks && !e.State.FrontPerksOff);
+            perks.Enabled = _config.FrontPerks;
+            perks.CheckboxChanged += (s, a) => Safe("setting", () => { e.State.FrontPerksOff = !perks.Checked; Changed(false); });
+            AddListRow(perks, null, false);
 
             var diff = new NativeListItem<string>(Lang.T("office.settings.difficulty.title"), Lang.T("office.settings.difficulty.desc"),
                 Difficulty.Labels());
@@ -792,6 +801,7 @@ namespace FrontsAndRivals.UI
             if (key is string && (string)key == ConfirmResetFronts) { DetailConfirm(e, true); return; }
             if (key is string && (string)key == ConfirmStartOver) { DetailConfirm(e, false); return; }
             if (key is string && (string)key == HowItWorks) { DetailHelp(); return; }
+            if (key is string && (string)key == CrewStylesPage) { DetailCrewStyles(e); return; }
             if (key is FrontDef) DetailFront(e, (FrontDef)key);
             else if (key is CrewState) DetailCrew(e, (CrewState)key);
             else if (key is GuardState && _section == Section.Hire) DetailRecruit(e, (GuardState)key);
@@ -1073,6 +1083,11 @@ namespace FrontsAndRivals.UI
                 "progress", next > 0 ? Lang.T("office.guard.xp", "xp", g.Xp, "next", next) : Lang.T("office.guard.topRank")), Economy.RankName(rank));
             header.Panel = new NativeStatsPanel(new NativeStatsInfo(Lang.T("office.stat.rank"), Bar((int)rank + 1, 4)), new NativeStatsInfo(Lang.T("office.stat.experience"), next > 0 ? Bar(g.Xp, next) : 100));
             _detail.Add(header);
+            if (!string.IsNullOrEmpty(g.FromCrew))
+            {
+                CrewDef from = _content.Crew(g.FromCrew);
+                _detail.Add(Info(Lang.T("office.turncoat.title"), Lang.T("office.turncoat.from", "crew", from != null ? from.Tagged : g.FromCrew), ""));
+            }
             _detail.Add(SkillsRow(g, Lang.T("office.guard.skillsNote")));
 
             // Post: the reserve, or any post at a front you own (taking an occupied one swaps the two).
@@ -1257,6 +1272,11 @@ namespace FrontsAndRivals.UI
         {
             Trait t = (Trait)offer.Trait;
             SetTitles(_detail, offer.First + " " + offer.Last, (string.IsNullOrEmpty(offer.Nick) ? "" : "\"" + offer.Nick + "\" · ") + Lang.T("office.recruit.subtitle"));
+            if (!string.IsNullOrEmpty(offer.FromCrew))
+            {
+                CrewDef from = _content.Crew(offer.FromCrew);
+                _detail.Add(Info(Lang.T("office.turncoat.title"), Lang.T("office.turncoat.from", "crew", from != null ? from.Tagged : offer.FromCrew), from != null ? from.Name : offer.FromCrew));
+            }
             _detail.Add(Info(Economy.TraitName(t), Economy.TraitEffect(t), ""));
             _detail.Add(SkillsRow(offer, Lang.T("office.recruit.skillsNote")));
             _detail.Add(Info(Lang.T("office.recruit.wage.title"), Lang.T("office.recruit.wage.desc", "n", Economy.FreePayroll),
@@ -1287,6 +1307,56 @@ namespace FrontsAndRivals.UI
                 case Empire.HireResult.ReserveFull: GTA.UI.Notification.Show(Lang.T("office.recruit.reserveFull")); break;
                 case Empire.HireResult.RosterFull: GTA.UI.Notification.Show(Lang.T("office.recruit.rosterFull", "n", Empire.MaxRoster)); break;
             }
+        }
+
+        private const string CrewStylesPage = "__crewStyles";
+
+        private static string StylesBadge(Empire e)
+        {
+            List<string> eff = CrewColors.EffectiveStyles(e.State.CrewStyles, e.State.CrewStyle);
+            string first = CrewColors.StyleLabel(eff[0]);
+            return eff.Count == 1 ? first : Lang.T("office.settings.styles.more", "first", first, "extra", eff.Count - 1);
+        }
+
+        private void DetailCrewStyles(Empire e)
+        {
+            SetTitles(_detail, Lang.T("office.settings.styles.title"), Lang.T("office.settings.styles.subtitle"));
+            List<string> active = CrewColors.EffectiveStyles(e.State.CrewStyles, e.State.CrewStyle);
+            foreach (string styleId in CrewColors.Styles)
+            {
+                string id = styleId;
+                bool ticked = active.Contains(id);
+                var cb = new NativeCheckboxItem(CrewColors.StyleLabel(id), Lang.T("office.settings.styles.pickDesc"), ticked);
+                cb.CheckboxChanged += (s, a) => Safe("crewStyle", () =>
+                {
+                    bool changed;
+                    List<string> next = CrewColors.ToggleStyle(e.State.CrewStyles, e.State.CrewStyle, id, cb.Checked, out changed);
+                    if (!changed && !cb.Checked)
+                    {
+                        GTA.UI.Notification.Show(Lang.T("office.settings.styles.needOne"));
+                        _rebuild = true;
+                        return;
+                    }
+                    e.State.CrewStyles = next;
+                    e.State.CrewStyle = next[0]; // keep legacy single-style field synced for older versions
+                    Changed(true);
+                });
+                _detail.Add(cb);
+            }
+
+            string[] lookLabels = { Lang.T("office.settings.crewLook.matching"), Lang.T("office.settings.crewLook.varied") };
+            var look = new NativeListItem<string>(Lang.T("office.settings.crewLook.title"), Lang.T("office.settings.crewLook.desc"), lookLabels);
+            look.SelectedIndex = e.State.CrewVaried ? 1 : 0;
+            look.ItemChanged += (s, a) => Safe("setting", () => { e.State.CrewVaried = look.SelectedIndex == 1; Changed(true); });
+            _detail.Add(look);
+
+            var byRank = new NativeCheckboxItem(Lang.T("office.settings.dressByRank.title"), Lang.T("office.settings.dressByRank.desc"), e.State.DressByRank);
+            byRank.CheckboxChanged += (s, a) => Safe("setting", () => { e.State.DressByRank = byRank.Checked; Changed(true); });
+            _detail.Add(byRank);
+
+            var forFront = new NativeCheckboxItem(Lang.T("office.settings.dressForFront.title"), Lang.T("office.settings.dressForFront.desc"), e.State.DressForFront);
+            forFront.CheckboxChanged += (s, a) => Safe("setting", () => { e.State.DressForFront = forFront.Checked; Changed(true); });
+            _detail.Add(forFront);
         }
     }
 }

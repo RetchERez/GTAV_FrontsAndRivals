@@ -37,6 +37,7 @@ namespace FrontsAndRivals.Core
         private Escorts _escorts;
         private CrewCall _crewCall;
         private Hangouts _hangouts;
+        private FrontPerks _perks;
         private readonly PurchaseShot _shot = new PurchaseShot();
         private readonly DevTools _dev;
         private readonly AutoPostPlacer _placer = new AutoPostPlacer();
@@ -201,6 +202,10 @@ namespace FrontsAndRivals.Core
             Wardrobe.Registry = _registry;
             Wardrobe.PlayerColour = () => _state != null && _state.CrewColor != null ? _state.CrewColor : CrewColors.DefaultPlayer;
             Wardrobe.PlayerStyle = () => _state != null && _state.CrewStyle != null ? _state.CrewStyle : CrewColors.DefaultStyle;
+            Wardrobe.PlayerStyles = () => _state != null ? _state.CrewStyles : null;
+            Wardrobe.PlayerVaried = () => _state != null && _state.CrewVaried;
+            Wardrobe.PlayerDressByRank = () => _state != null && _state.DressByRank;
+            Wardrobe.PlayerDressForFront = () => _state != null && _state.DressForFront;
             try { Wardrobe.Data = OutfitData.Load(System.IO.Path.Combine(_content.ContentDir, "outfits.json")); Log.Write("Outfits: " + (Wardrobe.Enabled ? "loaded" : "missing, using the old models")); }
             catch (Exception ex) { Log.Error("Outfits", ex); }
             _live.Grudge = id => { CrewState c = _state != null ? Nemesis.Crew(_state, id) : null; return c != null ? c.Grudge : 0; };
@@ -210,6 +215,7 @@ namespace FrontsAndRivals.Core
             _crewCall.FrontDoor = id => { FrontDef d = _content.Front(id); return d != null && d.Door.IsSet ? (GTA.Math.Vector3?)new GTA.Math.Vector3(d.Door.X, d.Door.Y, d.Door.Z) : null; };
             _hangouts = new Hangouts(_registry, _content, () => _empire);
             _hangouts.PoliceOn = () => _config.PoliceRespond;
+            _perks = new FrontPerks(_content, _config, () => _empire, () => _live.Active ? _live.FrontId : null);
             _director = new Director(_content, _config, () => _empire, () => _rng, ActiveNow, () => _scheduler.ActiveMs,
                                      EmpireChanged, _banners, _notifier, _streamer, _live);
             _director.OnTaken = def => // set after the Director exists
@@ -235,6 +241,7 @@ namespace FrontsAndRivals.Core
                 if (_empire == null) return;
                 ClearWorld("reset the city");
                 _director.Reset();
+                _perks.Reset();
                 _notifier.Clear();
                 _empire.ResetCity(_rng, ActiveNow());
                 EmpireChanged();
@@ -293,7 +300,8 @@ namespace FrontsAndRivals.Core
                 _dev.AddAction("Map Colour Check", "Puts every candidate green, orange, blue and red map colour north of you, each named with its number, to pick the exact match for each crew.", mapColours.Show);
                 _dev.AddAction("Clear Map Colours", "Removes the map colour check.", mapColours.Clear);
                 var lineup = new WardrobeLineup(_registry);
-                _dev.AddAction("Wardrobe Lineup", "Four rows in front of you: Dead Kings, Hellfire MC, Vinewood Elite and your crew, each with three everyday looks, a masked attacker and a leader. Stand somewhere open.", lineup.Show);
+                _dev.AddAction("Wardrobe Lineup", "Every rival crew (CK, IR, VS) and every player style (Street, Smart, Biker, Club, Tactical, Mixed) in front of you. Stand somewhere open.", lineup.Show);
+                _dev.AddAction("Player Styles (Varied)", "All six player styles in Varied mode (two men, two women per style) in your crew colour.", lineup.ShowPlayerStyles);
                 _dev.AddAction("Clear Lineup", "Removes the wardrobe lineup.", lineup.Clear);
                 _dev.AddAction("Auto-Test", "Plays through taking a front, staffing it, a live defense, an attack while away, a raid, midnight and a save on its own, about 5 minutes, then puts your empire, cash, place and time back. Results in autotest-report.txt.", _autoTest.Start);
                 _dev.ExtraStatus = () => "streams in " + _streamer.StreamIns + " / out " + _streamer.StreamOuts
@@ -322,6 +330,7 @@ namespace FrontsAndRivals.Core
             _scheduler.Add("Escorts", "bodyguards", 500, () => _escorts.Update());
             _scheduler.Add("CrewCall", "called-in crew", 250, () => _crewCall.Update());
             if (_config.Hangouts) _scheduler.Add("Hangouts", "crew hangouts", 1000, () => _hangouts.Update());
+            _scheduler.Add("Perks", "front perks", 500, () => _perks.Update());
             _scheduler.Add("Blips", "map blips", 2000, () => _blips.Refresh(_empire, _content));
             _scheduler.Add("World", "guard recovery", 60000, WorldTick);
             _scheduler.Add("Director", "attacks", 2000, () => _director.Update());
@@ -570,6 +579,7 @@ namespace FrontsAndRivals.Core
                 File.Copy(TestCopyPath, _saves.MainPath, true);
                 SaveService.LoadResult loaded = _saves.Load();
                 _director.Reset();
+                _perks.Reset();
                 _state = loaded.State;
                 _heatBand = -1;
                 _angerBands.Clear();
@@ -595,6 +605,7 @@ namespace FrontsAndRivals.Core
             Tips.Clear();
             _notifier.Clear();
             _director.Reset();
+            _perks.Reset();
             _placer.ResetAll();
             _state = SaveService.NewEmpire();
             _heatBand = -1;
@@ -858,15 +869,26 @@ namespace FrontsAndRivals.Core
                     report.Add(pay.SwingAmount > 0 ? Lang.T("main.midnight.goodNight", "front", sfName, "cash", "$" + pay.SwingAmount.ToString("N0"))
                                                    : Lang.T("main.midnight.badNight", "front", sfName, "cash", "$" + (-pay.SwingAmount).ToString("N0")));
                 }
-                string tip = _notifier.Allows(NoteKind.StreetWord) && _notifier.Allows(NoteKind.Midnight) ? Economy.PickTipOff(_state, _content, _rng) : null;
+                // Always roll tip-offs and cops raids (settings only gate whether the midnight report mentions them).
+                bool showStreet = _notifier.Allows(NoteKind.StreetWord) && _notifier.Allows(NoteKind.Midnight);
+                string tip = Economy.PickTipOff(_state, _content, _rng);
                 if (tip != null)
                 {
                     FrontDef tf = _content.Front(tip);
                     CrewDef tc = _content.Crew(_empire.OwnerOf(tip));
                     // One line in the midnight report rather than a text of its own: midnight already brings the most news.
-                    if (tf != null && tc != null && _notifier.Allows(NoteKind.StreetWord))
+                    if (tf != null && tc != null && showStreet)
                         report.Add(Lang.T(new[] { "main.tipOff.line1", "main.tipOff.line2", "main.tipOff.line3" }[_rng.Next(3)], "crew", tc.Tagged, "front", tf.ShortName, "area", tf.Area));
                     Log.Write("Tip-off: " + tip + " is short-handed today");
+                }
+                string cops = Economy.PickCopsRaid(_state, _content, _rng);
+                if (cops != null)
+                {
+                    FrontDef cf = _content.Front(cops);
+                    CrewDef cc = _content.Crew(_empire.OwnerOf(cops));
+                    if (cf != null && cc != null && showStreet)
+                        report.Add(Lang.T(new[] { "main.copsRaid.line1", "main.copsRaid.line2" }[_rng.Next(2)], "crew", cc.Tagged, "front", cf.ShortName, "area", cf.Area));
+                    Log.Write("Cops raid: police hit " + cops + ", short-handed today");
                 }
                 var promoted = new System.Collections.Generic.List<string>();
                 foreach (GuardState up in _empire.DayOnDuty())

@@ -30,6 +30,7 @@ namespace FrontsAndRivals.Attacks
             public bool DefendersWon;
             public int AttackersLost;
             public int AttackersLeft;
+            public int AttackersFled;
             public bool LeaderKilled;
             public bool LeaderEscaped;
             public Dictionary<int, int> KillsByGuard = new Dictionary<int, int>();
@@ -37,8 +38,8 @@ namespace FrontsAndRivals.Attacks
 
         private enum Stage { Loading, Driving, Fighting, Over }
 
-        private const float DoorRadius = 20f, GuardRadius = 25f, AbortRange = 500f, ArriveRange = 30f, LeaderGoneRange = 180f;
-        private const int LoadTimeoutMs = 8000, StuckMs = 8000, MaxDriveMs = 90000, PoliceAfterMs = 90000;
+        private const float DoorRadius = 20f, GuardRadius = 25f, AbortRange = 500f, ArriveRange = 30f, LeaderGoneRange = 180f, DriveByRange = 75f;
+        private const int LoadTimeoutMs = 8000, StuckMs = 8000, MaxDriveMs = 90000;
         private const int FightTimeoutMs = 6 * 60000;   // a fight that runs this long ends and the rest is auto-resolved
         private const int PushEveryMs = 4000;           // re-send attackers who aren't near the door
         private const float PushRange = 45f;            // closer than this to the door: they fight on their own
@@ -56,7 +57,7 @@ namespace FrontsAndRivals.Attacks
         private FrontDef _front;
         private CrewDef _crew;
         private CrewMember _leaderMember;
-        private bool _police;
+        private bool _police, _driveBy;
         private Vector3 _door;
         private Vector3 _spawn;
         private float _spawnHeading;
@@ -81,6 +82,7 @@ namespace FrontsAndRivals.Attacks
         private Ped _leader;
         private bool _leaderFleeing;
         private readonly HashSet<Ped> _fleeing = new HashSet<Ped>(); // broke and ran: out of the fight, getting away
+        private readonly HashSet<Ped> _drivingBy = new HashSet<Ped>(); // passengers already given a drive-by task on approach
         private int _lastMorale;
         private bool _routed;
 
@@ -104,7 +106,7 @@ namespace FrontsAndRivals.Attacks
         public string FrontId { get { return _front != null ? _front.Id : null; } }
 
         /// <summary>Starts the fight. Returns false if it can't (no spawn road found, budget full): auto-resolve instead.</summary>
-        public bool Start(AttackState attack, FrontDef front, CrewDef crew, CrewMember leader, bool police)
+        public bool Start(AttackState attack, FrontDef front, CrewDef crew, CrewMember leader, bool police, bool driveBy = true)
         {
             _attack = attack;
             _grudge = Grudge != null ? Grudge(crew.Id) : 0;
@@ -113,6 +115,7 @@ namespace FrontsAndRivals.Attacks
             _crew = crew;
             _leaderMember = leader;
             _police = police;
+            _driveBy = driveBy;
             _door = new Vector3(front.Door.X, front.Door.Y, front.Door.Z);
             ClearLeftovers();
             ResetResult();
@@ -124,7 +127,12 @@ namespace FrontsAndRivals.Attacks
             _tier = CrewDef.TierFor(_grudge, Heat != null ? Heat() : 0); // weak / normal / powerful rides by revenge intensity
             _convoy = crew.ConvoyPlan(attack.Squad, _tier);
             Log.Write("LiveDefense: " + crew.Id + " convoy tier " + _tier + ": " + string.Join(", ", _convoy.ToArray()));
-            foreach (string vehicle in _convoy) _models.Add(new Model(vehicle));
+            foreach (string vehicle in _convoy)
+            {
+                var vm = new Model(vehicle);
+                if (!vm.IsValid || !vm.IsVehicle) Log.Write("LiveDefense: invalid vehicle model '" + vehicle + "'");
+                _models.Add(vm);
+            }
             _dress.Clear();
             for (int i = 0; i < attack.Squad; i++)
             {
@@ -159,10 +167,10 @@ namespace FrontsAndRivals.Attacks
 
         private void ResetResult()
         {
-            _result.Finished = false; _result.DefendersWon = false; _result.AttackersLost = 0; _result.AttackersLeft = 0;
+            _result.Finished = false; _result.DefendersWon = false; _result.AttackersLost = 0; _result.AttackersLeft = 0; _result.AttackersFled = 0;
             _result.LeaderKilled = false; _result.LeaderEscaped = false; _result.KillsByGuard.Clear();
             _cars.Clear(); _attackers.Clear(); _counted.Clear(); _leader = null; _leaderFleeing = false; _incident = 0; _integrity = 100f;
-            _fleeing.Clear(); _lastMorale = 0; _routed = false;
+            _fleeing.Clear(); _drivingBy.Clear(); _lastMorale = 0; _routed = false;
             _stuckSince.Clear(); _lastPush = 0; _leaderFleeStart = 0;
         }
 
@@ -232,7 +240,7 @@ namespace FrontsAndRivals.Attacks
             PushToDoor();
             UpdatePedBlips();
             if (Game.GameTime - _started > FightTimeoutMs) return Abort("ran too long");
-            if (_police && _incident == 0 && Game.GameTime - _started > PoliceAfterMs) CallPolice();
+            if (_police && _incident == 0 && Game.GameTime - _started > _crew.EffectivePoliceDelayMs) CallPolice();
             UpdateLeader(alive);
             try { UpdateMorale(); } catch (Exception ex) { Log.Error("Morale", ex); }
             alive = AliveAttackers();
@@ -253,8 +261,8 @@ namespace FrontsAndRivals.Attacks
             {
                 if (!_registry.CanSpawnVehicle || !_registry.CanSpawnPed) break;
                 Model vm = _models[carModel + c];
-                if (!vm.IsLoaded) continue;
-                Vector3 pos = _spawn + new Vector3(0f, 0f, 0.5f) - HeadingVector(_spawnHeading) * (9f * c);
+                if (!vm.IsValid || !vm.IsVehicle || !vm.IsLoaded) continue;
+                Vector3 pos = _spawn + new Vector3(0f, 0f, 0.5f) - HeadingVector(_spawnHeading) * (_crew.EffectiveConvoySpacing * c);
                 Vehicle v = GTA.World.CreateVehicle(vm, pos, _spawnHeading);
                 if (v == null) continue;
                 _registry.Track(v, Markers.MakePlate(_front.Number, _crew.Id));
@@ -294,20 +302,22 @@ namespace FrontsAndRivals.Attacks
                             Log.Write("LiveDefense: one of the " + _crew.Name + " brought a " + boom);
                         }
                     }
-                    ped.Accuracy = 20 + (int)(_crew.SoldierPower);
-                    ped.Armor = placed == 0 ? 100 : (int)(_crew.SoldierPower * 2);
+                    ped.Accuracy = _crew.EffectiveLiveAccuracy;
+                    ped.Armor = placed == 0 ? 100 : _crew.EffectiveLiveArmor;
                     ped.MaxHealth = FrontsAndRivals.Rules.Stats.CrewHealth; // twice an ordinary ped, like everyone else's
                     ped.Health = ped.MaxHealth;
                     ped.BlockPermanentEvents = false;
                     Function.Call(Hash.SET_PED_COMBAT_ATTRIBUTES, ped, 0, true);   // CA_USE_COVER
                     Function.Call(Hash.SET_PED_COMBAT_ATTRIBUTES, ped, 5, true);   // CA_ALWAYS_FIGHT (citizenfx: CA_ALWAYS_FIGHT = 5)
+                    if (seat > 0 && _driveBy && _crew.DriveBy)
+                        Function.Call(Hash.SET_PED_COMBAT_ATTRIBUTES, ped, 2, true); // CA_DO_DRIVEBYS (passengers only)
                     Function.Call(Hash.SET_PED_FLEE_ATTRIBUTES, ped, 0, false);
                     _attackers.Add(ped);
                     if (placed == 0) _leader = ped;
                     placed++;
                 }
                 Ped driver = v.Driver;
-                if (driver != null) driver.Task.DriveTo(v, _door, ArriveRange * 0.5f, 22f, DrivingStyle.Rushed);
+                if (driver != null) driver.Task.DriveTo(v, _door, ArriveRange * 0.5f, _crew.EffectiveDriveSpeed, DrivingStyle.Rushed);
             }
             ReleaseModels();
             Log.Write("LiveDefense: convoy of " + _cars.Count + " cars, " + _attackers.Count + " attackers");
@@ -330,7 +340,10 @@ namespace FrontsAndRivals.Attacks
                 foreach (Ped p in _attackers) if (p.Exists() && !p.IsDead && p.CurrentVehicle == v) occupied = true;
                 if (!occupied) continue;
                 allOut = false;
-                bool arrived = v.Position.DistanceTo(_door) < ArriveRange;
+                float dist = v.Position.DistanceTo(_door);
+                bool arrived = dist < ArriveRange;
+                if (!arrived && _driveBy && _crew.DriveBy && dist < DriveByRange)
+                    StartPassengerDriveBy(v);
                 bool slow = v.Speed < 1.5f;
                 int since;
                 if (!slow) _stuckSince.Remove(v);
@@ -339,6 +352,50 @@ namespace FrontsAndRivals.Attacks
                 if (arrived || stuck || Game.GameTime - _started > MaxDriveMs) Unload(v);
             }
             if (allOut) _stage = Stage.Fighting;
+        }
+
+        /// <summary>Dead Kings approach: passengers (never the driver) open fire from the car in the last ~75 m.
+        /// Guarded by Config.DriveBy and try/catch; Unload clears all tasks on arrival.</summary>
+        private void StartPassengerDriveBy(Vehicle v)
+        {
+            try
+            {
+                Ped driver = v.Driver;
+                bool any = false;
+                foreach (Ped p in _attackers)
+                    if (p != null && p.Exists() && !p.IsDead && p != driver && p.CurrentVehicle == v && !_drivingBy.Contains(p)) { any = true; break; }
+                if (!any) return;
+                Ped target = DriveByTarget();
+                Vector3 aim = target != null ? target.Position : _door;
+                foreach (Ped p in _attackers)
+                {
+                    if (p == null || !p.Exists() || p.IsDead || p == driver || p.CurrentVehicle != v || _drivingBy.Contains(p)) continue;
+                    _drivingBy.Add(p);
+                    Function.Call(Hash.TASK_DRIVE_BY, p, target != null ? target.Handle : 0, 0, aim.X, aim.Y, aim.Z,
+                        DriveByRange, p.Accuracy, true, (uint)FiringPattern.BurstFireDriveby);
+                }
+            }
+            catch (Exception ex) { Log.Error("DriveBy", ex); }
+        }
+
+        private Ped DriveByTarget()
+        {
+            Ped me = Game.Player.Character;
+            Ped best = null;
+            float bestD = 80f;
+            if (me != null && me.Exists() && !me.IsDead)
+            {
+                float dm = me.Position.DistanceTo(_door);
+                if (dm < bestD) { bestD = dm; best = me; }
+            }
+            foreach (KeyValuePair<GuardState, Ped> kv in _streamer.GuardPedsAt(_front.Id))
+            {
+                Ped gp = kv.Value;
+                if (gp == null || !gp.Exists() || gp.IsDead) continue;
+                float dg = gp.Position.DistanceTo(_door);
+                if (dg < bestD) { bestD = dg; best = gp; }
+            }
+            return best;
         }
 
         private void Unload(Vehicle v)
@@ -412,6 +469,7 @@ namespace FrontsAndRivals.Attacks
                     continue;
                 }
                 if (!p.IsDead) continue;
+                _fleeing.Remove(p);
                 _counted.Add(p);
                 _result.AttackersLost++;
                 if (p == _leader) _result.LeaderKilled = true;
@@ -537,8 +595,11 @@ namespace FrontsAndRivals.Attacks
             _result.Finished = true;
             _result.DefendersWon = won;
             _result.AttackersLeft = AliveAttackers();
+            int fled = 0;
+            foreach (Ped p in _fleeing) if (p != null && p != _leader && (!p.Exists() || !p.IsDead)) fled++;
+            _result.AttackersFled = fled;
             if (!_result.LeaderKilled && won && _leaderMember != null) _result.LeaderEscaped = true;
-            Log.Write("LiveDefense: over, " + (won ? "held" : "lost") + ", attackers lost " + _result.AttackersLost);
+            Log.Write("LiveDefense: over, " + (won ? "held" : "lost") + ", attackers lost " + _result.AttackersLost + (fled > 0 ? ", fled " + fled : ""));
             End(won);
             return _result;
         }
@@ -688,6 +749,7 @@ namespace FrontsAndRivals.Attacks
             if (_incident != 0) { Function.Call(Hash.DELETE_INCIDENT, _incident); _incident = 0; }
             _attackers.Clear();
             _cars.Clear();
+            _drivingBy.Clear();
             _streamer.LiveFrontId = null;
             _stage = Stage.Over;
         }

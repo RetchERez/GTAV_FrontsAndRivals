@@ -29,6 +29,7 @@ static class Sim
         public int[] FrontsByDay;
         public long[] NetByDay, CashByDay;
         public int AttFull, AttFullWon, AttPartial, AttPartialWon, AttEmpty, AttEmptyWon;
+        public Dictionary<string, int> CrewAtt = new Dictionary<string, int>(), CrewWon = new Dictionary<string, int>();
         public int Attacks, AttacksWon, FrontsLost, Raids, RaidsWon, GuardsDead, Quits, Assaults, AssaultsFailed, Day1Fronts, HeatSum, HeatN;
         public int Day3 = -1, Day8 = -1, Day15 = -1, Day22 = -1;
         public long UpgradeSpend, GunSpend, HireSpend, FrontSpend;
@@ -178,6 +179,8 @@ static class Sim
                 if (kind == 0) { st.AttEmpty++; if (o.DefendersWon) st.AttEmptyWon++; }
                 else if (kind == 1) { st.AttPartial++; if (o.DefendersWon) st.AttPartialWon++; }
                 else { st.AttFull++; if (o.DefendersWon) st.AttFullWon++; }
+                int ca; st.CrewAtt.TryGetValue(a.Crew, out ca); st.CrewAtt[a.Crew] = ca + 1;
+                if (o.DefendersWon) { int cw; st.CrewWon.TryGetValue(a.Crew, out cw); st.CrewWon[a.Crew] = cw + 1; }
                 if (o.DefendersWon) st.AttacksWon++; // no pay for defending your own front
                 if (o.FrontLost) { st.FrontsLost++; st.LossStreak++; st.LongestLossStreak = Math.Max(st.LongestLossStreak, st.LossStreak); }
                 else st.LossStreak = 0;
@@ -232,6 +235,7 @@ static class Sim
         e.BrokerRescue();
         Economy.Payout pay = Economy.Midnight(s, _content, cash, 1.0, 1.0, Environment.GetEnvironmentVariable("FR_NO34SWING") == "1" ? null : rng); // 3.4: good and bad nights
         if (Environment.GetEnvironmentVariable("FR_NO34TIP") != "1") Economy.PickTipOff(s, _content, rng); // 3.4: a crew front short-handed today
+        if (Environment.GetEnvironmentVariable("FR_NO35COPS") != "1") Economy.PickCopsRaid(s, _content, rng); // 3.5: police hit a rival front overnight
         e.DayOnDuty();
         st.Quits += pay.Quit.Count;
         cash += pay.Net;
@@ -362,6 +366,13 @@ static class Sim
                           + "   raids/game " + (raids / all.Count).ToString("0.0") + ", won " + Pct(raids > 0 ? rwon / raids : 0) + "   assaults " + all.Average(x => x.Assaults).ToString("0.0") + " (failed " + all.Average(x => x.AssaultsFailed).ToString("0.0") + ")   avg heat " + (all.Sum(x => x.HeatSum) / Math.Max(1.0, all.Sum(x => x.HeatN))).ToString("0"));
         Func<Func<Stats,int>,Func<Stats,int>,string> rate = (n, w) => { double a = all.Sum(n), b = all.Sum(w); return (a / all.Count).ToString("0.0") + "/game won " + Pct(a > 0 ? b / a : 0); };
         Console.WriteLine("   by staffing   full " + rate(x => x.AttFull, x => x.AttFullWon) + ", partial " + rate(x => x.AttPartial, x => x.AttPartialWon) + ", empty " + rate(x => x.AttEmpty, x => x.AttEmptyWon));
+        Func<string, string> crewRate = id =>
+        {
+            double ca = all.Sum(x => { int n; return x.CrewAtt.TryGetValue(id, out n) ? n : 0; });
+            double cw = all.Sum(x => { int n; return x.CrewWon.TryGetValue(id, out n) ? n : 0; });
+            return id + " " + (ca / all.Count).ToString("0.0") + "/game held " + Pct(ca > 0 ? cw / ca : 0);
+        };
+        Console.WriteLine("   by crew       " + crewRate("CK") + "   " + crewRate("IR") + "   " + crewRate("VS"));
  Func<IEnumerable<double>, string> spread = vals =>
         {
             var v = vals.OrderBy(x => x).ToList();

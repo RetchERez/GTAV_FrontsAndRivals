@@ -287,12 +287,17 @@ static class FrontTests
         foreach (string style in CrewColors.Styles)
             foreach (CrewColor c in CrewColors.All)
                 foreach (bool female in new[] { false, true })
-                    for (int seed = 0; seed < 20; seed++)
-                    {
-                        Dressing d = OutfitRules.Choose(od, CrewColors.StyleKey(style), c.Key, seed, female);
-                        if (d == null || d.Female != female || !d.Look.Wears(c.Key)) playerOk = false;
-                    }
-        T.True("Your crew: every style in every colour, for men and women", playerOk);
+                    foreach (bool varied in new[] { false, true })
+                        for (int seed = 0; seed < 10; seed++)
+                        {
+                            bool lead = style == "Club" && seed == 0;
+                            string sk = CrewColors.StyleKey(style);
+                            Dressing d = OutfitRules.Choose(od, sk, c.Key, seed, female, lead, varied);
+                            bool wears = d != null && (d.Look.Wears(c.Key) || (d.Look.HatColour && d.Extras.Any(ex => ex.Slot == "hat"
+                                && od.Extras[sk].Any(ep => ep.Slot == "hat" && (female ? ep.Female : ep.Male).Any(op => op.Drawable == ex.Drawable && op.Has(c.Key) && op.Textures[c.Key] == ex.Texture)))));
+                            if (d == null || d.Female != female || !wears) playerOk = false;
+                        }
+        T.True("Your crew: every style (Matching & Varied, including Club and Tactical) in every colour, for men and women", playerOk);
         var od2 = OutfitData.Load(System.IO.Path.Combine(content.ContentDir, "outfits.json"));
         int dropped = OutfitRules.Prune(od2, (female, c, d, t) => !(c == 11 && d == 384)); // pretend the game lacks one hoodie
         T.True("The outfit check drops pieces the game rejects and keeps the rest", dropped > 0 && od2.Styles["CK"].All(l => !l.Parts.Any(p => p.Component == 11 && p.Drawable == 384))
@@ -331,10 +336,140 @@ static class FrontTests
             T.True("Bosses and lieutenants wear a gold watch and shades (a chain only on an open collar)", boss.Extras.Any(e => e.Slot == "watch") && boss.Extras.Any(e => e.Slot == "glasses") && !boss.Extras.Any(e => e.Slot == "neck"));
             T.True("The same person always wears the same extras", OutfitRules.Choose(od, "IR", "orange", 77).Extras.Count == OutfitRules.Choose(od, "IR", "orange", 77).Extras.Count);
             var red = Enumerable.Range(0, 300).Select(i => OutfitRules.Choose(od, "player_street", "red", i)).Where(x => x != null).ToList();
-            T.True("Your crew never wears a hat in someone else's colour (there's no red beanie)", red.All(x => !x.Extras.Any(e => e.Slot == "hat")));
+            T.True("Wool beanies and trucker caps now cover all 19 colours (including red)", red.Any(x => x.Extras.Any(e => e.Slot == "hat")));
+            var smartLav = Enumerable.Range(0, 300).Select(i => OutfitRules.Choose(od, "player_smart", "lavender", i)).Where(x => x != null).ToList();
+            T.True("Your crew never wears a hat in someone else's colour (no lavender trilby)", smartLav.All(x => !x.Extras.Any(e => e.Slot == "hat")));
+            var clubF = Enumerable.Range(0, 300).Select(i => OutfitRules.Choose(od, "player_club", "purple", i, true, false, true)).Where(x => x != null).ToList();
+            T.True("Club women wear chains on open collars and dresses", clubF.Any(x => x.Extras.Any(e => e.Slot == "neck")));
             var od3 = OutfitData.Load(System.IO.Path.Combine(content.ContentDir, "outfits.json"));
             int gone = OutfitRules.PruneExtras(od3, (f, c, d, t) => true, (f, prop, d, t) => prop != 0); // pretend the game has no hats
-            T.True("The outfit check drops extras the game rejects", gone > 0 && Enumerable.Range(0, 100).All(i => { var x = OutfitRules.Choose(od3, "CK", "forest", i); return x == null || !x.Extras.Any(e => e.Slot == "hat"); }));
+            T.True("The outfit check drops extras the game rejects (and Tactical won't dress out of colour without hats)",
+                gone > 0 && Enumerable.Range(0, 100).All(i => { var x = OutfitRules.Choose(od3, "CK", "forest", i); return x == null || !x.Extras.Any(e => e.Slot == "hat"); })
+                && OutfitRules.Choose(od3, "player_tactical", "red", 5, false) == null);
+            // Matching vs Varied, multi-style, Dress by Rank, Dress for the Front
+            var matchClub = Enumerable.Range(0, 120).Select(i => OutfitRules.Choose(od, "player_club", "red", i, false, false, false)).ToList();
+            var variedClub = Enumerable.Range(0, 120).Select(i => OutfitRules.Choose(od, "player_club", "red", i, false, false, true)).ToList();
+            T.True("Matching wears the style uniform; Varied mixes looks across the style",
+                matchClub.All(x => x.Look.Uniform) && variedClub.Select(x => x.Look.Parts.First(p => p.Component == 11).Drawable).Distinct().Count() >= 4);
+            var variedTac = Enumerable.Range(0, 120).Select(i => OutfitRules.Choose(od, "player_tactical", "cyan", i, false, false, true)).ToList();
+            T.True("Tactical Varied mixes combat tops and always carries the crew colour on the hat",
+                variedTac.Select(x => x.Look.Parts.First(p => p.Component == 11).Drawable).Distinct().Count() >= 4
+                && variedTac.All(x => x.Extras.Any(e => e.Slot == "hat")));
+            bool chg;
+            var st1 = CrewColors.ToggleStyle(null, "Street", "Street", false, out chg);
+            T.True("Multi-style never lets you untick the last style", !chg && st1.Count == 1 && st1[0] == "Street");
+            var st2 = CrewColors.ToggleStyle(st1, "Street", "Club", true, out chg);
+            T.True("Ticking a second style keeps canonical order and deals both across guard ids",
+                chg && st2.Count == 2 && Enumerable.Range(1, 40).Select(id => CrewColors.PickStyleForSeed(id, st2, "Street")).Distinct().Count() == 2);
+            bool leadEx;
+            T.True("Dress by Rank: Veteran -> Tactical, Lieutenant -> Club + leader extras",
+                CrewColors.PickStyleForGuard(1, (int)Rank.Veteran, "bar_himen", st1, "Street", true, true, out leadEx) == "Tactical" && !leadEx
+                && CrewColors.PickStyleForGuard(1, (int)Rank.Lieutenant, "autoshop_atomic", st1, "Street", true, true, out leadEx) == "Club" && leadEx);
+            T.True("Dress for the Front: clubs -> Club, auto shop/car wash -> Tactical (rank still wins first)",
+                CrewColors.PickStyleForGuard(2, (int)Rank.Soldier, "club_cockatoos", st1, "Street", true, true, out leadEx) == "Club" && !leadEx
+                && CrewColors.PickStyleForGuard(2, (int)Rank.Soldier, "autoshop_atomic", st1, "Street", true, true, out leadEx) == "Tactical"
+                && CrewColors.PickStyleForGuard(2, (int)Rank.Soldier, "carwash_handson", st1, "Street", false, true, out leadEx) == "Tactical"
+                && CrewColors.PickStyleForGuard(2, (int)Rank.Soldier, "bar_himen", st1, "Street", false, true, out leadEx) == "Street");
+        }
+        T.Section("3.5 Crew rides, turncoats, cops raid, front perks");
+        {
+            // Crew rides
+            T.True("Every style has hangout rides and 4+-seat Call in the Crew rides",
+                CrewColors.Styles.All(st => CrewRides.HangoutFor(st).Count > 0 && CrewRides.CallFor(st).Count > 0 && CrewRides.CallFor(st).All(m => CrewRides.KnownSeats(m) >= 4)));
+            T.True("Biker hangouts ride 2-seat bikes; Call in the Crew sends 4+ seat trucks",
+                CrewRides.HangoutFor("Biker").All(m => CrewRides.KnownSeats(m) == 2) && CrewRides.CallFor("Biker").All(m => CrewRides.KnownSeats(m) >= 4));
+            T.True("Club Call in the Crew only uses 4-seat cars", CrewRides.CallFor("Club").All(m => CrewRides.KnownSeats(m) >= 4));
+            T.True("Mixed pools combine all styles", CrewRides.HangoutFor("Mixed").Count > CrewRides.HangoutFor("Street").Count && CrewRides.CallFor("Mixed").All(m => CrewRides.KnownSeats(m) >= 4));
+
+            // Turncoats
+            var ts = SaveService.NewEmpire();
+            var te = new Empire(ts, content);
+            Nemesis.EnsureCrews(ts, content, new Random(5));
+            T.True("No rout = no turncoat", !te.MaybeQueueTurncoat("CK", 0, new Random(1)));
+            var tcRng = new Random(7);
+            int queued = 0;
+            for (int i = 0; i < 400; i++) { ts.Turncoat = null; if (te.MaybeQueueTurncoat("CK", 2, tcRng)) queued++; }
+            T.True("About one rout in five produces a turncoat (" + queued + "/400)", queued >= 55 && queued <= 110);
+            ts.Turncoat = null;
+            CrewState tck = Nemesis.Crew(ts, "CK");
+            tck.Grudge = 10;
+            bool gotOne = false;
+            for (int i = 0; i < 50 && !gotOne; i++) gotOne = te.MaybeQueueTurncoat("CK", 2, tcRng);
+            T.True("Turncoat queues once, adds +3 anger, uses a real guard model",
+                gotOne && ts.Turncoat != null && ts.Turncoat.FromCrew == "CK" && tck.Grudge == 13
+                && !te.MaybeQueueTurncoat("CK", 2, new Random(1)) // never more than one waiting
+                && (content.Models.GuardsMale.Contains(ts.Turncoat.Model) || content.Models.GuardsFemale.Contains(ts.Turncoat.Model)));
+            GuardState tc = ts.Turncoat;
+            int normalPrice = Economy.HirePrice((Trait)tc.Trait, Stats.Overall(tc));
+            int tcPrice = te.OfferPrice(tc);
+            T.True("Turncoat is discounted and never below MinHire", tcPrice <= normalPrice && tcPrice >= Economy.MinHire);
+            te.RefreshOffers(new Random(9), 2);
+            T.True("06:00 offer refresh puts the turncoat on the Hire page and clears the slot",
+                ts.Turncoat == null && ts.Offers.Contains(tc) && ts.Offers.Count == Economy.RecruitsPerDay + 1);
+            // Save roundtrip for 3.5 fields
+            ts.CrewVaried = true; ts.CrewStyles = new List<string> { "Club", "Tactical" }; ts.DressByRank = true; ts.DressForFront = true; ts.FrontPerksOff = true; ts.Turncoat = tc;
+            var ser35 = new System.Runtime.Serialization.Json.DataContractJsonSerializer(typeof(EmpireState));
+            var mem35 = new System.IO.MemoryStream(); ser35.WriteObject(mem35, ts); mem35.Position = 0;
+            var back35 = (EmpireState)ser35.ReadObject(mem35);
+            T.True("3.5 save fields round-trip cleanly", back35.CrewVaried && back35.CrewStyles.Count == 2 && back35.DressByRank && back35.DressForFront && back35.FrontPerksOff && back35.Turncoat != null && back35.Turncoat.FromCrew == "CK");
+
+            // Cops raid a rival front
+            var cs = SaveService.NewEmpire();
+            var ce = new Empire(cs, content);
+            Nemesis.EnsureCrews(cs, content, new Random(2));
+            T.True("No cops raid before you own a front", Economy.PickCopsRaid(cs, content, new Random(1)) == null);
+            ce.SetOwner("carwash_handson", Owners.Player);
+            int raidsHit = 0, overlapTip = 0;
+            var crRng = new Random(11);
+            for (int d = 1; d <= 400; d++)
+            {
+                cs.Day = d;
+                string tip = Economy.PickTipOff(cs, content, crRng);
+                string cops = Economy.PickCopsRaid(cs, content, crRng);
+                if (cops != null) { raidsHit++; if (cops == tip) overlapTip++; }
+            }
+            T.True("Cops raid hits ~1 in 8 nights and never picks the tip-off front (" + raidsHit + "/400, overlap " + overlapTip + ")",
+                raidsHit >= 30 && raidsHit <= 75 && overlapTip == 0);
+
+            // Front perks
+            int pWash = 0, pRepair = 0, pHealth = 0, pAmmo = 0, pNone = 0;
+            foreach (FrontDef f in content.Fronts)
+            {
+                switch (PerkRules.ForFront(f.Id))
+                {
+                    case PerkKind.Wash: pWash++; break;
+                    case PerkKind.RepairAndWash: pRepair++; break;
+                    case PerkKind.Health: pHealth++; break;
+                    case PerkKind.Ammo: pAmmo++; break;
+                    default: pNone++; break;
+                }
+            }
+            T.True("Front perks match the 29 fronts: 1 wash, 1 repair, 13 health, 3 ammo, 11 none",
+                pWash == 1 && pRepair == 1 && pHealth == 13 && pAmmo == 3 && pNone == 11
+                && PerkRules.ForFront("carwash_handson") == PerkKind.Wash
+                && PerkRules.ForFront("autoshop_atomic") == PerkKind.RepairAndWash
+                && PerkRules.ForFront("depot_fridgit") == PerkKind.Ammo
+                && PerkRules.ForFront("factory_pisswasser") == PerkKind.Ammo
+                && PerkRules.ForFront("factory_bagco") == PerkKind.Ammo);
+            T.True("Perk gates: requires enabled, owned, not under attack, not wanted, off cooldown",
+                PerkRules.CanTrigger(PerkKind.Health, true, true, false, 0, false)
+                && !PerkRules.CanTrigger(PerkKind.Health, false, true, false, 0, false)
+                && !PerkRules.CanTrigger(PerkKind.Health, true, false, false, 0, false)
+                && !PerkRules.CanTrigger(PerkKind.Health, true, true, true, 0, false)
+                && !PerkRules.CanTrigger(PerkKind.Health, true, true, false, 1, false)
+                && !PerkRules.CanTrigger(PerkKind.Health, true, true, false, 0, true));
+            T.True("Ammo perk tops up firearms only; skips unarmed, melee, thrown explosives (max 25), and already-full guns",
+                PerkRules.NeedsAmmo(true, true, 40, 250) && !PerkRules.NeedsAmmo(true, false, 0, 0)
+                && !PerkRules.NeedsAmmo(true, false, 5, 25) && !PerkRules.NeedsAmmo(true, true, 1, 1)
+                && !PerkRules.NeedsAmmo(true, true, 250, 250) && !PerkRules.NeedsAmmo(false, true, 40, 250));
+            T.True("Perk cooldown and enabled switch work cleanly (including clock rollback guard)",
+                PerkRules.Enabled(true, false) && !PerkRules.Enabled(false, false) && !PerkRules.Enabled(true, true)
+                && PerkRules.OnCooldown(10000, 5000, true) && !PerkRules.OnCooldown(10000 + PerkRules.CooldownMs, 10000, true)
+                && !PerkRules.OnCooldown(1000, 5000, true) && !PerkRules.OnCooldown(1000, 0, false));
+            T.True("Wash/repair/health perks only trigger when needed",
+                PerkRules.NeedsWash(true, true, 3f) && !PerkRules.NeedsWash(true, false, 3f) && !PerkRules.NeedsWash(true, true, 0f)
+                && PerkRules.NeedsRepairOrWash(true, true, true, 1000f, 1000f, 0f) && !PerkRules.NeedsRepairOrWash(true, true, false, 1000f, 1000f, 0f)
+                && PerkRules.NeedsHealth(true, 150, 200) && !PerkRules.NeedsHealth(true, 200, 200));
         }
         T.True("Vinewood Elite all wear the black long suit, the men with a shirt and tie, the women in a plain white shirt", Enumerable.Range(0, 200).All(i => { var x = OutfitRules.Choose(od, "VS", "blue", i); return x.Look.Uniform && x.Look.Under == (x.Female ? "plain" : "shirt"); }));
         T.True("Your crew wears the uniform of your style when it comes in your colour, the nearest look otherwise", Enumerable.Range(0, 100).All(i => OutfitRules.Choose(od, "player_smart", "blue", i).Look.Uniform)

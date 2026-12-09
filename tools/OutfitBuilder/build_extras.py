@@ -21,11 +21,13 @@ FILES = {
 }
 
 # The mod's colour keys and the words the game's clothing names use for them, best match first.
+# Includes GTA Online's 26-colour shop palette names (Ice, Scarlet, Tangerine, Lemon, Emerald, Hot Pink, Amber, Azure).
 COLOUR_WORDS = {
-    'white': ['White'], 'red': ['Red'], 'orange': ['Orange'], 'yellow': ['Yellow'], 'green': ['Green'],
-    'forest': ['Dark Green', 'Forest', 'Green'], 'teal': ['Teal'], 'lightblue': ['Sky Blue', 'Light Blue', 'Baby Blue'],
-    'blue': ['Royal Blue', 'Blue'], 'purple': ['Purple'], 'pink': ['Pink'], 'burgundy': ['Burgundy'], 'gold': ['Gold'],
-    'cyan': ['Cyan'], 'lime': ['Lime'], 'lavender': ['Lavender'], 'brightblue': ['Blue', 'Royal Blue'],
+    'white': ['White', 'Ice'], 'red': ['Red', 'Scarlet'], 'orange': ['Orange', 'Tangerine'], 'yellow': ['Yellow', 'Lemon'],
+    'green': ['Green', 'Emerald'], 'forest': ['Dark Green', 'Forest', 'Green'], 'teal': ['Teal'],
+    'lightblue': ['Sky Blue', 'Light Blue', 'Baby Blue'], 'blue': ['Royal Blue', 'Blue'], 'purple': ['Purple'],
+    'pink': ['Pink', 'Hot Pink'], 'burgundy': ['Burgundy', 'Maroon'], 'gold': ['Gold', 'Amber'], 'cyan': ['Cyan'],
+    'lime': ['Lime', 'Lime Green'], 'lavender': ['Lavender'], 'brightblue': ['Blue', 'Azure', 'Royal Blue'],
     'black': ['Black'], 'grey': ['Gray', 'Grey'],
 }
 
@@ -87,12 +89,21 @@ def main():
         return {'m': fn('m'), 'f': fn('f')}
 
     beanie = both(lambda g: [coloured(D[('hat', g)], 'Wool Beanie')])
+    trucker_fwd = both(lambda g: [coloured(D[('hat', g)], 'Trucker Forwards')])
+    trucker_back = both(lambda g: [coloured(D[('hat', g)], 'Trucker Backwards')])
+    hats_street = both(lambda g: beanie[g] + trucker_fwd[g] + trucker_back[g])
     shades_biker = both(lambda g: fixed(D[('glasses', g)], 'Black Wraparounds', 'Black Winter Shades') if g == 'm'
                         else fixed(D[('glasses', g)], 'Black Aviators'))
     shades_smart = both(lambda g: fixed(D[('glasses', g)], 'Gold Aviators', 'Black Summer Shades') if g == 'm'
                         else fixed(D[('glasses', g)], 'Gold Aviators', 'Black Aviators'))
-    chain = both(lambda g: fixed(D[('neck', g)], 'Gold Chain', 'Silver Chain'))
-    gold_chain = both(lambda g: fixed(D[('neck', g)], 'Gold Chain'))
+    chain = both(lambda g: fixed(D[('neck', g)], 'Gold Chain', 'Silver Chain') if g == 'm'
+                 else fixed(D[('neck', g)], 'Gold Necklace', 'Silver Necklace',
+                            'Gold Loose Link Chain', 'Platinum Loose Link Chain',
+                            'Gold Belcher Chain', 'Platinum Belcher Chain',
+                            'Gold Pretzel Chain', 'Platinum Pretzel Chain',
+                            'Gold Curb Chain', 'Platinum Curb Chain'))
+    gold_chain = both(lambda g: fixed(D[('neck', g)], 'Gold Chain') if g == 'm'
+                      else fixed(D[('neck', g)], 'Gold Necklace', 'Gold Loose Link Chain', 'Gold Belcher Chain', 'Gold Curb Chain'))
     watch = both(lambda g: fixed(D[('watch', g)], 'Gold Watch') if g == 'm' else fixed(D[('watch', g)], 'Gold Fashion'))
     tie = both(lambda g: [coloured(D[('neck', g)], 'Tie')] if g == 'm' else [coloured(D[('neck', g)], 'Skinny Tie')])
     mask_colour = both(lambda g: [coloured(D[('mask', g)], 'Face Bandana', fallback='black')])
@@ -106,7 +117,9 @@ def main():
     open_collar = {'m': [], 'f': []}
     for g, f in (('m', 'male_tops'), ('f', 'female_tops')):
         tops = load(folder, f)
-        open_collar[g] = sorted(int(k) for k, tex in tops.items() if any((v.get('Localized') or '').endswith('Revere Collar') for v in tex.values()))
+        suffixes = ('Revere Collar',) if g == 'm' else ('Revere Collar', 'Mini Dress', 'Sun Dress', 'Corset', 'Dotted Tank', 'Romper')
+        open_collar[g] = sorted(int(k) for k, tex in tops.items()
+                                if any((v.get('Localized') or '').endswith(suffixes) for v in tex.values()))
 
     def piece(slot, chance, items, only=None, when=None, tops=None):
         p = {'slot': slot, 'chance': chance}
@@ -126,10 +139,12 @@ def main():
         # No masks: they don't hide their faces.
         'VS': [piece('hat', 0.35, trilby), piece('neck', 1.0, tie, only='shirt'), piece('glasses', 0.5, shades_smart)],
         # Your crew, in your colour.
-        'player_street': [piece('hat', 0.4, beanie), piece('neck', 0.8, chain, tops=open_collar)],
+        'player_street': [piece('hat', 0.45, hats_street), piece('neck', 0.8, chain, tops=open_collar)],
         'player_biker': [piece('hat', 0.35, skull_cap), piece('glasses', 0.5, shades_biker)],
         'player_smart': [piece('hat', 0.3, trilby), piece('neck', 1.0, tie, only='shirt'), piece('glasses', 0.4, shades_smart)],
-        'player_mixed': [piece('hat', 0.3, beanie), piece('glasses', 0.3, shades_smart), piece('neck', 0.6, chain, tops=open_collar)],
+        'player_club': [piece('neck', 0.75, chain, tops=open_collar), piece('glasses', 0.4, shades_smart), piece('watch', 0.35, watch)],
+        'player_tactical': [piece('hat', 1.0, hats_street), piece('glasses', 0.4, shades_biker)],
+        'player_mixed': [piece('hat', 0.35, hats_street), piece('glasses', 0.3, shades_smart), piece('neck', 0.6, chain, tops=open_collar)],
         # Bosses and lieutenants: a step up, so you can pick them out in a fight.
         'lead': [piece('neck', 1.0, gold_chain, tops=open_collar), piece('watch', 1.0, watch), piece('glasses', 1.0, shades_smart)],
     }
@@ -208,6 +223,105 @@ def main():
         for crew, cat in base.items():
             n['legs'][crew.lower()] = n['legs'][cat][:1]
             n['shoes'][crew.lower()] = n['shoes'][base_shoes[crew]][:1]
+
+    # ---- 3.5: Club and Tactical styles (built from the verified v-clothingnames + v-besttorso datasets) ----
+    bt_m = load(folder, 'besttorso_male'); bt_f = load(folder, 'besttorso_female')
+    shoes_m = load(folder, 'male_shoes'); shoes_f = load(folder, 'female_shoes')
+
+    def torso_part(bt, drawable):
+        entry = bt.get(str(drawable), {}).get('0', {})
+        assert 'BestTorsoDrawable' in entry, ('missing besttorso', drawable)
+        return {'c': 3, 'd': int(entry['BestTorsoDrawable']), 't0': int(entry.get('BestTorsoTexture', 0))}
+
+    def coloured_top(tops, drawable):
+        tex = tops[str(drawable)]
+        found = {}
+        for key, words in COLOUR_WORDS.items():
+            for w in words:
+                hit = [int(t) for t, v in tex.items() if (v.get('Localized') or '').startswith(w + ' ')]
+                if hit:
+                    found[key] = hit[0]
+                    break
+        assert len(found) == 19, (drawable, len(found), set(COLOUR_WORDS) - set(found))
+        return {'c': 11, 'd': drawable, 't': found}
+
+    def fixed_top(tops, exact_name):
+        hit = by_name(tops, exact_name)
+        assert hit is not None, ('missing top', exact_name)
+        return {'c': 11, 'd': hit[0], 't0': hit[1]}, hit[0]
+
+    def piece_list(pool_data, *names):
+        out = []
+        for nm in names:
+            hit = by_name(pool_data, nm)
+            assert hit is not None, ('missing neutral piece', nm)
+            out.append({'d': hit[0], 't': hit[1]})
+        return out
+
+    # Neutral legs and shoes for Club and Tactical.
+    data['neutral']['m']['legs']['club'] = data['neutral']['m']['legs']['suit'] + data['neutral']['m']['legs']['street'][:2]
+    data['neutral']['f']['legs']['club'] = piece_list(legs_f, 'Black Skinny', 'Black Leggings', 'Dark Slacks')
+    data['neutral']['f']['legs']['club_dress'] = piece_list(legs_f, 'Black Leggings')
+    data['neutral']['m']['legs']['tactical'] = piece_list(legs_m, 'Black Combat Pants', 'Charcoal Combat Pants', 'Gray Combat Pants', 'Black Cargo', 'Olive Cargo')
+    data['neutral']['m']['legs']['tac_uni'] = piece_list(legs_m, 'Black Combat Pants')
+    data['neutral']['f']['legs']['tactical'] = piece_list(legs_f, 'Black Combat Pants', 'Charcoal Combat Pants', 'Gray Combat Pants', 'Black Cargos', 'Olive Cargos')
+    data['neutral']['f']['legs']['tac_uni'] = piece_list(legs_f, 'Black Combat Pants')
+    data['neutral']['m']['shoes']['tactical'] = piece_list(shoes_m, 'Black Tactical Boots', 'Charcoal Tactical Boots', 'Sage Tactical Boots')
+    data['neutral']['m']['shoes']['tac_uni'] = piece_list(shoes_m, 'Black Tactical Boots')
+    data['neutral']['f']['shoes']['tactical'] = piece_list(shoes_f, 'Black Tactical Boots', 'Charcoal Tactical Boots', 'Sage Tactical Boots')
+    data['neutral']['f']['shoes']['tac_uni'] = piece_list(shoes_f, 'Black Tactical Boots')
+
+    # Club: 19 colours, both genders. Matching uniform = Revere Collar (405 m / 429 f).
+    club_looks = []
+    for d, under, legs_cat, shoes_cat, uni in [
+        (405, 'none', 'club', 'formal', True),
+        (428, 'none', 'club', 'formal', False),
+        (423, 'shirt', 'suit', 'formal', False),
+        (499, 'none', 'street', 'street', False),
+        (500, 'none', 'street', 'street', False),
+        (510, 'plain', 'street', 'street', False),
+    ]:
+        look = {'g': 'm', 'parts': [coloured_top(tops_m, d), torso_part(bt_m, d)], 'under': under, 'legs': legs_cat, 'shoes': shoes_cat}
+        if uni: look['uniform'] = True
+        club_looks.append(look)
+    for d, under, legs_cat, shoes_cat, uni in [
+        (429, 'none', 'club', 'formal', True),
+        (458, 'none', 'club', 'formal', False),
+        (416, 'none', 'club_dress', 'formal', False),
+        (433, 'none', 'club_dress', 'formal', False),
+        (487, 'none', 'club', 'formal', False),
+        (575, 'none', 'club', 'formal', False),
+        (583, 'none', 'club_dress', 'formal', False),
+    ]:
+        look = {'g': 'f', 'parts': [coloured_top(tops_f, d), torso_part(bt_f, d)], 'under': under, 'legs': legs_cat, 'shoes': shoes_cat}
+        if uni: look['uniform'] = True
+        club_looks.append(look)
+    styles['player_club'] = club_looks
+
+    # Tactical: neutral combat gear with hatColour=True (guaranteed 19-colour beanie or trucker cap carries crew colour).
+    tac_looks = []
+    for exact, under, legs_cat, shoes_cat, uni in [
+        ('Black Combat Top', 'none', 'tac_uni', 'tac_uni', True),
+        ('Charcoal Combat Top', 'none', 'tactical', 'tactical', False),
+        ('Black Combat Sweater', 'none', 'tactical', 'tactical', False),
+        ('Black Tactical Blouson', 'plain', 'tactical', 'tactical', False),
+        ('Black Closed Field', 'none', 'tactical', 'tactical', False),
+        ('Black Open Field', 'plain', 'tactical', 'tactical', False),
+    ]:
+        top_m, dm = fixed_top(tops_m, exact)
+        look_m = {'g': 'm', 'parts': [top_m, torso_part(bt_m, dm)], 'under': under, 'legs': legs_cat, 'shoes': shoes_cat, 'hatColour': True}
+        if uni: look_m['uniform'] = True
+        tac_looks.append(look_m)
+
+        top_f, df = fixed_top(tops_f, exact)
+        look_f = {'g': 'f', 'parts': [top_f, torso_part(bt_f, df)], 'under': under, 'legs': legs_cat, 'shoes': shoes_cat, 'hatColour': True}
+        if uni: look_f['uniform'] = True
+        tac_looks.append(look_f)
+    styles['player_tactical'] = tac_looks
+
+    data.setdefault('femaleChance', {})
+    data['femaleChance']['player_club'] = 0.45
+    data['femaleChance']['player_tactical'] = 0.35
 
     data['hatHair'] = {
         'm': hair_ids(hair_m, ['Buzzcut', 'Shorter Cut', 'Short Brushed', 'Caesar', 'Short Side Part', 'Military Buzzcut', 'Cornrows']),

@@ -224,7 +224,7 @@ namespace FrontsAndRivals.Attacks
             if (_live.Active) return true;
             CrewDef crew = _content.Crew(a.Crew);
             CrewMember leader = Nemesis.Crew(e.State, a.Crew).Member(a.Leader);
-            if (!_live.Start(a, front, crew, leader, _config.PoliceRespond)) { _liveFailed = a; return false; }
+            if (!_live.Start(a, front, crew, leader, _config.PoliceRespond, _config.DriveBy)) { _liveFailed = a; return false; }
             a.Phase = AttackPhase.Live;
             _streamer.SetFighting(front.Id, true);
             GTA.UI.Screen.ShowSubtitle(Lang.T("attack.live.coming", "crew", crew.Tagged, "front", front.ShortName), 6000);
@@ -257,7 +257,8 @@ namespace FrontsAndRivals.Attacks
                 CrewMember leader = Nemesis.Crew(s, a.Crew).Member(a.Leader);
                 a.Squad = r.AttackersLeft;
                 a.Strength = Resolver.AttackStrength(a.Squad, crew.SoldierPower, r.LeaderKilled ? 0 : Nemesis.LeaderBonus(leader),
-                    leader != null && leader.LeaderTrait == LeaderTrait.Ruthless, Nemesis.Crew(s, a.Crew).Grudge);
+                    leader != null && leader.LeaderTrait == LeaderTrait.Ruthless, Nemesis.Crew(s, a.Crew).Grudge)
+                    * crew.EffectiveStrengthFactor * Difficulty.Strength(s.Difficulty);
                 if (r.LeaderKilled && leader != null && leader.Alive)
                 {
                     leader.Alive = false;
@@ -310,6 +311,10 @@ namespace FrontsAndRivals.Attacks
                     o.Events.Add(Nemesis.Ev("leaderEscaped", "leader", leader.DisplayName, "front", front.ShortName));
                 }
             }
+            // 3.5 Turncoats: after a finished live defense you won where attackers broke and ran, one may offer to switch
+            // sides next morning on the Hire page (no pop-up).
+            if (won && r.Finished && r.AttackersFled > 0 && e.MaybeQueueTurncoat(a.Crew, r.AttackersFled, _rng()))
+                Log.Write("Director: a routed " + (crew != null ? crew.Name : a.Crew) + " attacker will appear on tomorrow's Hire page");
             Report(e, a, front, crew, leader, o, true);
         }
 

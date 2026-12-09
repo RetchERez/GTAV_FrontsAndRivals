@@ -34,6 +34,7 @@ namespace FrontsAndRivals.Data
         [DataMember(Name = "legs")] public string Legs;        // street / biker / suit, or null when the trousers are coloured
         [DataMember(Name = "shoes")] public string Shoes;      // street / boots / formal
         [DataMember(Name = "uniform")] public bool Uniform;    // the crew's uniform: worn whenever it comes in the colour
+        [DataMember(Name = "hatColour")] public bool HatColour; // 3.5: neutral gear (e.g. Tactical) where a guaranteed crew-coloured hat carries the colour
 
         /// <summary>A major piece of this look comes in the colour.</summary>
         public bool Wears(string colour)
@@ -219,6 +220,14 @@ namespace FrontsAndRivals.Data
                 if (Pick(seed, salt, 1000) >= (int)Math.Round(x.Chance * 1000)) continue;
                 List<OutfitPart> options = female ? x.Female : x.Male;
                 if (options == null || options.Count == 0) continue;
+                // A HatColour look (Tactical) relies on the hat carrying the crew colour: pick only from hats that have it.
+                if (x.Slot == "hat" && look != null && look.HatColour)
+                {
+                    var matching = new List<OutfitPart>();
+                    foreach (OutfitPart cand in options) if (cand.Has(colour)) matching.Add(cand);
+                    if (matching.Count == 0) continue;
+                    options = matching;
+                }
                 OutfitPart p = options[Pick(seed, salt + 3, options.Count)];
                 int tex;
                 if (!p.Coloured) tex = p.FixedTexture;
@@ -245,14 +254,41 @@ namespace FrontsAndRivals.Data
         private static uint Mix(int n) { return unchecked((uint)n * 2654435761u); }
         private static int Pick(int seed, int salt, int count) { return count <= 0 ? 0 : (int)(Mix(seed * 31 + salt) % (uint)count); }
 
+        /// <summary>True if this style has a guaranteed (chance >= 1, non-attack) hat prop in the given colour.</summary>
+        public static bool HasColouredHat(OutfitData data, string style, bool female, string colour)
+        {
+            if (data == null || data.Extras == null || string.IsNullOrEmpty(style) || string.IsNullOrEmpty(colour)) return false;
+            List<ExtraPiece> list;
+            if (!data.Extras.TryGetValue(style, out list) || list == null) return false;
+            foreach (ExtraPiece x in list)
+            {
+                if (x.Slot != "hat" || x.When == "attack" || x.Chance < 1.0) continue;
+                List<OutfitPart> opts = female ? x.Female : x.Male;
+                if (opts == null) continue;
+                foreach (OutfitPart p in opts) if (p.Has(colour)) return true;
+            }
+            return false;
+        }
+
+        /// <summary>True if the look wears the crew colour on a component, or carries it via a guaranteed hat (HatColour).</summary>
+        public static bool FitsColour(OutfitData data, string style, OutfitLook look, string colour)
+        {
+            if (look == null) return false;
+            if (look.Wears(colour)) return true;
+            return look.HatColour && HasColouredHat(data, style, look.Gender == "f", colour);
+        }
+
         /// <summary>The style a group dresses in: a crew id (CK street, IR bikers, VS suits) or "player".</summary>
-        public static Dressing Choose(OutfitData data, string style, string colour, int seed) { return Choose(data, style, colour, seed, null); }
+        public static Dressing Choose(OutfitData data, string style, string colour, int seed) { return Choose(data, style, colour, seed, null, false, false); }
 
         /// <param name="female">Force the gender (your guards keep the gender their name has); null picks by the style's mix.</param>
-        public static Dressing Choose(OutfitData data, string style, string colour, int seed, bool? female0) { return Choose(data, style, colour, seed, female0, false); }
+        public static Dressing Choose(OutfitData data, string style, string colour, int seed, bool? female0) { return Choose(data, style, colour, seed, female0, false, false); }
 
         /// <param name="lead">A boss or lieutenant: the leader's extras (gold chain, watch, shades) on top.</param>
-        public static Dressing Choose(OutfitData data, string style, string colour, int seed, bool? female0, bool lead)
+        public static Dressing Choose(OutfitData data, string style, string colour, int seed, bool? female0, bool lead) { return Choose(data, style, colour, seed, female0, lead, false); }
+
+        /// <param name="varied">True = skip the uniform filter so each guard picks a different look from the style.</param>
+        public static Dressing Choose(OutfitData data, string style, string colour, int seed, bool? female0, bool lead, bool varied)
         {
             if (data == null || data.Styles == null) return null;
             List<OutfitLook> looks;
@@ -262,10 +298,10 @@ namespace FrontsAndRivals.Data
             bool female = female0.HasValue ? female0.Value : (Mix(seed * 7 + 3) % 1000) / 1000.0 < fc;
             string g = female ? "f" : "m";
             var fits = new List<OutfitLook>();
-            foreach (OutfitLook l in looks) if (l.Gender == g && l.Wears(colour)) fits.Add(l);
-            if (fits.Count == 0 && !female0.HasValue) { female = !female; g = female ? "f" : "m"; foreach (OutfitLook l in looks) if (l.Gender == g && l.Wears(colour)) fits.Add(l); }
+            foreach (OutfitLook l in looks) if (l.Gender == g && FitsColour(data, style, l, colour)) fits.Add(l);
+            if (fits.Count == 0 && !female0.HasValue) { female = !female; g = female ? "f" : "m"; foreach (OutfitLook l in looks) if (l.Gender == g && FitsColour(data, style, l, colour)) fits.Add(l); }
             if (fits.Count == 0) return null; // nothing in this colour: never dress someone out of their colour
-            if (fits.Exists(l => l.Uniform)) fits.RemoveAll(l => !l.Uniform); // everyone in the same uniform
+            if (!varied && fits.Exists(l => l.Uniform)) fits.RemoveAll(l => !l.Uniform); // everyone in the same uniform unless Varied
             OutfitLook look = fits[Pick(seed, 11, fits.Count)];
 
             var d = new Dressing { Female = female, Look = look, Colour = colour };

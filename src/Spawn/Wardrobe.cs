@@ -23,8 +23,20 @@ namespace FrontsAndRivals.Spawn
         /// <summary>Your crew's colour now (Main supplies it).</summary>
         public static Func<string> PlayerColour = () => CrewColors.DefaultPlayer;
 
-        /// <summary>Your crew's style now (Main supplies it).</summary>
+        /// <summary>Your crew's legacy single style (Main supplies it).</summary>
         public static Func<string> PlayerStyle = () => CrewColors.DefaultStyle;
+
+        /// <summary>3.5: ticked crew styles, Matching/Varied, Dress by Rank, Dress for the Front (Main supplies them).</summary>
+        public static Func<List<string>> PlayerStyles = () => null;
+        public static Func<bool> PlayerVaried = () => false;
+        public static Func<bool> PlayerDressByRank = () => false;
+        public static Func<bool> PlayerDressForFront = () => false;
+
+        /// <summary>Key that changes whenever any crew-look setting changes, for live re-dressing.</summary>
+        public static string PlayerLookKey()
+        {
+            return CrewColors.LookSignature(PlayerColour(), PlayerStyles(), PlayerStyle(), PlayerVaried(), PlayerDressByRank(), PlayerDressForFront());
+        }
 
         public static bool Enabled { get { return Data != null && Data.Styles != null; } }
 
@@ -95,12 +107,39 @@ namespace FrontsAndRivals.Spawn
         /// <param name="lead">A boss or lieutenant: dressed a step up (gold chain, watch, shades).</param>
         public static Dressing ForCrew(string crewId, int seed, bool lead) { return Enabled ? OutfitRules.Choose(Data, crewId, CrewColors.ForCrew(crewId), seed, null, lead) : null; }
 
-        /// <summary>One of your guards: your colour, the guard's own gender, the same look every time.</summary>
+        /// <summary>One of your guards: your colour, the guard's own gender, the same look every time.
+        /// Respects Matching/Varied, multi-style, Dress by Rank and Dress for the Front.</summary>
         public static Dressing ForGuard(GuardState g)
         {
             if (!Enabled || g == null) return null;
             bool female = g.Model != null && g.Model.StartsWith("a_f_", StringComparison.OrdinalIgnoreCase);
-            return OutfitRules.Choose(Data, CrewColors.StyleKey(PlayerStyle()), PlayerColour(), g.Id * 977 + 13, female);
+            bool lead;
+            string style = CrewColors.PickStyleForGuard(g.Id, g.Rank, g.Front, PlayerStyles(), PlayerStyle(), PlayerDressByRank(), PlayerDressForFront(), out lead);
+            return ChooseWithFallback(style, g.Id * 977 + 13, female, lead);
+        }
+
+        /// <summary>One of your street-crew hangout members: picks from your ticked styles by seed.</summary>
+        public static Dressing ForPlayerSeed(int seed)
+        {
+            if (!Enabled) return null;
+            string style = CrewColors.PickStyleForSeed(seed, PlayerStyles(), PlayerStyle());
+            return ChooseWithFallback(style, seed, null, false);
+        }
+
+        private static Dressing ChooseWithFallback(string style, int seed, bool? female, bool lead)
+        {
+            string colour = PlayerColour();
+            bool varied = PlayerVaried();
+            Dressing d = OutfitRules.Choose(Data, CrewColors.StyleKey(style), colour, seed, female, lead, varied);
+            if (d != null) return d;
+            // If every piece of the chosen style was pruned (e.g. Tactical hats on a different game build), try another ticked style or Street.
+            foreach (string alt in CrewColors.EffectiveStyles(PlayerStyles(), PlayerStyle()))
+            {
+                if (alt == style) continue;
+                d = OutfitRules.Choose(Data, CrewColors.StyleKey(alt), colour, seed, female, lead, varied);
+                if (d != null) return d;
+            }
+            return style != CrewColors.DefaultStyle ? OutfitRules.Choose(Data, CrewColors.StyleKey(CrewColors.DefaultStyle), colour, seed, female, lead, varied) : null;
         }
 
         public static string ModelName(Dressing d) { return d.Female ? Female : Male; }

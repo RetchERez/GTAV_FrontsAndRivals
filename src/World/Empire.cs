@@ -108,10 +108,16 @@ namespace FrontsAndRivals.Rules
             Trait.Sharpshooter, Trait.Tough, Trait.Hothead, Trait.NightOwl, Trait.Medic, Trait.Loyal, Trait.Nervous
         };
 
-        /// <summary>The Broker's offers for the day: new faces each day, unhired ones are gone.</summary>
+        /// <summary>The Broker's offers for the day: new faces each day, unhired ones are gone.
+        /// Any turncoat who surrendered after a routed attack joins the Hire list at the 06:00 refresh.</summary>
         public void RefreshOffers(Random rng, int day)
         {
             _s.Offers.Clear();
+            if (_s.Turncoat != null)
+            {
+                _s.Offers.Add(_s.Turncoat);
+                _s.Turncoat = null;
+            }
             for (int i = 0; i < Economy.RecruitsPerDay; i++)
             {
                 GuardState g = NewGuard(rng);
@@ -123,9 +129,32 @@ namespace FrontsAndRivals.Rules
             _s.OffersDay = day;
         }
 
+        public const double TurncoatChance = 0.20;   // about one rout in five
+        public const double TurncoatDiscount = 0.70; // 30% off usual hire price
+        public const int TurncoatGrudge = 3;         // their old crew +3 anger
+
+        /// <summary>When attackers break and run in a finished live defense you won, sometimes one surrenders and
+        /// turns up on tomorrow's Hire page. Never more than one waiting; uses a normal guard model via NewGuard.</summary>
+        public bool MaybeQueueTurncoat(string crewId, int attackersFled, Random rng)
+        {
+            if (attackersFled <= 0 || _s.Turncoat != null || !Owners.IsCrew(crewId) || rng == null) return false;
+            if (rng.NextDouble() >= TurncoatChance) return false;
+            GuardState g = NewGuard(rng);
+            g.Id = 0;
+            g.Trait = (int)RecruitTraits[rng.Next(RecruitTraits.Length)];
+            Stats.Set(g, Stats.Seed((Trait)g.Trait, rng));
+            g.FromCrew = crewId;
+            _s.Turncoat = g;
+            CrewState cs = Nemesis.Crew(_s, crewId);
+            if (cs != null) Nemesis.AddGrudge(cs, TurncoatGrudge);
+            return true;
+        }
+
         public int OfferPrice(GuardState offer)
         {
             int price = Economy.HirePrice((Trait)offer.Trait, Stats.Overall(offer));
+            if (!string.IsNullOrEmpty(offer.FromCrew))
+                price = Math.Max(Economy.MinHire, (int)(Math.Round(price * TurncoatDiscount / 25.0) * 25));
             return _s.Day <= _s.FearUntilDay ? (int)(Math.Round(price * DangerMoney / 50.0) * 50) : price;
         }
 
@@ -408,6 +437,7 @@ namespace FrontsAndRivals.Rules
             Nemesis.EnsureCrews(_s, _content, rng);
             _s.Attack = null;
             _s.Raid = null;
+            _s.Turncoat = null;
             _s.RuledAll = false;
             _s.FrontAttackedMs.Clear();
             _s.LastAttackMs = nowMs; // a normal wait before the first attack of the new run
@@ -588,6 +618,7 @@ namespace FrontsAndRivals.Rules
         {
             foreach (GuardState g in _s.Guards) if (g.First == first && g.Last == last) return true;
             foreach (GuardState g in _s.Offers) if (g.First == first && g.Last == last) return true;
+            if (_s.Turncoat != null && _s.Turncoat.First == first && _s.Turncoat.Last == last) return true;
             foreach (CrewState c in _s.Crews)
                 if (c.Members != null) foreach (CrewMember m in c.Members) if (m.First == first && m.Last == last) return true;
             return false;

@@ -95,6 +95,8 @@ namespace FrontsAndRivals.Core
         public bool BodyguardsStayWithCharacter = true; // each bodyguard stays with Michael, Franklin or Trevor, whoever called them
         public bool PurchaseShot = true;       // the establishing shot when you buy a front
         public bool Tips = true;               // first-time tips
+        public bool FrontPerks = true;         // free wash, repair, health and ammo at fronts you own
+        public bool DriveBy = true;            // Dead Kings passengers may shoot from their car on approach
         public bool ArrivalCamera = true;
         // [Economy]
         public double IncomeMultiplier = 1.0;
@@ -165,6 +167,8 @@ namespace FrontsAndRivals.Core
             c.BodyguardsStayWithCharacter = Bool(ini, "Guards", "BodyguardsStayWithCharacter", c.BodyguardsStayWithCharacter, warn);
             c.PurchaseShot = Bool(ini, "General", "PurchaseShot", c.PurchaseShot, warn);
             c.Tips = Bool(ini, "General", "Tips", c.Tips, warn);
+            c.FrontPerks = Bool(ini, "General", "FrontPerks", c.FrontPerks, warn);
+            c.DriveBy = Bool(ini, "Attacks", "DriveBy", c.DriveBy, warn);
             string diff = ini.Get("Attacks", "Difficulty");
             if (!string.IsNullOrEmpty(diff))
             {

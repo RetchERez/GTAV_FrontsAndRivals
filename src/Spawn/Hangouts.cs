@@ -159,6 +159,15 @@ namespace FrontsAndRivals.Spawn
                 int size = HangoutRules.GroupSize(kind, _rng.Next());
                 bool car = kind == HangoutKind.Cruise || (kind == HangoutKind.HangOut && HangoutRules.WithCar(_rng.Next()));
                 string carModel = car && _registry.CanSpawnVehicle ? PickCar(e, owner) : null;
+                if (carModel != null)
+                {
+                    var checkCar = new Model(carModel);
+                    if (!checkCar.IsValid || !checkCar.IsVehicle)
+                    {
+                        Log.Write("Hangouts: invalid vehicle model '" + carModel + "', skipping car");
+                        carModel = null;
+                    }
+                }
                 if (kind == HangoutKind.Cruise && carModel == null) kind = HangoutKind.Walk; // no car to cruise in: walk instead
                 // The crime is picked once the group's car is settled, so a chase never loses its car.
                 StreetCrime crime = StreetCrime.None;
@@ -316,11 +325,7 @@ namespace FrontsAndRivals.Spawn
         private string PickCar(Empire e, string owner)
         {
             if (owner == Owners.Player)
-            {
-                // Your people drive the everyday rides of whoever's turf they took it from: a plain sedan, painted yours.
-                string[] own = { "washington", "schafter2", "primo2", "baller3" };
-                return own[_rng.Next(own.Length)];
-            }
+                return CrewRides.PickHangout(e.State.CrewStyles, e.State.CrewStyle, _rng.Next());
             CrewDef crew = _content.Crew(owner);
             CrewState cs = Nemesis.Crew(e.State, owner);
             if (crew == null) return null;
@@ -330,8 +335,7 @@ namespace FrontsAndRivals.Spawn
 
         private static Dressing PlayerDressing(int seed)
         {
-            if (!Wardrobe.Enabled) return null;
-            return OutfitRules.Choose(Wardrobe.Data, CrewColors.StyleKey(Wardrobe.PlayerStyle()), Wardrobe.PlayerColour(), seed, null);
+            return Wardrobe.ForPlayerSeed(seed);
         }
 
         private void TrySpawn(Group g, Empire e)

@@ -93,8 +93,18 @@ namespace FrontsAndRivals.Data
                 if (g.Trait == (int)FrontsAndRivals.Rules.Trait.Lookout) g.Trait = (int)FrontsAndRivals.Rules.Trait.None;
                 if (g.Shooting + g.Strength + g.Stamina + g.Stealth == 0)
                 {
-                    int[] v = FrontsAndRivals.Rules.Stats.FromRank(FrontsAndRivals.Rules.Rank.Recruit, g.Id + g.First.Length);
+                    int[] v = FrontsAndRivals.Rules.Stats.FromRank(FrontsAndRivals.Rules.Rank.Recruit, g.Id + (g.First != null ? g.First.Length : 0));
                     g.Shooting = v[0]; g.Strength = v[1]; g.Stamina = v[2]; g.Stealth = v[3];
+                }
+            }
+            if (s.Turncoat != null)
+            {
+                if (string.IsNullOrEmpty(s.Turncoat.Status)) s.Turncoat.Status = GuardStatus.Active;
+                if (s.Turncoat.Trait == (int)FrontsAndRivals.Rules.Trait.Lookout) s.Turncoat.Trait = (int)FrontsAndRivals.Rules.Trait.None;
+                if (s.Turncoat.Shooting + s.Turncoat.Strength + s.Turncoat.Stamina + s.Turncoat.Stealth == 0)
+                {
+                    int[] v = FrontsAndRivals.Rules.Stats.FromRank(FrontsAndRivals.Rules.Rank.Recruit, s.Turncoat.First != null ? s.Turncoat.First.Length : 1);
+                    s.Turncoat.Shooting = v[0]; s.Turncoat.Strength = v[1]; s.Turncoat.Stamina = v[2]; s.Turncoat.Stealth = v[3];
                 }
             }
             // Saves from before "danger money" have FearUntilDay = 0 (fields load as 0); 0 can only mean unset.

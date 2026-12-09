@@ -49,7 +49,7 @@ namespace FrontsAndRivals.Data
         public const string DefaultPlayer = "white";
 
         /// <summary>Your crew's look, picked in Settings: every guard wears it in your colour.</summary>
-        public static readonly string[] Styles = { "Street", "Smart", "Biker", "Mixed" };
+        public static readonly string[] Styles = { "Street", "Smart", "Biker", "Club", "Tactical", "Mixed" };
         public const string DefaultStyle = "Street";
         /// <summary>A look's name as the player sees it (Styles holds the saved ids).</summary>
         public static string StyleLabel(string style) { return Lang.T("data.styles." + (Array.IndexOf(Styles, style) >= 0 ? style : DefaultStyle).ToLowerInvariant()); }
@@ -63,6 +63,100 @@ namespace FrontsAndRivals.Data
         }
 
         public static string StyleKey(string style) { return "player_" + (Array.IndexOf(Styles, style) >= 0 ? style : DefaultStyle).ToLowerInvariant(); }
+
+        /// <summary>The active set of ticked styles (always at least one, in Styles order). Falls back to the legacy
+        /// single CrewStyle on saves from before 3.5.</summary>
+        public static List<string> EffectiveStyles(IList<string> saved, string legacy)
+        {
+            var outList = new List<string>();
+            if (saved != null)
+            {
+                foreach (string s in Styles)
+                    foreach (string want in saved)
+                        if (string.Equals(s, want, StringComparison.OrdinalIgnoreCase)) { outList.Add(s); break; }
+            }
+            if (outList.Count == 0)
+            {
+                string one = DefaultStyle;
+                if (!string.IsNullOrEmpty(legacy))
+                    foreach (string s in Styles)
+                        if (string.Equals(s, legacy, StringComparison.OrdinalIgnoreCase)) { one = s; break; }
+                outList.Add(one);
+            }
+            return outList;
+        }
+
+        /// <summary>Ticks or unticks one style. Returns the updated list (always at least one style left ticked).</summary>
+        public static List<string> ToggleStyle(IList<string> current, string legacy, string style, bool on, out bool changed)
+        {
+            List<string> list = EffectiveStyles(current, legacy);
+            string canonical = null;
+            foreach (string s in Styles) if (string.Equals(s, style, StringComparison.OrdinalIgnoreCase)) { canonical = s; break; }
+            if (canonical == null) { changed = false; return list; }
+            bool has = list.Contains(canonical);
+            if (on)
+            {
+                if (has) { changed = false; return list; }
+                list.Add(canonical);
+                list = EffectiveStyles(list, legacy); // keep canonical Styles order
+                changed = true;
+                return list;
+            }
+            if (!has || list.Count <= 1) { changed = false; return list; } // never leave zero styles ticked
+            list.Remove(canonical);
+            changed = true;
+            return list;
+        }
+
+        private static uint Mix(int n) { return unchecked((uint)n * 2654435761u); }
+
+        /// <summary>Picks one style from the ticked set deterministically from a seed.</summary>
+        public static string PickStyleForSeed(int seed, IList<string> styles, string legacy)
+        {
+            List<string> pool = EffectiveStyles(styles, legacy);
+            if (pool.Count == 1) return pool[0];
+            return pool[(int)(Mix(seed * 31 + 17) % (uint)pool.Count)];
+        }
+
+        /// <summary>Front style override when Dress for the Front is on, or null for no override.
+        /// Fronts have no type field; the business kind comes from the id prefix.</summary>
+        public static string FrontOverrideStyle(string frontId)
+        {
+            if (string.IsNullOrEmpty(frontId)) return null;
+            int cut = frontId.IndexOf('_');
+            string kind = cut > 0 ? frontId.Substring(0, cut) : frontId;
+            if (kind == "club") return "Club";
+            if (kind == "autoshop" || kind == "carwash") return "Tactical";
+            return null;
+        }
+
+        /// <summary>The style (and whether leader extras apply) for one guard.
+        /// Order: Dress by Rank first (Veteran -> Tactical, Lieutenant -> Club + leader extras), then Dress for the Front
+        /// (clubs -> Club, auto shop and car wash -> Tactical), then the ticked styles by guard id.</summary>
+        public static string PickStyleForGuard(int guardId, int rank, string frontId, IList<string> styles, string legacy,
+                                               bool byRank, bool forFront, out bool leadExtras)
+        {
+            leadExtras = false;
+            if (byRank)
+            {
+                if (rank >= 3) { leadExtras = true; return "Club"; } // Rules.Rank.Lieutenant = 3
+                if (rank == 2) return "Tactical";                     // Rules.Rank.Veteran = 2
+            }
+            if (forFront)
+            {
+                string frontStyle = FrontOverrideStyle(frontId);
+                if (frontStyle != null) return frontStyle;
+            }
+            return PickStyleForSeed(guardId, styles, legacy);
+        }
+
+        /// <summary>Stable key describing the player's outfit settings (for live re-dress checks in Streamer and Escorts).</summary>
+        public static string LookSignature(string colour, IList<string> styles, string legacy, bool varied, bool byRank, bool forFront)
+        {
+            List<string> eff = EffectiveStyles(styles, legacy);
+            return (colour ?? DefaultPlayer) + "/" + string.Join(",", eff.ToArray())
+                   + "/" + (varied ? "V" : "M") + (byRank ? "R" : "") + (forFront ? "F" : "");
+        }
 
         /// <summary>The rival crews' colours (fixed).</summary>
         public static string ForCrew(string crewId)

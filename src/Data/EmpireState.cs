@@ -74,6 +74,18 @@ namespace FrontsAndRivals.Data
         [DataMember(Name = "lastCrewCallDay", Order = 47)] public int LastCrewCallDay = -1;
         /// <summary>The last day a boss called in his crew at a takeover (once a day at most).</summary>
         [DataMember(Name = "lastReinforceDay", Order = 48)] public int LastReinforceDay = -1;
+        /// <summary>3.5: false = Matching crew uniform (default, matches older saves); true = Varied looks from the style.</summary>
+        [DataMember(Name = "crewVaried", Order = 49)] public bool CrewVaried;
+        /// <summary>3.5: ticked crew styles (CrewColors.Styles). Null/empty in older saves falls back to CrewStyle.</summary>
+        [DataMember(Name = "crewStyles", Order = 50)] public List<string> CrewStyles;
+        /// <summary>3.5: Veterans wear Tactical, Lieutenants wear Club with leader extras.</summary>
+        [DataMember(Name = "dressByRank", Order = 51)] public bool DressByRank;
+        /// <summary>3.5: club guards wear Club, auto shop and car wash guards wear Tactical.</summary>
+        [DataMember(Name = "dressForFront", Order = 52)] public bool DressForFront;
+        /// <summary>3.5: a rival attacker who surrendered after a rout, queued for the next 06:00 Hire refresh (max one).</summary>
+        [DataMember(Name = "turncoat", Order = 53)] public GuardState Turncoat;
+        /// <summary>3.5: Office switch to turn off front perks (false = follow INI FrontPerks).</summary>
+        [DataMember(Name = "frontPerksOff", Order = 54)] public bool FrontPerksOff;
 
         /// <summary>The JSON reader skips field initialisers: saves from before 3.4 would read these as day 0 ("already
         /// used today"). Set the defaults first; values in the save overwrite them.</summary>
@@ -173,6 +185,8 @@ namespace FrontsAndRivals.Data
         /// <summary>Who this bodyguard is with: "michael", "franklin" or "trevor"; null when not a bodyguard (or from
         /// before 3.3, until someone plays with them).</summary>
         [DataMember(Name = "escortWith", Order = 22)] public string EscortWith;
+        /// <summary>3.5: rival crew id ("CK", "IR", "VS") if this guard was a turncoat who switched sides; null otherwise.</summary>
+        [DataMember(Name = "fromCrew", Order = 23)] public string FromCrew;
 
         /// <summary>Mateo "Smoke" Alvarez</summary>
         public string FullName { get { return string.IsNullOrEmpty(Nick) ? First + " " + Last : First + " \"" + Nick + "\" " + Last; } }

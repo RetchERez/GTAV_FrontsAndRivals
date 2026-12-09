@@ -314,9 +314,23 @@ namespace FrontsAndRivals.Rules
         /// already thin. Returns the front's id, or null for no tip today.</summary>
         public const double TipOffChance = 0.2;
 
+        /// <summary>Cops raid a rival front: about one night in eight, police hit a crew front so it's short-handed the
+        /// next day. Rolled after the tip-off; skips fronts already thinned (so never the tip-off front).</summary>
+        public const double CopsRaidChance = 0.125;
+
         public static string PickTipOff(EmpireState s, ContentDb content, Random rng)
         {
-            if (rng == null || rng.NextDouble() >= TipOffChance) return null;
+            return PickThinnedFront(s, content, rng, TipOffChance);
+        }
+
+        public static string PickCopsRaid(EmpireState s, ContentDb content, Random rng)
+        {
+            return PickThinnedFront(s, content, rng, CopsRaidChance);
+        }
+
+        private static string PickThinnedFront(EmpireState s, ContentDb content, Random rng, double chance)
+        {
+            if (rng == null || rng.NextDouble() >= chance) return null;
             bool any = false;
             foreach (FrontState f in s.Fronts) if (f.Owner == Owners.Player) { any = true; break; }
             if (!any) return null; // only once you're in the game

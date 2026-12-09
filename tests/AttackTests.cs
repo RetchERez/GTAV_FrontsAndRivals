@@ -161,6 +161,26 @@ static class AttackTests
         T.True("About 1 attacker in 20 brings an explosive (" + booms + " per 2,000)", booms > 60 && booms < 140);
         T.True("Same soldier, same gun every visit", ck.WeaponFor(42, 1, 30) == ck.WeaponFor(42, 1, 30));
         T.True("Each crew fights with its own kit", mcontent.Crew("VS").LeaderWeapon() == "carbinerifle" && ir.Explosives.Contains("molotov") && CrewDef.FrontArmor(2) == 50);
+        // 3.5: per-crew fighting style
+        CrewDef vs = mcontent.Crew("VS");
+        T.True("3.5 per-crew squads: Dead Kings +1, Hellfire 0, Vinewood Elite -1 (never below 1)",
+            ck.AdjustSquad(3, 20) == 4 && ir.AdjustSquad(3, 20) == 3 && vs.AdjustSquad(3, 20) == 2 && vs.AdjustSquad(1, 20) == 1);
+        T.True("3.5 per-crew guns: Dead Kings lighter than Vinewood Elite", ck.EffectiveHeavyShare(1, 20) < ir.EffectiveHeavyShare(1, 20) && ir.EffectiveHeavyShare(1, 20) < vs.EffectiveHeavyShare(1, 20));
+        T.True("3.5 per-crew live behaviour: Hellfire fastest/tightest/lighter armour, Vinewood Elite best armour and 150 s police delay, Dead Kings drive-by",
+            ir.EffectiveDriveSpeed > ck.EffectiveDriveSpeed && ir.EffectiveConvoySpacing < ck.EffectiveConvoySpacing && ir.EffectiveLiveArmor < vs.EffectiveLiveArmor
+            && vs.EffectivePoliceDelayMs == 150000 && ck.EffectivePoliceDelayMs == 90000 && ck.DriveBy && !vs.DriveBy);
+        // End-to-end Attacks.Plan with per-crew squad offset and strength factor
+        var ps = SaveService.NewEmpire();
+        var pe = new Empire(ps, mcontent);
+        Nemesis.EnsureCrews(ps, mcontent, new Random(2));
+        pe.SetOwner("autoshop_atomic", Owners.Player); // tier 2 front (base squad 4 at grudge 0)
+        Nemesis.Crew(ps, "IR").QuietUntilDay = 99; Nemesis.Crew(ps, "VS").QuietUntilDay = 99;
+        AttackState ckPlan = Attacks.Plan(ps, mcontent, pe, new Random(3), 5, 12, 100000);
+        Nemesis.Crew(ps, "CK").QuietUntilDay = 99; Nemesis.Crew(ps, "VS").QuietUntilDay = -1;
+        AttackState vsPlan = Attacks.Plan(ps, mcontent, pe, new Random(3), 5, 12, 100000);
+        T.True("Attacks.Plan applies per-crew squad offsets and strength factors (CK +1, VS -1)",
+            ckPlan != null && vsPlan != null && ckPlan.Crew == "CK" && vsPlan.Crew == "VS"
+            && ckPlan.Squad == 5 && vsPlan.Squad == 3 && ckPlan.Strength > 0 && vsPlan.Strength > 0);
         T.True("New names", ck.Name == "Dead Kings" && ir.Name == "Hellfire MC" && mcontent.Crew("VS").Name == "Vinewood Elite");
         T.True("Labels: Unknown at 0, Marked at 20", Attacks.PressureLabel(0) == "Unknown" && Attacks.PressureLabel(20) == "Marked");
     }
