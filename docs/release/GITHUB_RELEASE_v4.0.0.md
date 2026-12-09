@@ -1,0 +1,36 @@
+# Fronts & Rivals 4.0.0
+
+More styles and matching rides for your crew, distinct fighting styles for every rival crew, turncoats, police raids, front perks, and a cleaner Office menu. Your empire carries over.
+
+## Your crew's wardrobe & rides
+
+- Two new styles under Office > Settings > Crew Styles: Club (blazers, fitted shirts, bomber and varsity looks) and Tactical (combat tops and vests with crew-coloured beanies and trucker caps)
+- Pick one or more styles at once, switch between Matching and Varied, or turn on Dress by Rank (Veterans in Tactical, Lieutenants in Club with gold extras) and Dress for the Front (Club at clubs, Tactical at the auto shop and car wash)
+- Promotions and front transfers re-dress spawned guards and bodyguards on the spot
+- Women's outfits now wear chains too, and crew hats cover all 19 crew colours
+- Hangout cars and Call in the Crew rides match your ticked styles, with 4-seat vehicles guaranteed when calling in backup
+
+## Rival crews
+
+- Each crew fights its own way: Dead Kings send larger, lighter-armed squads and fire passenger drive-bys on approach (turn off with `DriveBy=false` in the INI); Hellfire MC arrive faster in tighter biker formations with lighter armour; Vinewood Elite send smaller, heavier-armed, better-armoured squads and hold off police response longer
+- Turncoats: when attackers break and run in a live defense you win, one sometimes turns up on tomorrow's Hire page at 30% off (adding +3 anger to their old crew)
+- Police raids: some nights the LSPD hits a rival front, leaving it short-handed until midnight
+
+## Front perks
+
+- Owned fronts give small free perks when you aren't wanted (5-minute cooldown per front; toggle under Settings > Gameplay or `FrontPerks=false` in the INI): car wash at Hands On, repair and wash at Atomic Auto, health at shops, markets, liquor stores and diners, and firearm ammo top-up at depots and factories
+- Every front's Office page now shows its perk
+
+## Office & polish
+
+- Tidier Settings menu: difficulty, frequencies, live defenses, permanent death and front perks now sit under Settings > Gameplay
+- Fixed a bug where guards without nicknames showed their surname twice on the Guards list, and sorted guards cleanly (Bodyguards, Reserve, Posted, Injured)
+- Expanded Settings > How It Works with guides for Crew Styles & Rides, Front Perks, and Backup & Turncoats
+
+Balance checked with the balance simulator against 3.4 on every difficulty and play style: pace, income and defense win rates stay aligned while each crew feels distinct. All new text is in all 14 languages.
+
+## Download
+
+`FrontsAndRivals-4.0.0.zip` below. Copy the contents of its scripts folder into your GTA V scripts folder, replacing the old files, including FrontsAndRivals.ini (for the new settings) and the `FrontsAndRivals` folder.
+
+Requires Script Hook V, Script Hook V .NET Enhanced and LemonUI (SHVDN3 build). iFruitAddon2 is optional. Single-player only, and free.

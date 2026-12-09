@@ -370,6 +370,10 @@ static class FrontTests
                 && CrewColors.PickStyleForGuard(2, (int)Rank.Soldier, "autoshop_atomic", st1, "Street", true, true, out leadEx) == "Tactical"
                 && CrewColors.PickStyleForGuard(2, (int)Rank.Soldier, "carwash_handson", st1, "Street", false, true, out leadEx) == "Tactical"
                 && CrewColors.PickStyleForGuard(2, (int)Rank.Soldier, "bar_himen", st1, "Street", false, true, out leadEx) == "Street");
+            string baseSig = CrewColors.LookSignature("red", st1, "Street", false, true, true);
+            T.True("Per-guard look signature changes on rank promotion or front transfer",
+                CrewColors.GuardLookSignature(baseSig, (int)Rank.Soldier, "bar_himen") != CrewColors.GuardLookSignature(baseSig, (int)Rank.Veteran, "bar_himen")
+                && CrewColors.GuardLookSignature(baseSig, (int)Rank.Soldier, "bar_himen") != CrewColors.GuardLookSignature(baseSig, (int)Rank.Soldier, "club_cockatoos"));
         }
         T.Section("3.5 Crew rides, turncoats, cops raid, front perks");
         {

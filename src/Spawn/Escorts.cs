@@ -105,7 +105,7 @@ namespace FrontsAndRivals.Spawn
                 else if (en.CalmSince == 0) en.CalmSince = Game.GameTime;
                 else if (Game.GameTime - en.CalmSince > 10000 && g != null) Streamer.Restore(en.Ped, g);
                 // New crew colour, style or outfit setting, or a gun bought in the Office: changes on the spot, like posted guards.
-                string look = Wardrobe.PlayerLookKey();
+                string look = Wardrobe.PlayerLookKey(g);
                 if (g != null && en.Look != look && Wardrobe.Enabled)
                 {
                     Wardrobe.Apply(en.Ped, Wardrobe.ForGuard(g));
@@ -183,7 +183,7 @@ namespace FrontsAndRivals.Spawn
             Wardrobe.Apply(ped, Wardrobe.ForGuard(g)); // in your crew's colour
             ped.RelationshipGroup = Factions.Guards; // before Track
             _registry.Track(ped);
-            _out.Add(new Entry { GuardId = g.Id, Ped = ped, Look = Wardrobe.PlayerLookKey(), Weapon = g.Weapon });
+            _out.Add(new Entry { GuardId = g.Id, Ped = ped, Look = Wardrobe.PlayerLookKey(g), Weapon = g.Weapon });
 
             ped.Weapons.Give(Streamer.WeaponFor(g.Weapon), 500, true, true);
             ped.Accuracy = Math.Min(100, Stats.Accuracy(g.Shooting) + EscortRules.AimBonus(CharacterNow()));

@@ -38,6 +38,14 @@ namespace FrontsAndRivals.Spawn
             return CrewColors.LookSignature(PlayerColour(), PlayerStyles(), PlayerStyle(), PlayerVaried(), PlayerDressByRank(), PlayerDressForFront());
         }
 
+        /// <summary>Per-guard key that also changes on promotions or front transfers, so Dress by Rank and
+        /// Dress for the Front re-dress spawned guards immediately.</summary>
+        public static string PlayerLookKey(GuardState g)
+        {
+            string key = PlayerLookKey();
+            return g == null ? key : CrewColors.GuardLookSignature(key, g.Rank, g.Front);
+        }
+
         public static bool Enabled { get { return Data != null && Data.Styles != null; } }
 
         /// <summary>Set by Main so the one-off outfit check can track its two test characters.</summary>

@@ -57,6 +57,20 @@ namespace FrontsAndRivals.UI
             return new NativeStatsPanel(new NativeStatsInfo(Lang.T("office.stat.defense"), Bar(defense, 300)), new NativeStatsInfo(Lang.T("office.stat.income"), Bar(income, 3000)));
         }
 
+        private static NativeItem PerkRow(PerkKind kind)
+        {
+            string key;
+            switch (kind)
+            {
+                case PerkKind.Wash: key = "wash"; break;
+                case PerkKind.RepairAndWash: key = "repair"; break;
+                case PerkKind.Health: key = "health"; break;
+                case PerkKind.Ammo: key = "ammo"; break;
+                default: return null;
+            }
+            return Info(Lang.T("office.front.perk.title"), Lang.T("office.front.perk." + key + ".desc"), Lang.T("office.front.perk." + key + ".badge"));
+        }
+
         private void DetailFront(Empire e, FrontDef def)
         {
             string owner = e.OwnerOf(def.Id);
@@ -78,6 +92,12 @@ namespace FrontsAndRivals.UI
             NativeItem header = Info(owner == Owners.Player ? Lang.T("office.front.defense", "rating", rating) : Lang.T("office.front.pays"), (owner == Owners.Player ? Lang.T("office.front.defenseHow") + " " : "") + pays, Lang.T("office.perDay", "cash", Money(tonight)));
             header.Panel = FrontBars(defense, Economy.BaseIncome(def));
             _detail.Add(header);
+
+            if (PerkRules.Enabled(_config.FrontPerks, e.State.FrontPerksOff))
+            {
+                NativeItem perkRow = PerkRow(PerkRules.ForFront(def.Id));
+                if (perkRow != null) _detail.Add(perkRow);
+            }
 
             if (owner == Owners.Player)
             {

@@ -366,10 +366,10 @@ namespace FrontsAndRivals.Spawn
                     {
                         Restore(slot.Ped, g); // calm again: back to full, vest topped up
                     }
-                    else if (g != null && Wardrobe.Enabled && slot.Colour != Wardrobe.PlayerLookKey())
+                    else if (g != null && Wardrobe.Enabled && slot.Colour != Wardrobe.PlayerLookKey(g))
                     {
-                        Wardrobe.Apply(slot.Ped, Wardrobe.ForGuard(g)); // new crew colour, style or outfit rule: changes on the spot
-                        slot.Colour = Wardrobe.PlayerLookKey();
+                        Wardrobe.Apply(slot.Ped, Wardrobe.ForGuard(g)); // new crew colour, style, rank or front: changes on the spot
+                        slot.Colour = Wardrobe.PlayerLookKey(g);
                     }
                     else if (g != null && slot.Weapon != g.Weapon)
                     {
@@ -386,7 +386,7 @@ namespace FrontsAndRivals.Spawn
                 Load(slot, gd != null ? Wardrobe.ModelName(gd) : g.Model, wantId, now, () =>
                 {
                     SpawnGuard(slot, g, f.Def.Posts[post], hour, f.Def.Id == LiveFrontId);
-                    if (slot.Ped != null && gd != null) { Wardrobe.Apply(slot.Ped, gd); slot.Colour = Wardrobe.PlayerLookKey(); }
+                    if (slot.Ped != null && gd != null) { Wardrobe.Apply(slot.Ped, gd); slot.Colour = Wardrobe.PlayerLookKey(g); }
                 });
             }
         }

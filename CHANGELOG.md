@@ -1,5 +1,36 @@
 # Changelog
 
+## 4.0.0 (2026-12-09)
+
+Your crew's wardrobe & rides:
+
+- Two new crew styles: Club (blazers, fitted shirts, bomber and varsity looks) and Tactical (combat tops and vests, with your crew colour carried on a matching beanie or trucker cap)
+- Pick one or more styles under Office > Settings > Crew Styles instead of just one, and switch between Matching (one uniform) and Varied (each guard gets a different look from the style, still in your colour)
+- Dress by Rank: Veterans wear Tactical and Lieutenants wear Club with gold chains, watches and shades; Dress for the Front: club guards wear Club, and auto shop and car wash guards wear Tactical (rank rules come first)
+- Promotions and front transfers re-dress spawned guards and bodyguards on the spot
+- Women's outfits now wear chains too, and crew hats cover all 19 crew colours
+- Crew rides follow your styles: hangout cars and Call in the Crew rides match the styles you ticked (Call in the Crew always sends 4-seat vehicles so your whole crew fits)
+
+Rivals:
+
+- Per-crew fighting styles: Dead Kings bring bigger, lighter-armed squads and fire passenger drive-bys on approach (disable with `DriveBy=false` in the INI); Hellfire MC arrive faster in tighter biker formations with lighter armour; Vinewood Elite send smaller, heavier-armed, better-armoured squads and hold off police response longer
+- Turncoats: when attackers break and run in a live defense you win, one of them sometimes turns up on tomorrow's Hire page at a 30% discount (and adds +3 anger to their old crew)
+- Police raids on rival fronts: some nights the LSPD hits a rival front, leaving it short-handed until midnight (reported in the midnight report)
+
+Front perks:
+
+- Owned fronts give small free perks when you aren't wanted (5-minute cooldown per front; toggle under Settings > Gameplay or `FrontPerks=false` in the INI): free car wash at Hands On, free repair and wash at Atomic Auto, free health at shops, markets, liquor stores and diners, and free firearm ammo top-up at depots and factories
+- Each front's Office page now shows its perk
+
+Office & polish:
+
+- Tidier Settings menu: Difficulty, Attack Frequency, Rival Turf Moves, Live Defenses, Permanent Death and Front Perks now live under Settings > Gameplay
+- Fixed a bug where guards without nicknames showed their surname twice on the Guards list, and sorted the Guards list cleanly (Bodyguards, Reserve, Posted, Injured)
+- Expanded Settings > How It Works with guides for Crew Styles & Rides, Front Perks, and Backup & Turncoats
+- Cleaned up internal HUD/menu code and cleared all compiler warnings
+
+Balance: checked with the balance simulator against 3.4 on every difficulty and play style; pace, income and win rates stay aligned while each crew feels distinct. All new text is in all 14 languages.
+
 ## 3.4.0 (2026-11-30)
 
 Map:

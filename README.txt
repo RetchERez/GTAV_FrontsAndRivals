@@ -1,4 +1,4 @@
-FRONTS & RIVALS 3.4
+FRONTS & RIVALS 4.0
 ===================
 
 A free single-player script mod for Grand Theft Auto V Enhanced (Story Mode).
@@ -89,8 +89,27 @@ GETTING STARTED
                        yours on the spot, or send a crew from the Office
 
 
-WHAT'S IN 3.4
+WHAT'S IN 4.0
 -------------
+
+  NEW IN 4.0
+ - Two new crew styles (Club and Tactical), multi-style picking, Matching vs
+   Varied outfits, Dress by Rank and Dress for the Front under Office >
+   Settings > Crew Styles, with instant live re-dressing
+ - Crew rides follow your styles for both hangouts and Call in the Crew (with
+   4-seat vehicles guaranteed for backup)
+ - Per-crew fighting styles: Dead Kings bring larger, lighter squads with
+   passenger drive-bys on approach; Hellfire MC hit fast and tight; Vinewood
+   Elite bring smaller, heavier-armed, better-armoured squads and delay police
+   response
+ - Turncoats: routed attackers from a won live defense can turn up on
+   tomorrow's Hire page at a discount; police raids can leave a rival front
+   short-handed overnight
+ - Front perks: free wash at Hands On, repair and wash at Atomic Auto, health
+   at shops and diners, and firearm ammo at depots and factories when you
+   aren't wanted (shown on each front's Office page)
+ - Cleaner Office Settings (Gameplay submenu), sorted Guards list, updated How
+   It Works guides, and bug fixes
 
   NEW IN 3.4
  - Call in the Crew: once a day, up to three of your guards drive to you and
@@ -170,8 +189,9 @@ WHAT'S IN 3.4
    or better only, who follow you and fight at your side
  - Raids: send up to four reserve guards to take a rival front without you,
    with the odds shown first
- - Your colours: your guards wear your crew colour in the style you pick
-   (Street, Smart, Biker or Mixed)
+ - Your colours: your guards wear your crew colour across any mix of styles
+   you pick (Street, Smart, Biker, Club or Tactical), matching or varied, with
+   optional Dress by Rank and Dress for the Front rules
 
   RIVAL CREWS
  - Three original crews on their own turf: the Dead Kings in South LS,
@@ -268,8 +288,9 @@ evening.
 SETTINGS
 --------
 The everyday ones are in the game under The Office > Settings: notifications,
-sound effects, GPS routes to attacks, map blips, difficulty, attack frequency,
-rival turf moves, live defenses and permanent death.
+sound effects, GPS routes to attacks, map blips, turf map, crew colour, Crew
+Styles, and Gameplay (difficulty, attack frequency, rival turf moves, live
+defenses, permanent death and front perks).
 
 Everything else is in scripts\FrontsAndRivals.ini, with each line explained in
 the file (attack timing, notifications, income and wage multipliers, raids,

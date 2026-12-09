@@ -1,4 +1,4 @@
-# Fronts & Rivals 3.4
+# Fronts & Rivals 4.0
 
 A free single-player script mod for Grand Theft Auto V Enhanced (Story Mode). Not affiliated with or endorsed by Rockstar Games.
 
@@ -43,7 +43,16 @@ Your empire is saved in `Documents\Fronts & Rivals`, outside the game folder, so
 - **Defend:** when a front is hit, a timer shows how long your guards can hold; race there and fight beside them, or leave it to them
 - **Take rival fronts:** take out every soldier at a crew's front and it's yours on the spot; or send a crew from the Office
 
-## What's in 3.4
+## What's in 4.0
+
+### New in 4.0
+
+- Two new crew styles (Club and Tactical), multi-style picking, Matching vs Varied outfits, Dress by Rank and Dress for the Front under Office > Settings > Crew Styles, with instant live re-dressing
+- Crew rides follow your styles for both hangouts and Call in the Crew (with 4-seat vehicles guaranteed for backup)
+- Per-crew fighting styles: Dead Kings bring larger, lighter squads with passenger drive-bys on approach; Hellfire MC hit fast and tight; Vinewood Elite bring smaller, heavier-armed, better-armoured squads and delay police response
+- Turncoats: routed attackers from a won live defense can turn up on tomorrow's Hire page at a discount; police raids can leave a rival front short-handed overnight
+- Front perks: free wash at Hands On, repair and wash at Atomic Auto, health at shops and diners, and firearm ammo at depots and factories when you aren't wanted (shown on each front's Office page)
+- Cleaner Office Settings (Gameplay submenu), sorted Guards list, updated How It Works guides, and bug fixes
 
 ### New in 3.4
 
@@ -93,7 +102,7 @@ Your empire is saved in `Documents\Fronts & Rivals`, outside the game folder, so
 - Body armour that stays on: guards heal and re-vest after every fight
 - Bodyguards you earn: your first at 8 fronts and a second at 14, Soldiers or better only, who follow you and fight at your side
 - Raids: send up to four reserve guards to take a rival front without you, with the odds shown first
-- Your colours: your guards wear your crew colour in the style you pick (Street, Smart, Biker or Mixed)
+- Your colours: your guards wear your crew colour across any mix of styles you pick (Street, Smart, Biker, Club or Tactical), matching or varied, with optional Dress by Rank and Dress for the Front rules
 
 ### Rival Crews
 
@@ -152,12 +161,12 @@ Money is at Story Mode scale, and money can't buy you fronts: every one is taken
 
 ## Settings
 
-The everyday ones are in the game under **The Office > Settings**: notifications, sound effects, GPS routes to attacks, map blips, difficulty, attack frequency, rival turf moves, live defenses and permanent death.
+The everyday ones are in the game under **The Office > Settings**: notifications, sound effects, GPS routes to attacks, map blips, turf map, crew colour, Crew Styles, and Gameplay (difficulty, attack frequency, rival turf moves, live defenses, permanent death and front perks).
 
 Everything else is in `scripts\FrontsAndRivals.ini`, with each line explained in the file:
 
-- General: `Language`, `OfficeHotkey`, `OfficeButton`, `PurchaseShot` (the establishing shot when you take a front), `Tips`
-- Attacks: `Difficulty`, `Frequency`, `CooldownMinutes`, `HoldMinutes`, `LiveDefense`, `PoliceRespond`, `EmpirePressure`
+- General: `Language`, `OfficeHotkey`, `OfficeButton`, `PurchaseShot` (the establishing shot when you take a front), `Tips`, `FrontPerks`
+- Attacks: `Difficulty`, `Frequency`, `CooldownMinutes`, `HoldMinutes`, `LiveDefense`, `PoliceRespond`, `EmpirePressure`, `DriveBy`
 - Turf: `Frequency` for how often crews move at night
 - Notifications: `Level`, `MinSecondsBetween`, `Taunts`, `StreetWord`, `MidnightReport`
 - Economy: `IncomeMultiplier`, `WageMultiplier`, `IncomeGoesTo` (playing, split, michael, franklin or trevor)

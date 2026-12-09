@@ -158,6 +158,13 @@ namespace FrontsAndRivals.Data
                    + "/" + (varied ? "V" : "M") + (byRank ? "R" : "") + (forFront ? "F" : "");
         }
 
+        /// <summary>Per-guard look key: changes when global crew look settings change, or when this guard's
+        /// rank or front changes (so Dress by Rank and Dress for the Front re-dress live without respawning).</summary>
+        public static string GuardLookSignature(string baseSignature, int rank, string frontId)
+        {
+            return (baseSignature ?? "") + "|" + rank + "|" + (frontId ?? "");
+        }
+
         /// <summary>The rival crews' colours (fixed).</summary>
         public static string ForCrew(string crewId)
         {
