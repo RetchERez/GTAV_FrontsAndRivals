@@ -193,28 +193,19 @@ namespace FrontsAndRivals.Attacks
             _changed();
         }
 
-        // ---------------------------------------------------------------- the hold timer (GTA-style bar while you race there)
-
-        private readonly LemonUI.ObjectPool _holdPool = new LemonUI.ObjectPool();
-        private readonly LemonUI.TimerBars.TimerBarCollection _holdBars = new LemonUI.TimerBars.TimerBarCollection();
-        private readonly LemonUI.TimerBars.TimerBar _holdBar = new LemonUI.TimerBars.TimerBar("HOLDING", "0:00");
-        private bool _holdReady;
+        // ---------------------------------------------------------------- the hold timer (top-centre banner while you race there)
 
         /// <summary>Every frame with the gate open: "CAR WASH HOLDS 3:42" while your people hold and you're not there yet.</summary>
         public void DrawHold()
         {
-            if (!_holdReady) { _holdBars.Add(_holdBar); _holdPool.Add(_holdBars); _holdReady = true; }
             Empire e = _empire();
             AttackState a = e != null ? e.State.Attack : null;
-            bool show = a != null && a.Phase == AttackPhase.Window && !_live.Active;
-            if (show)
-            {
-                FrontDef front = _content.Front(a.Front);
-                long left = Math.Max(0, a.WindowEnds - _now());
-                _holdBar.Title = Lang.T("attack.hold.title", "front", front != null ? front.ShortName : Lang.T("attack.hold.frontFallback")).ToUpperInvariant();
-                _holdBar.Info = (left / 60000) + ":" + ((left / 1000) % 60).ToString("00");
-            }
-            if (show) UI.FightHud.Draw(_holdBar.Title + " " + _holdBar.Info); // top centre, like a mission timer
+            if (a == null || a.Phase != AttackPhase.Window || _live.Active) return;
+            FrontDef front = _content.Front(a.Front);
+            long left = Math.Max(0, a.WindowEnds - _now());
+            string title = Lang.T("attack.hold.title", "front", front != null ? front.ShortName : Lang.T("attack.hold.frontFallback")).ToUpperInvariant();
+            string info = (left / 60000) + ":" + ((left / 1000) % 60).ToString("00");
+            UI.FightHud.Draw(title + " " + info); // top centre, like a mission timer
         }
 
         // ---------------------------------------------------------------- live defense

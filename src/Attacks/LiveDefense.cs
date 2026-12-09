@@ -13,8 +13,6 @@ using System.Collections.Generic;
 using GTA;
 using GTA.Math;
 using GTA.Native;
-using LemonUI;
-using LemonUI.TimerBars;
 using FrontsAndRivals.Core;
 using FrontsAndRivals.Data;
 using FrontsAndRivals.Rules;
@@ -47,10 +45,8 @@ namespace FrontsAndRivals.Attacks
 
         private readonly Registry _registry;
         private readonly Streamer _streamer;
-        private readonly ObjectPool _barsPool = new ObjectPool();
-        private readonly TimerBarCollection _bars = new TimerBarCollection();
-        private readonly TimerBar _attackersBar = new TimerBar("ATTACKERS", "0");
-        private readonly TimerBarProgress _integrityBar = new TimerBarProgress("FRONT");
+        private bool _hudVisible;
+        private int _hudAttackers;
 
         private Stage _stage = Stage.Over;
         private AttackState _attack;
@@ -96,10 +92,6 @@ namespace FrontsAndRivals.Attacks
         {
             _registry = registry;
             _streamer = streamer;
-            _bars.Add(_attackersBar);
-            _bars.Add(_integrityBar);
-            _barsPool.Add(_bars);
-            _bars.Visible = false;
         }
 
         public bool Active { get { return _stage != Stage.Over; } }
@@ -224,17 +216,15 @@ namespace FrontsAndRivals.Attacks
                 _stage = Stage.Driving;
                 _started = Game.GameTime;
                 _lastIntegrityTick = Game.GameTime;
-                _attackersBar.Title = Lang.T("attack.live.barAttackers");
-                _integrityBar.Title = Lang.T("attack.live.barFront");
-                _bars.Visible = true;
+                _hudAttackers = AliveAttackers();
+                _hudVisible = true;
                 return null;
             }
 
             CountCasualties();
             UpdateBlips();
             int alive = AliveAttackers();
-            _attackersBar.Info = alive.ToString();
-            _integrityBar.Progress = _integrity;
+            _hudAttackers = alive;
 
             if (_stage == Stage.Driving) UpdateDriving();
             PushToDoor();
@@ -620,7 +610,7 @@ namespace FrontsAndRivals.Attacks
         private void End(bool won)
         {
             _stage = Stage.Over;
-            _bars.Visible = false;
+            _hudVisible = false;
             ReleaseModels();
             foreach (Blip b in _blips) if (b != null && b.Exists()) b.Delete();
             _blips.Clear();
@@ -664,7 +654,7 @@ namespace FrontsAndRivals.Attacks
                 int taken;
                 seats.TryGetValue(car.Handle, out taken);
                 seats[car.Handle] = taken + 1;
-                var flags = EnterVehicleFlags.ResumeIfInterupted | EnterVehicleFlags.AllowJacking;
+                var flags = EnterVehicleFlags.ResumeIfInterupted | EnterVehicleFlags.JackAnyone;
                 if (taken == 0)
                 {
                     using (var seq = new TaskSequence())
@@ -724,10 +714,10 @@ namespace FrontsAndRivals.Attacks
             }
         }
 
-        /// <summary>Every tick: draw the timer bars.</summary>
+        /// <summary>Every tick: draw the fight HUD banner.</summary>
         public void Draw()
         {
-            if (_bars.Visible) UI.FightHud.Draw(Lang.T("attack.live.hud", "count", _attackersBar.Info, "pct", (int)System.Math.Round(_integrityBar.Progress)));
+            if (_hudVisible) UI.FightHud.Draw(Lang.T("attack.live.hud", "count", _hudAttackers, "pct", (int)System.Math.Round(_integrity)));
         }
 
         /// <summary>The bars sit where GTA writes the vehicle name, area name, vehicle class and street name: hide those
@@ -740,7 +730,7 @@ namespace FrontsAndRivals.Attacks
         /// <summary>A mission started or the script stopped: drop everything (the registry deletes the entities).</summary>
         public void ForceClear()
         {
-            _bars.Visible = false;
+            _hudVisible = false;
             ReleaseModels();
             foreach (Blip b in _pedBlips) if (b != null && b.Exists()) b.Delete();
             _pedBlips.Clear();

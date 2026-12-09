@@ -30,10 +30,10 @@ static class Sim
         public long[] NetByDay, CashByDay;
         public int AttFull, AttFullWon, AttPartial, AttPartialWon, AttEmpty, AttEmptyWon;
         public Dictionary<string, int> CrewAtt = new Dictionary<string, int>(), CrewWon = new Dictionary<string, int>();
-        public int Attacks, AttacksWon, FrontsLost, Raids, RaidsWon, GuardsDead, Quits, Assaults, AssaultsFailed, Day1Fronts, HeatSum, HeatN;
+        public int Attacks, AttacksWon, FrontsLost, Raids, RaidsWon, GuardsDead, Quits, Assaults, AssaultsFailed, HeatSum, HeatN;
         public int Day3 = -1, Day8 = -1, Day15 = -1, Day22 = -1;
-        public long UpgradeSpend, GunSpend, HireSpend, FrontSpend;
-        public int LossStreak, LongestLossStreak, LongestQuiet, QuietNow, PeakFronts, LastEventDay;
+        public long UpgradeSpend, GunSpend, HireSpend;
+        public int LossStreak, LongestLossStreak, LongestQuiet, PeakFronts, LastEventDay;
         public int StreetKills, VendettaDays, LongestVendetta, VendettaNow, AttacksByHunted, GrudgeSum, GrudgeN;
         public string Hunted;
     }
@@ -390,7 +390,7 @@ static class Sim
                           + "   days with a crew at Vendetta p50/p90 " + spread(all.Select(x => (double)x.VendettaDays)).Split('/')[1].Trim() + "/" + spread(all.Select(x => (double)x.VendettaDays)).Split('/')[2].Trim()
                           + "   longest Vendetta p90 " + spread(all.Select(x => (double)x.LongestVendetta)).Split('/')[2].Trim() + " days");
         Console.WriteLine("   guards dead   " + all.Average(x => x.GuardsDead).ToString("0.0") + "/game, quits " + all.Average(x => x.Quits).ToString("0.0")
-                          + "   spend: fronts $" + all.Average(x => x.FrontSpend).ToString("N0") + ", hires $" + all.Average(x => x.HireSpend).ToString("N0")
+                          + "   spend: hires $" + all.Average(x => x.HireSpend).ToString("N0")
                           + ", guns $" + all.Average(x => x.GunSpend).ToString("N0") + ", upgrades $" + all.Average(x => x.UpgradeSpend).ToString("N0"));
     }
 }
