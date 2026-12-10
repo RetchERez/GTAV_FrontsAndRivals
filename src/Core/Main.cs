@@ -258,7 +258,7 @@ namespace FrontsAndRivals.Core
                 return true;
             };
 
-            try { _phone = PhoneHost.TryCreate(() => _office.OpenOffice()); Log.Write("Phone contact \"The Office\" added"); }
+            try { _phone = PhoneHost.TryCreate(() => { if (_gate == PauseReason.None) _office.OpenOffice(); }); Log.Write("Phone contact \"The Office\" added"); }
             catch (Exception ex) { _phone = null; Log.Write("Phone contact unavailable (is iFruitAddon2 installed?): " + ex.GetType().Name + ": " + ex.Message); }
 
             Keys key;
@@ -463,6 +463,7 @@ namespace FrontsAndRivals.Core
                 {
                     Log.Write("Pause gate: " + (_gateKnown ? _gate.ToString() : "start") + " -> " + gate
                               + (gate == PauseReason.SideJob && PauseGate.LastScript != null ? " (" + PauseGate.LastScript + ")" : ""));
+                    if (gate != PauseReason.None && _office != null && _office.IsOpen) _office.Close();
                     if (PauseGate.ClearsWorld(gate)) ClearWorld("gate " + gate);
                     // Franklin's first mission (Franklin and Lamar) just ended: the moment to introduce the mod.
                     if (_gate == PauseReason.Mission && gate == PauseReason.None && Game.Player.Character.Model == new Model(PedHash.Franklin)) _franklinDone = true;
@@ -733,7 +734,9 @@ namespace FrontsAndRivals.Core
         private void ShutDownForOnline()
         {
             Log.Write("NETWORK_IS_SESSION_STARTED is true. Fronts & Rivals is switching itself off (single-player only).");
+            if (_office != null && _office.IsOpen) _office.Close();
             ClearWorld("online");
+            _notifier.Clear();
             _blips.DeleteAll();
             _blips.RestoreGameBlips();
             SaveNow();
@@ -788,7 +791,11 @@ namespace FrontsAndRivals.Core
             if (_shutDown) return;
             try
             {
-                if (_officeKey != Keys.None && e.KeyCode == _officeKey) _office.Toggle();
+                if (_officeKey != Keys.None && e.KeyCode == _officeKey)
+                {
+                    if (_office.IsOpen) _office.Close();
+                    else if (_gate == PauseReason.None && !Game.IsPaused) _office.OpenOffice();
+                }
                 else if (_dev != null) _dev.OnKeyDown(e.KeyCode);
             }
             catch (Exception ex) { Log.Error("Key " + e.KeyCode, ex); }
@@ -954,7 +961,9 @@ namespace FrontsAndRivals.Core
         private void OnAborted(object sender, EventArgs e)
         {
             // Cleanup first: nothing may be left behind for the game to deal with.
+            if (_office != null && _office.IsOpen) _office.Close();
             ClearWorld("script stopped");
+            try { _notifier.Clear(); } catch (Exception ex) { Log.Error("Notifier on abort", ex); }
             try { _blips.DeleteAll(); } catch (Exception ex) { Log.Error("Blips on abort", ex); }
             try { _blips.RestoreGameBlips(); } catch (Exception ex) { Log.Error("Game blips on abort", ex); }
             try { SaveNow(); } catch (Exception ex) { Log.Error("Save on abort", ex); }

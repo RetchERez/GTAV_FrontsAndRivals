@@ -66,9 +66,11 @@ namespace FrontsAndRivals.UI
                 // The game's own icon for this kind of business (car wash, bar, store, nightclub...).
                 b.Sprite = (BlipSprite)FrontsAndRivals.Spawn.WorkerRules.MapIcon(def.Id, owner == Owners.ForSale);
                 b.Name = def.Name;
-                b.IsShortRange = want == "yours" || want.StartsWith("crew");
+                b.IsShortRange = want.StartsWith("yours:") || want.StartsWith("crew:");
                 bool route = want.EndsWith("+route");
-                switch (route ? want.Substring(0, want.Length - 6) : want)
+                string kind = route ? want.Substring(0, want.Length - 6) : want;
+                if (kind.StartsWith("yours:")) kind = "yours";
+                switch (kind)
                 {
                     case "yours": b.Color = (BlipColor)CrewColors.Get(empire.State.CrewColor ?? CrewColors.DefaultPlayer).Blip; b.Name = Lang.T("ui.blips.yours", "front", def.Name); break;
                     case "threat": b.Color = BlipColor.Yellow; b.IsFlashing = true; break;
@@ -186,7 +188,7 @@ namespace FrontsAndRivals.UI
                 if (empire.State.HideBlips) return null;
                 if (attack != null && attack.Front == def.Id && (attack.Warned || attack.Phase != AttackPhase.Warning))
                     return (attack.Phase == AttackPhase.Warning ? "threat" : "attack") + (empire.State.RouteOff ? "" : "+route");
-                return "yours";
+                return "yours:" + (empire.State.CrewColor ?? CrewColors.DefaultPlayer);
             }
             if (empire.State.HideBlips) return null;
             if (owner == Owners.ForSale) return ShowForSaleFronts ? "forsale" : null;

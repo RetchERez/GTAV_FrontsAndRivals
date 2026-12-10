@@ -22,8 +22,16 @@ namespace FrontsAndRivals.UI
         private readonly List<PendingShot> _shots = new List<PendingShot>();
         private readonly NotifyQueue _queue = new NotifyQueue();
 
-        /// <summary>Drops everything still waiting to be sent (a new empire starting).</summary>
-        public void Clear() { _queue.Clear(); }
+        /// <summary>Drops everything still waiting to be sent and frees any pending pedheadshot slots.</summary>
+        public void Clear()
+        {
+            _queue.Clear();
+            foreach (PendingShot s in _shots)
+            {
+                try { Function.Call(Hash.UNREGISTER_PEDHEADSHOT, s.Handle); } catch { }
+            }
+            _shots.Clear();
+        }
 
         public const int LogSize = 25;
         private readonly System.Collections.Generic.List<FrontsAndRivals.Data.MessageEntry> _fallback = new System.Collections.Generic.List<FrontsAndRivals.Data.MessageEntry>();

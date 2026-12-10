@@ -73,8 +73,18 @@ namespace FrontsAndRivals.Spawn
             _empire = empire;
         }
 
-        /// <summary>The world was cleared (mission, reload): every entity is already gone.</summary>
-        public void Forget() { _groups.Clear(); }
+        /// <summary>The world was cleared (mission, reload): every entity is already gone; release requested models.</summary>
+        public void Forget()
+        {
+            foreach (Group g in _groups) { try { Release(g); } catch { } }
+            try
+            {
+                if (CopModel.IsLoaded) CopModel.MarkAsNoLongerNeeded();
+                if (CopCarModel.IsLoaded) CopCarModel.MarkAsNoLongerNeeded();
+            }
+            catch { }
+            _groups.Clear();
+        }
 
         /// <summary>About once a second while the game is open.</summary>
         public void Update()
@@ -712,7 +722,7 @@ namespace FrontsAndRivals.Spawn
         {
             foreach (Ped cop in g.Cops) if (cop != null && cop.Exists()) _registry.Despawn(cop);
             if (g.CopCar != null && g.CopCar.Exists()) _registry.Despawn(g.CopCar);
-            foreach (Ped ped in g.Peds) if (ped != null && ped.Exists()) _registry.Despawn(ped);
+            foreach (Ped ped in g.Peds) if (ped != null && ped.Exists()) { WatchFx.DropBlip(ped); _registry.Despawn(ped); }
             if (g.Car != null && g.Car.Exists()) _registry.Despawn(g.Car);
             Release(g);
         }

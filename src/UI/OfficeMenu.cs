@@ -124,6 +124,8 @@ namespace FrontsAndRivals.UI
 
         public bool IsOpen { get { return _open; } }
 
+        public void Close() { if (_open) CloseAll(); }
+
         public void Toggle() { if (_open) CloseAll(); else OpenOffice(); }
 
         /// <summary>Opens the Office (phone contact, hotkey).</summary>
@@ -205,6 +207,7 @@ namespace FrontsAndRivals.UI
             {
                 _rebuild = false;
                 int s = _sections.SelectedIndex, l = _list.SelectedIndex, d = _detail.SelectedIndex;
+                object activeKey = l >= 0 && l < _listKeys.Count ? _listKeys[l] : null;
                 Safe("refresh", () =>
                 {
                     BuildSections();
@@ -212,7 +215,18 @@ namespace FrontsAndRivals.UI
                     if (_focus >= 1)
                     {
                         BuildList(false);
-                        Restore(_list, l);
+                        int found = activeKey != null ? _listKeys.IndexOf(activeKey) : -1;
+                        if (found >= 0)
+                        {
+                            Restore(_list, found);
+                        }
+                        else
+                        {
+                            Restore(_list, l);
+                            // The item whose detail page was open disappeared from this list (hired, fired): step back to the list
+                            // rather than silently switching the detail page onto a different person.
+                            if (_focus >= 2 && activeKey != null) { Focus(1); return; }
+                        }
                     }
                     if (_focus >= 2) { BuildDetail(); Restore(_detail, d); }
                 });
