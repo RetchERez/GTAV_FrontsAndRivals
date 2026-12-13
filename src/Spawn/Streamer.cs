@@ -40,6 +40,7 @@ namespace FrontsAndRivals.Spawn
             public bool Leaving;
             public long LeaveStart;
             public bool Killed;          // crew soldier killed this visit: stays dead until the front streams out
+            public bool Excused;         // killed while you worked a job, and not by you: never held against you
             public int PatrolAt = -1;    // patrol point this person is heading to or standing at
             public bool PatrolWalking;
             public int PatrolSince, PatrolNext; // game time
@@ -73,6 +74,8 @@ namespace FrontsAndRivals.Spawn
             public Model BackupCarModel;
             public int BackupSize = StreamRules.BackupSize; // 2 after a car kill, more when the boss calls in his crew
             public bool BackupOut;        // they've got out and joined the fight
+            public bool AtPeace;          // you're working a job: they leave you alone (Core.Working)
+            public bool Grace;            // a job ended next to them: a full warning first, however close you are
             public bool KilledByYou;      // you (on foot, in a car) or your people dropped at least one soldier this visit
 
             public StreamedFront(FrontDef def, string owner)
@@ -208,6 +211,8 @@ namespace FrontsAndRivals.Spawn
                     f.CrewSpawnedThisVisit = false;
                     f.ClearedReported = false;
                     f.Alerted = false;
+                    f.AtPeace = false;
+                    f.Grace = false;
                     f.Watch = Watch.Calm;
                     f.CrewCount = -1;
                     f.Patrol = null;
@@ -472,7 +477,11 @@ namespace FrontsAndRivals.Spawn
                         slot.Ped = null;
                         if (OnCrewGuardDown != null) OnCrewGuardDown(f.Def, f.Owner, slot.Body, false, false);
                         slot.Killed = true;
-                        if (byCar)
+                        bool peaceful = Working.Active && !f.Alerted;
+                        bool yours = !peaceful || WatchRules.IsAttack(WatchFx.KilledByYou(body), byCar, true);
+                        if (!yours) slot.Excused = true;
+                        else if (peaceful) { Working.CrewAttacked(Game.GameTime); Alert(f, count); }
+                        if (byCar && yours)
                         {
                             // A car kill counts, but the whole front opens up on you and calls for backup (once a visit).
                             if (!f.Alerted) Alert(f, count);
@@ -499,8 +508,8 @@ namespace FrontsAndRivals.Spawn
                     if (slot.Ped != null && boss != null) MakeBoss(slot, boss);
                     if (slot.Ped != null) Wardrobe.Apply(slot.Ped, dress);
                     if (front.Alerted && slot.Ped != null) { slot.Ped.BlockPermanentEvents = false; slot.Ped.Task.FightAgainstHatedTargets(60f); }
-                    else if (front.Watch == Watch.Warning && slot.Ped != null) { WatchFx.Raise(slot.Ped); WatchFx.Blip(_content, slot.Ped, front.Owner); } // joins the warning
-                    else if (front.Watch == Watch.Watching && slot.Ped != null) WatchFx.Eye(slot.Ped); // joins in keeping an eye on you
+                    else if (front.Watch == Watch.Warning && !front.AtPeace && slot.Ped != null) { WatchFx.Raise(slot.Ped); WatchFx.Blip(_content, slot.Ped, front.Owner); } // joins the warning
+                    else if (front.Watch != Watch.Calm && slot.Ped != null) WatchFx.Eye(slot.Ped); // joins in keeping an eye on you
                 });
             }
             if (alive > 0 || killed > 0) f.CrewSpawnedThisVisit = true;
@@ -730,7 +739,7 @@ namespace FrontsAndRivals.Spawn
             for (int i = 0; i < count; i++)
             {
                 Slot s = f.Slots[i];
-                if (s.Killed) { hurt = true; continue; }
+                if (s.Killed) { if (!s.Excused) hurt = true; continue; }
                 if (s.Ped == null || !s.Ped.Exists() || s.Ped.IsDead) continue;
                 soldiers.Add(s.Ped);
                 if (s.Ped.Health < s.Ped.MaxHealth) hurt = true;
@@ -739,6 +748,18 @@ namespace FrontsAndRivals.Spawn
             // Distance to the nearest of the door and the soldiers: walking up behind a patroller counts.
             float nearestSoldier = WatchFx.Nearest(soldiers);
             float distance = Math.Min(f.Distance, nearestSoldier);
+            if (Working.Active) { PeaceTick(f, count, soldiers, nearestSoldier); return; }
+            if (f.AtPeace)
+            {
+                // The job is over: whatever happened to them meanwhile is forgotten, and you get a full warning before a fight.
+                f.AtPeace = false;
+                f.Grace = true;
+                foreach (Ped p in soldiers) p.Health = p.MaxHealth;
+                hurt = false;
+                for (int i = 0; i < count; i++) if (f.Slots[i].Killed && !f.Slots[i].Excused) hurt = true;
+                if (f.Watch == Watch.Warning) f.Watch = Watch.Watching; // it was only "move along"
+            }
+            if (f.Grace && distance > WatchRules.CalmRange(AlertOnFootRange)) f.Grace = false;
             if (distance <= WatchRules.WatchRange(AlertOnFootRange * scale) + 5f)
                 foreach (Ped p in soldiers) if (WatchFx.Sees(p, f.Watch == Watch.Calm)) { seen = true; break; }
             bool inTheGame = _empire != null && _empire.OwnedCount() > 0;
@@ -747,11 +768,11 @@ namespace FrontsAndRivals.Spawn
             if (f.Watch == Watch.Warning && gt - f.LastWatchAt > 3000) { f.WarnStart = gt; f.LastWarned = false; }
             f.LastWatchAt = gt;
             CrewState angry = _empire != null ? Nemesis.Crew(_empire.State, f.Owner) : null;
-            int limit = WatchRules.WarnMs(f.Owner, f.Def.Tier, WatchRules.Temper(_empire != null ? _empire.State.Heat : 0, angry != null ? angry.Grudge : 0));
+            int limit = WatchRules.WarnMs(f.Owner, f.Def.Tier, f.Grace ? 0 : WatchRules.Temper(_empire != null ? _empire.State.Heat : 0, angry != null ? angry.Grudge : 0));
             limit = (int)(limit * WatchRules.CharacterWarnScale(Escorts.CharacterNow())); // Michael gets longer, Trevor shorter
             int warned = f.Watch == Watch.Warning ? gt - f.WarnStart : 0;
             Watch next = WatchRules.Next(f.Watch, distance, !player.IsInVehicle(), aiming, WatchFx.HeardShot(distance),
-                                         hurt, inTheGame, warned, limit, AlertOnFootRange, seen, scale, nearestSoldier);
+                                         hurt, inTheGame, warned, limit, AlertOnFootRange, seen, scale, nearestSoldier, !f.Grace);
             if (next == Watch.Hostile)
             {
                 f.Watch = Watch.Hostile;
@@ -772,16 +793,62 @@ namespace FrontsAndRivals.Spawn
             }
         }
 
+        /// <summary>The same look while you work a job: they keep an eye on you and may tell you to move along, nothing more,
+        /// until you attack one of them.</summary>
+        private void PeaceTick(StreamedFront f, int count, List<Ped> soldiers, float nearest)
+        {
+            int gt = Game.GameTime;
+            f.LastWatchAt = gt;
+            if (!f.AtPeace)
+            {
+                f.AtPeace = true;
+                f.Grace = false;
+                foreach (Ped p in soldiers) WatchFx.Forgive(p); // only what you do from here on counts
+                if (f.Watch == Watch.Warning) { f.Watch = Watch.Watching; EnterWatch(f, count, Watch.Warning, Watch.Watching, gt); } // guns down
+                return;
+            }
+            bool attacked = false, seen = false;
+            foreach (Ped p in soldiers) if (WatchFx.HitByYou(p)) { attacked = true; break; }
+            if (!attacked && nearest <= WatchRules.StreetWatchRange + 10f)
+                foreach (Ped p in soldiers) if (WatchFx.Sees(p, f.Watch == Watch.Calm)) { seen = true; break; }
+            Watch next = WatchRules.NextPeace(f.Watch, nearest, !Game.Player.Character.IsInVehicle(), attacked, seen);
+            if (next == Watch.Hostile)
+            {
+                Working.CrewAttacked(gt);
+                f.Watch = Watch.Hostile;
+                Alert(f, count);
+                return;
+            }
+            if (next == f.Watch) return;
+            Watch was = f.Watch;
+            f.Watch = next;
+            EnterWatch(f, count, was, next, gt);
+        }
+
+        /// <summary>Is a rival front fighting right now (soldiers or backup still standing)?</summary>
+        public bool AnyFight()
+        {
+            foreach (StreamedFront f in _fronts)
+            {
+                if (!f.IsCrew || !f.Streamed || !f.Alerted) continue;
+                if (f.BackupAt > 0) return true;
+                foreach (Slot s in f.Slots) if (s.Ped != null && s.Ped.Exists() && !s.Ped.IsDead) return true;
+                foreach (Ped p in f.Backup) if (p != null && p.Exists() && !p.IsDead) return true;
+            }
+            return false;
+        }
+
         /// <summary>If the watch logic ever fails: the old simple rule (walk up on foot, shoot nearby or hurt one).</summary>
         private bool FallbackProvoked(StreamedFront f, int count)
         {
             try
             {
+                if (Working.Active) return false;
                 bool hurt = false;
                 for (int i = 0; i < count; i++)
                 {
                     Slot s = f.Slots[i];
-                    if (s.Killed || (s.Ped != null && s.Ped.Exists() && !s.Ped.IsDead && s.Ped.Health < s.Ped.MaxHealth)) hurt = true;
+                    if ((s.Killed && !s.Excused) || (s.Ped != null && s.Ped.Exists() && !s.Ped.IsDead && s.Ped.Health < s.Ped.MaxHealth)) hurt = true;
                 }
                 Ped player = Game.Player.Character;
                 bool inTheGame = _empire != null && _empire.OwnedCount() > 0;
@@ -799,7 +866,7 @@ namespace FrontsAndRivals.Spawn
             {
                 f.WarnStart = gt;
                 f.LastWarned = false;
-                WatchFx.Say(_content, f.Owner, "warn" + f.Owner);
+                WatchFx.Say(_content, f.Owner, "warn" + f.Owner, !f.AtPeace);
             }
             for (int i = 0; i < count; i++)
             {
@@ -809,7 +876,7 @@ namespace FrontsAndRivals.Spawn
                 p.Task.ClearAll();
                 s.PatrolWalking = false;
                 s.PatrolAt = -1; // patrols pick up again from scratch once they're calm
-                if (now == Watch.Warning)
+                if (now == Watch.Warning && !f.AtPeace)
                 {
                     WatchFx.Raise(p);
                     WatchFx.Blip(_content, p, f.Owner);
@@ -817,7 +884,7 @@ namespace FrontsAndRivals.Spawn
                     continue;
                 }
                 WatchFx.DropBlip(p);
-                if (now == Watch.Watching) WatchFx.Eye(p);
+                if (now != Watch.Calm) WatchFx.Eye(p); // at peace, "move along" is a hard look, no guns
                 else
                 {
                     // Calm again: the door-holders walk back to their post's idle (no teleport); patrollers set off on their
@@ -839,6 +906,7 @@ namespace FrontsAndRivals.Spawn
         {
             bool wasAlerted = f.Alerted;
             f.Alerted = true;
+            Factions.Truce(false); // before anyone picks a target
             if (!wasAlerted && !f.BackupCalled) MaybeReinforce(f);
             for (int i = 0; i < count; i++)
             {
@@ -958,6 +1026,7 @@ namespace FrontsAndRivals.Spawn
                 Slot s = f.Slots[i];
                 CancelPending(s);
                 s.Killed = false;
+                s.Excused = false;
                 s.MemberId = 0;
                 if (i == 0)
                 {
@@ -1036,7 +1105,7 @@ namespace FrontsAndRivals.Spawn
                 {
                     Slot s = f.Slots[i];
                     CancelPending(s);
-                    s.Ped = null; s.Body = null; s.GuardId = 0; s.Leaving = false; s.RespawnAt = 0; s.Killed = false;
+                    s.Ped = null; s.Body = null; s.GuardId = 0; s.Leaving = false; s.RespawnAt = 0; s.Killed = false; s.Excused = false;
                 }
                 f.Streamed = false;
             }

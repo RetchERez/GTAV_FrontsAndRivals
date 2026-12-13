@@ -37,6 +37,8 @@ namespace FrontsAndRivals.Spawn
             public Watch Watch;            // calm, watching you, warning you, or fighting (WatchRules)
             public int WarnStart;          // game time the current warning began
             public bool LastWarned;
+            public bool AtPeace;           // you're working a job: they leave you alone (Core.Working)
+            public readonly HashSet<int> Excused = new HashSet<int>(); // died meanwhile, and not by you
             public int LastWatchAt;        // a long gap between looks restarts a warning's fuse
             public int RequestedAt;
             public Group Rival;            // a street fight: the other crew's group across the road
@@ -111,7 +113,7 @@ namespace FrontsAndRivals.Spawn
                     continue;
                 }
                 if (g.Where().DistanceTo(p) > HangoutRules.DespawnRange) { Remove(g); _groups.RemoveAt(i); continue; }
-                if (g.Rival != null && !g.Alerted && g.Spawned && g.Rival.Spawned) StartClash(g, e);
+                if (g.Rival != null && !g.Alerted && !Working.Active && g.Spawned && g.Rival.Spawned) StartClash(g, e);
                 try
                 {
                     if (g.Crime != StreetCrime.None) RunCrime(g, me);
@@ -185,7 +187,7 @@ namespace FrontsAndRivals.Spawn
                 if (kind == HangoutKind.Cruise && carModel == null) kind = HangoutKind.Walk; // no car to cruise in: walk instead
                 // The crime is picked once the group's car is settled, so a chase never loses its car.
                 StreetCrime crime = StreetCrime.None;
-                if (!mine && e.InTheGame() && Game.GameTime >= _nextCrime && !AnyCrime())
+                if (!mine && !Working.Active && e.InTheGame() && Game.GameTime >= _nextCrime && !AnyCrime())
                 {
                     crime = HangoutRules.CrimeFor(kind, _rng.Next());
                     if ((crime == StreetCrime.Chase) && !PoliceOn()) crime = StreetCrime.None;
@@ -207,7 +209,7 @@ namespace FrontsAndRivals.Spawn
                 if (g.CarModel != null) g.Models.Add(new Model(g.CarModel));
                 foreach (Model m in g.Models) if (m.IsValid) m.Request();
                 _groups.Add(g);
-                if (!mine && kind == HangoutKind.HangOut) TryClash(e, g, spot);
+                if (!mine && !Working.Active && kind == HangoutKind.HangOut) TryClash(e, g, spot);
                 return;
             }
         }
@@ -249,6 +251,7 @@ namespace FrontsAndRivals.Spawn
 
         private void StartClash(Group g, Empire e)
         {
+            Factions.Truce(false);
             foreach (Group side in new[] { g, g.Rival })
             {
                 side.Alerted = true;
@@ -445,15 +448,26 @@ namespace FrontsAndRivals.Spawn
         private void Tend(Group g, Empire e, Ped me)
         {
             float dist = g.Where().DistanceTo(me.Position);
-            bool hurt = false;
+            bool hurt = false, attacked = false;
+            bool peace = Working.Active && !g.Alerted;
+            if (peace != g.AtPeace && !g.Alerted)
+            {
+                // A job started: only what you do from here on counts. It ended: what happened meanwhile is forgotten.
+                g.AtPeace = peace;
+                foreach (Ped ped in g.Peds) if (Alive(ped)) { if (peace) WatchFx.Forgive(ped); else ped.Health = ped.MaxHealth; }
+            }
             foreach (Ped ped in g.Peds)
             {
                 if (ped == null || !ped.Exists()) continue;
                 if (ped.IsDead)
                 {
-                    hurt = true;
                     if (g.Counted.Add(ped.Handle))
                     {
+                        if (peace)
+                        {
+                            if (WatchRules.IsAttack(WatchFx.KilledByYou(ped), false, true)) attacked = true;
+                            else g.Excused.Add(ped.Handle);
+                        }
                         WatchFx.DropBlip(ped); // no crew dot left on a body
                         // A soldier down: their crew is one short, and they won't forget who did it.
                         CrewState cs = Nemesis.Crew(e.State, g.Crew);
@@ -465,16 +479,22 @@ namespace FrontsAndRivals.Spawn
                         if (cs != null && (byYou || g.Rival != null)) cs.Manpower = Math.Max(0, cs.Manpower - 1);
                         if (cs != null && byYou && e.InTheGame()) Nemesis.StreetKill(e.State, cs); // angrier crew, hotter streets (capped daily)
                     }
+                    if (!g.Excused.Contains(ped.Handle)) hurt = true;
                 }
-                else if (ped.Health < ped.MaxHealth) hurt = true;
+                else
+                {
+                    if (ped.Health < ped.MaxHealth) hurt = true;
+                    if (peace && !attacked && WatchFx.HitByYou(ped)) attacked = true;
+                }
             }
             if (g.Alerted) return;
+            if (peace && attacked) { Working.CrewAttacked(Game.GameTime); AlertGroup(g); return; }
             bool inTheGame = e.InTheGame();
             float near = Math.Min(dist, WatchFx.Nearest(g.Peds));
             // Busy crews (in a street fight, mid-crime or cruising) skip the warning: only shots or a hurt one set them off.
             if (g.Rival != null || g.Crime != StreetCrime.None || g.Kind == HangoutKind.Cruise)
             {
-                if (StreamRules.CrewProvoked(inTheGame, false, WatchFx.HeardShot(near), hurt)) AlertGroup(g);
+                if (!peace && StreamRules.CrewProvoked(inTheGame, false, WatchFx.HeardShot(near), hurt)) AlertGroup(g);
                 return;
             }
             // Everyone else on the street isn't guarding anything: they look, tell you to move along if you're in their face,
@@ -490,7 +510,8 @@ namespace FrontsAndRivals.Spawn
             int gt = Game.GameTime;
             g.LastWatchAt = gt;
             bool shotClose = near <= WatchRules.StreetShotHeard && WatchFx.HeardShot(near);
-            Watch next = WatchRules.NextStreet(g.Watch, near, me.IsOnFoot, aiming, shotClose, hurt, inTheGame, seen);
+            Watch next = peace ? WatchRules.NextPeace(g.Watch, near, me.IsOnFoot, false, seen)
+                               : WatchRules.NextStreet(g.Watch, near, me.IsOnFoot, aiming, shotClose, hurt, inTheGame, seen);
             if (next == Watch.Hostile) { g.Watch = Watch.Hostile; AlertGroup(g); return; }
             if (next != g.Watch) { g.Watch = next; EnterWatch(g, gt); }
         }
@@ -502,7 +523,7 @@ namespace FrontsAndRivals.Spawn
             {
                 g.WarnStart = gt;
                 g.LastWarned = false;
-                WatchFx.Say(_content, g.Crew, "warn" + g.Crew);
+                WatchFx.Say(_content, g.Crew, "warn" + g.Crew, !g.AtPeace);
             }
             int k = 0;
             foreach (Ped ped in g.Peds)
@@ -527,6 +548,7 @@ namespace FrontsAndRivals.Spawn
         {
             g.Alerted = true;
             g.Watch = Watch.Hostile;
+            Factions.Truce(false); // before anyone picks a target
             foreach (Ped ped in g.Peds)
             {
                 if (ped == null || !ped.Exists() || ped.IsDead) continue;
@@ -535,6 +557,14 @@ namespace FrontsAndRivals.Spawn
                 ped.Task.FightAgainstHatedTargets(80f);
                 WatchFx.Blip(_content, ped, g.Crew);
             }
+        }
+
+        /// <summary>Is a rival street crew fighting right now?</summary>
+        public bool AnyFight()
+        {
+            foreach (Group g in _groups)
+                if (!g.Mine && g.Alerted) foreach (Ped p in g.Peds) if (Alive(p)) return true;
+            return false;
         }
 
         private bool AnyCrime() { foreach (Group g in _groups) if (g.Crime != StreetCrime.None) return true; return false; }

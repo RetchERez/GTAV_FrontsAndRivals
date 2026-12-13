@@ -75,10 +75,11 @@ namespace FrontsAndRivals.Spawn
         /// <summary>The next state. warnedMs = how long the current warning has run; seen = someone can see you;
         /// scale = SightScale, which only counts while they're calm (once they've noticed you, crouching doesn't make you
         /// vanish); soldierDistance = to the nearest of them (for "heard you", -1 = use distance). Before your first front
-        /// (inTheGame false) they still watch and warn, but only start a fight if you hurt one of them.</summary>
+        /// (inTheGame false) they still watch and warn, but only start a fight if you hurt one of them. trespass = false
+        /// when a job just ended next to them: you get a warning first, however close you are.</summary>
         public static Watch Next(Watch now, float distance, bool onFoot, bool aimingAtOne, bool shotHeard, bool hurtOne,
                                  bool inTheGame, int warnedMs, int warnLimitMs, float warnRange, bool seen = true, float scale = 1f,
-                                 float soldierDistance = -1f)
+                                 float soldierDistance = -1f, bool trespass = true)
         {
             if (now == Watch.Hostile || hurtOne) return Watch.Hostile;
             if (inTheGame && shotHeard) return Watch.Hostile;
@@ -102,7 +103,7 @@ namespace FrontsAndRivals.Spawn
 
             if (inTheGame)
             {
-                if (distance <= TrespassRange * sight) return Watch.Hostile;
+                if (trespass && distance <= TrespassRange * sight) return Watch.Hostile;
                 if (distance <= warn && warnLimitMs <= 0) return Watch.Hostile;
                 // The fuse only counts while you're still in range: walk away and it never goes off.
                 if (now == Watch.Warning && warnedMs >= warnLimitMs && distance <= BackOffRange(warn)) return Watch.Hostile;
@@ -130,6 +131,20 @@ namespace FrontsAndRivals.Spawn
             if (now != Watch.Calm && distance <= StreetWatchRange + 10f) return Watch.Watching;
             return Watch.Calm;
         }
+
+        /// <summary>While you work a job (Core.Working): they look, and tell you to move along if you're in their face, but being
+        /// close, aiming, a shot nearby or somebody else's bullet never starts a fight. Only an attack by you does.</summary>
+        public static Watch NextPeace(Watch now, float soldierDistance, bool onFoot, bool attacked, bool seen = true)
+        {
+            return NextStreet(now, soldierDistance, onFoot, false, false, attacked, false, seen);
+        }
+
+        /// <summary>Was that an attack on a peaceful crew? Your weapon or fists, or killing one with your vehicle. A bump that
+        /// only knocks someone over isn't.</summary>
+        public static bool IsAttack(bool byYou, bool byVehicle, bool dead) { return byYou && (dead || !byVehicle); }
+
+        /// <summary>Crews and your people stop hating each other while you work, until there's a real fight somewhere.</summary>
+        public static bool Truce(bool working, bool fightOn) { return working && !fightOn; }
 
         public const float StreetFaceRange = 4f, StreetWatchRange = 15f;
         /// <summary>Gunfire this close makes a street crew fight (a shot two blocks away doesn't).</summary>

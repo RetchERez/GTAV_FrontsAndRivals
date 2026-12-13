@@ -412,6 +412,7 @@ namespace FrontsAndRivals.Core
             _started = true;
             LogVersions();
             try { Factions.Setup(); } catch (Exception ex) { Log.Error("Factions.Setup", ex); }
+            Working.Offer();
             try { Registry.SweepOrphans(); } catch (Exception ex) { Log.Error("SweepOrphans", ex); }
 
             SaveService.LoadResult loaded;
@@ -490,6 +491,7 @@ namespace FrontsAndRivals.Core
                 if (_tickFailures.Record(Game.GameTime))
                 {
                     Log.Write("OnTick failed 3 times in 60 s. Fronts & Rivals is switching itself off.");
+                    Working.Withdraw();
                     ClearWorld("tick failures");
                     _shutDown = true;
                     GTA.UI.Notification.Show(Lang.T("main.paused"));
@@ -501,6 +503,7 @@ namespace FrontsAndRivals.Core
         {
             _registry.Prune();
             Wardrobe.Keep();
+            Factions.Truce(WatchRules.Truce(Working.Active, _live.Active || _streamer.AnyFight() || _hangouts.AnyFight()));
             _streamer.Update();
             _director.UpdateLive();
             if (_dev != null) _dev.UpdateSpawns();
@@ -742,6 +745,7 @@ namespace FrontsAndRivals.Core
         {
             Log.Write("NETWORK_IS_SESSION_STARTED is true. Fronts & Rivals is switching itself off (single-player only).");
             if (_office != null && _office.IsOpen) _office.Close();
+            Working.Withdraw();
             ClearWorld("online");
             _notifier.Clear();
             _blips.DeleteAll();
@@ -976,6 +980,7 @@ namespace FrontsAndRivals.Core
         {
             // Cleanup first: nothing may be left behind for the game to deal with.
             if (_office != null && _office.IsOpen) _office.Close();
+            Working.Withdraw();
             ClearWorld("script stopped");
             try { _notifier.Clear(); } catch (Exception ex) { Log.Error("Notifier on abort", ex); }
             try { _blips.DeleteAll(); } catch (Exception ex) { Log.Error("Blips on abort", ex); }

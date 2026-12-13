@@ -43,6 +43,7 @@ namespace FrontsAndRivals.Spawn
                 Log.Write((got != 0 && got != expected ? "WARNING: " : "") + "Group " + name + (created ? " created" : " exists") + ", hash " + expected + " (" + check + ")");
             }
 
+            _truce = false;
             int player = Markers.Hash("PLAYER");
             int guards = Guards.Hash, staff = Staff.Hash;
             int[] crews = { CrownKings.Hash, Ironside.Hash, Velvet.Hash };
@@ -76,6 +77,23 @@ namespace FrontsAndRivals.Spawn
             foreach (string name in Markers.AllGroups)
                 foreach (string gang in AmbientGangs)
                     Both(Neutral, Markers.Hash(name), Markers.Hash(gang));
+        }
+
+        private static bool _truce;
+
+        /// <summary>While you work a job and nobody is fighting, the rival crews are neutral to you and your people, so a
+        /// bodyguard never starts something for you. Any fight puts the hate back first (Streamer, Hangouts, LiveDefense).</summary>
+        public static void Truce(bool on)
+        {
+            if (on == _truce) return;
+            _truce = on;
+            int to = on ? Neutral : Hate, player = Markers.Hash("PLAYER");
+            foreach (int crew in new[] { CrownKings.Hash, Ironside.Hash, Velvet.Hash })
+            {
+                Both(to, crew, Guards.Hash);
+                Both(to, crew, player);
+            }
+            Log.Write("Crews: " + (on ? "truce while you work" : "truce over"));
         }
 
         private static void Both(int relationship, int a, int b)

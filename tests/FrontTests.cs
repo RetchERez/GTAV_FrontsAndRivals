@@ -860,6 +860,31 @@ static class FrontTests
 
     static void LayLowTests()
     {
+        T.Section("Peace while you work a job");
+        System.Func<string, object> shared = k => System.AppDomain.CurrentDomain.GetData(k);
+        T.True("No job: no peace", !Working.Active);
+        System.AppDomain.CurrentDomain.SetData(Working.Key, "AnotherMod");
+        T.True("On a job: peace", Working.Active);
+        System.AppDomain.CurrentDomain.SetData(Working.Key, null);
+        T.True("Job over: no peace", !Working.Active);
+        Working.Offer();
+        T.True("Job mods can see it's supported", (string)shared(Working.SupportKey) == "1");
+        Working.Withdraw();
+        T.True("...and that it's gone when the mod stops", shared(Working.SupportKey) == null);
+        Working.CrewAttacked(12345);
+        T.True("An attack leaves its time as an int", shared(Working.AttackedKey) is int && (int)shared(Working.AttackedKey) == 12345);
+        T.True("Peace: no distance or state starts a fight", Enumerable.Range(0, 400).All(i => new[] { Watch.Calm, Watch.Watching, Watch.Warning }
+            .All(w => new[] { true, false }.All(foot => WatchRules.NextPeace(w, i / 4f, foot, false, true) != Watch.Hostile && WatchRules.NextPeace(w, i / 4f, foot, false, false) != Watch.Hostile))));
+        T.True("Peace: in their face gets a \"move along\", across the street a look", WatchRules.NextPeace(Watch.Watching, 3f, true, false) == Watch.Warning && WatchRules.NextPeace(Watch.Calm, 12f, true, false) == Watch.Watching);
+        T.True("Peace: attacking one starts the fight, and it stays one", WatchRules.NextPeace(Watch.Calm, 50f, true, true) == Watch.Hostile && WatchRules.NextPeace(Watch.Hostile, 90f, true, false) == Watch.Hostile);
+        T.True("A weapon or fists are an attack, so is killing with a car; a bump or someone else's bullet isn't",
+            WatchRules.IsAttack(true, false, false) && WatchRules.IsAttack(true, true, true) && !WatchRules.IsAttack(true, true, false) && !WatchRules.IsAttack(false, false, true) && !WatchRules.IsAttack(false, true, true));
+        T.True("Truce only while working and nobody fights", WatchRules.Truce(true, false) && !WatchRules.Truce(true, true) && !WatchRules.Truce(false, false));
+        T.True("Job ends right next to them: a warning first", WatchRules.Next(Watch.Watching, 3f, true, false, false, false, true, 0, 8000, 25f, true, 1f, 3f, false) == Watch.Warning);
+        T.True("...with the full fuse, then the fight", WatchRules.Next(Watch.Warning, 3f, true, false, false, false, true, 7900, 8000, 25f, true, 1f, 3f, false) == Watch.Warning
+            && WatchRules.Next(Watch.Warning, 3f, true, false, false, false, true, 8000, 8000, 25f, true, 1f, 3f, false) == Watch.Hostile);
+        T.True("...and without a job it's still instant", WatchRules.Next(Watch.Watching, 3f, true, false, false, false, true, 0, 8000, 25f, true, 1f, 3f) == Watch.Hostile);
+
         T.Section("One mod menu at a time (shared value)");
         SharedMenu.Opened();
         T.True("The Office opens: it has the turn", (string)System.AppDomain.CurrentDomain.GetData(SharedMenu.Key) == "FrontsAndRivals" && !SharedMenu.TakenOver);

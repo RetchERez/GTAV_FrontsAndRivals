@@ -31,6 +31,7 @@ Office & polish:
 - The Office tells you when you take a rival crew's last front or when every front in Los Santos is yours; pressing O or calling it during a mission now tells you it's closed instead of doing nothing, and it stays open during street events
 - Fixed a bug where guards without nicknames showed their surname twice on the Guards list, and sorted the Guards list cleanly (Bodyguards, Reserve, Posted, Injured)
 - Expanded Settings > How It Works with guides for Crew Styles & Rides, Front Perks, and Backup & Turncoats
+- Other mods can tell this one that you're working a job: rival crews then leave you alone unless you attack them, and give you a full warning if you're still there when it ends
 - The Office makes room for other mods that share the same one-menu-at-a-time rule; attackers running from a lost fight no longer take a car that a mission or another mod is using
 - Cleaned up internal HUD/menu code and cleared all compiler warnings
 

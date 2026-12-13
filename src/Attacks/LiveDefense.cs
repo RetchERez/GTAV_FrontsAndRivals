@@ -139,6 +139,7 @@ namespace FrontsAndRivals.Attacks
             foreach (Model m in _models) if (m.IsValid) m.Request();
             _loadStarted = Game.GameTime;
             _stage = Stage.Loading;
+            Factions.Truce(false); // an attack on your front is a real fight, job or not
             _streamer.LiveFrontId = front.Id;
             Log.Write("LiveDefense: " + crew.Name + " x" + attack.Squad + " heading for " + front.Id);
             return true;
@@ -378,13 +379,13 @@ namespace FrontsAndRivals.Attacks
 
         private static bool FiresFromSeat(WeaponHash gun) { return gun == WeaponHash.MicroSMG || gun == WeaponHash.Pistol || gun == WeaponHash.CombatPistol; }
 
-        /// <summary>You or whichever of your guards is nearest the car, within reach of it.</summary>
+        /// <summary>You (never while you work a job) or whichever of your guards is nearest the car, within reach of it.</summary>
         private Ped DriveByTarget(Vector3 from)
         {
             Ped me = Game.Player.Character;
             Ped best = null;
             float bestD = DriveByReach;
-            if (me != null && me.Exists() && !me.IsDead && me.Position.DistanceTo(_door) < 80f)
+            if (!Working.Active && me != null && me.Exists() && !me.IsDead && me.Position.DistanceTo(_door) < 80f)
             {
                 float dm = me.Position.DistanceTo(from);
                 if (dm < bestD) { bestD = dm; best = me; }

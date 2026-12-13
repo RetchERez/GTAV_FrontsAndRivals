@@ -66,6 +66,41 @@ namespace FrontsAndRivals.Spawn
             return WatchRules.HeardShot(recent, _lastShotSilenced, distance);
         }
 
+        /// <summary>You hurt this living person with a weapon or your fists since the last look (Forgive). A bump with a vehicle is
+        /// forgiven on the spot, so a later shot still counts.</summary>
+        public static bool HitByYou(Ped p)
+        {
+            Ped me = Game.Player.Character;
+            if (!Function.Call<bool>(Hash.HAS_ENTITY_BEEN_DAMAGED_BY_ENTITY, p, me, false)) return false;
+            bool car = Function.Call<bool>(Hash.HAS_PED_BEEN_DAMAGED_BY_WEAPON, p, StreamRules.RunOverHash, 0)
+                    || Function.Call<bool>(Hash.HAS_PED_BEEN_DAMAGED_BY_WEAPON, p, StreamRules.RammedHash, 0);
+            if (WatchRules.IsAttack(true, car, false)) return true;
+            Forgive(p);
+            return false;
+        }
+
+        /// <summary>Forgets who hurt this person last.</summary>
+        public static void Forgive(Ped p)
+        {
+            Function.Call(Hash.CLEAR_ENTITY_LAST_DAMAGE_ENTITY, p);
+            Function.Call(Hash.CLEAR_PED_LAST_WEAPON_DAMAGE, p);
+        }
+
+        /// <summary>You killed this person yourself: on foot, or with the vehicle you're driving or just got out of.</summary>
+        public static bool KilledByYou(Ped body)
+        {
+            try
+            {
+                Ped me = Game.Player.Character;
+                Entity killer = body.Killer;
+                if (killer == null) return false;
+                if (killer == me) return true;
+                Vehicle v = killer as Vehicle;
+                return v != null && (v == me.CurrentVehicle || v == me.LastVehicle) && (v.Driver == null || v.Driver == me);
+            }
+            catch { return false; }
+        }
+
         /// <summary>Aiming in any way: free aim or a controller lock-on.</summary>
         public static bool Aiming()
         {
@@ -97,8 +132,8 @@ namespace FrontsAndRivals.Spawn
         }
 
         /// <summary>A line in the subtitle bar, the crew's name in its colour (text only: no reused game voices).
-        /// The first warning in a save also brings up a help box explaining it.</summary>
-        public static void Say(ContentDb content, string crewId, string moment)
+        /// The first warning in a save also brings up a help box explaining it (not at peace: there's no fuse then).</summary>
+        public static void Say(ContentDb content, string crewId, string moment, bool tip = true)
         {
             try
             {
@@ -107,7 +142,7 @@ namespace FrontsAndRivals.Spawn
                 string line = content.Lines.Pick(new Random(Game.GameTime), moment, null);
                 if (string.IsNullOrEmpty(line)) return;
                 GTA.UI.Screen.ShowSubtitle((c != null ? c.Text : "") + Lang.T("spawn.watch.say", "crew", cd != null ? cd.Name : Lang.T("spawn.crewFallback"), "line", line), 4000);
-                if (moment.StartsWith("warn", StringComparison.Ordinal)) Tips.Show(Tip.Warned);
+                if (tip && moment.StartsWith("warn", StringComparison.Ordinal)) Tips.Show(Tip.Warned);
             }
             catch (Exception ex) { Log.Error("Warning line", ex); }
         }
