@@ -175,6 +175,21 @@ static class FrontTests
         T.True("Raid sent", re.StartRaid(target, 1000, 12) && rs.Raid != null && re.OnRaid(re.RaidTeam().Count == 0 ? rs.Guards[0] : rs.Guards[0]));
         T.True("Raiders can't also be bodyguards, and don't defend their posts", !re.SetEscort(rs.Guards[0], true));
         T.True("Only one raid at a time", re.RaidBlocked(target) != null);
+        int[] hurtRaiders = new int[2]; // "half the injury chance" holds on a raid too
+        for (int t = 0; t < 1200; t++)
+            for (int tough = 0; tough < 2; tough++)
+            {
+                var hs = SaveService.NewEmpire();
+                var he = new Empire(hs, content);
+                Nemesis.EnsureCrews(hs, content, new Random(t));
+                he.SetOwner("carwash_handson", Owners.Player);
+                GuardState hg = he.Recruit(new Random(t));
+                hg.Trait = (int)(tough == 1 ? Trait.Tough : Trait.None);
+                Stats.Set(hg, new[] { 50, 50, 50, 50 });
+                he.StartRaid(target, 0, 12);
+                hurtRaiders[tough] += Raids.Resolve(hs, content, he, new Random(t + 9000), 12, 1, true, 1000).Injured.Count;
+            }
+        T.True("Tough guards get hurt about half as often on raids (" + hurtRaiders[1] + " vs " + hurtRaiders[0] + ")", hurtRaiders[1] > hurtRaiders[0] * 0.35 && hurtRaiders[1] < hurtRaiders[0] * 0.65);
         int won = 0, trials = 300;
         for (int t = 0; t < trials; t++)
         {

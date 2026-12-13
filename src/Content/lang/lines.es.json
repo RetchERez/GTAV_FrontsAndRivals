@@ -44,7 +44,7 @@
     "{guard} cayó en el {front} y no se levantó."
   ],
   "guardInjured": [
-    "{guard} salió herido en el {front}. Vuelve en dos días."
+    "{guard} salió herido en el {front}. Vuelve en unos dos días."
   ],
   "leaderEscaped": [
     "{leader} se escapó del {front}. Herido, cabreado y quedándose con las caras."
@@ -89,7 +89,7 @@
     "Fronts & Rivals: los Dead Kings llevan el Hands On Car Wash de Strawberry. Acaba con los soldados que lo vigilan y será tu primer negocio. Pulsa {officeKeys} para abrir la Oficina."
   ],
   "brokerTip": [
-    "{crew} controlan el {front} de {area}. Acaba con sus guardias y reclama la puerta, y será tuyo."
+    "{crew} controlan el {front} de {area}. Acaba con sus guardias y será tuyo."
   ],
   "warnCK": [
     "Este es nuestro barrio. Sigue andando.",

@@ -3,7 +3,7 @@
     "Fronts & Rivals：StrawberryのHands On Car WashはDead Kingsが仕切ってる。見張りのソルジャーを片付ければ、お前の最初のフロントだ。{officeKeys}でオフィスを開け。"
   ],
   "brokerTip": [
-    "{area}の{front}は{crew}が押さえてる。ガードを片付けて入口を押さえりゃ、お前のもんだ。"
+    "{area}の{front}は{crew}が押さえてる。ガードを片付けりゃ、お前のもんだ。"
   ],
   "collapsed": [
     "{crew}はトップが全滅した。しばらくはおとなしくしてるだろ。"
@@ -23,7 +23,7 @@
     "{guard}は{front}で倒れて、そのまま起きなかった。"
   ],
   "guardInjured": [
-    "{guard}が{front}でケガした。2日で戻る。"
+    "{guard}が{front}でケガした。2日ほどで戻る。"
   ],
   "held": [
     "{guard}たちが{front}を守り切った。{crew}の犠牲は{lostPeople}だ。",

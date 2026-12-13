@@ -2,7 +2,7 @@
 //   under 250 m  -> its guards spawn at their posts with idle scenarios (nearest front first)
 //   over 300 m   -> they're deleted (the 50 m gap stops flicker)
 // Your fronts get your guards. Rival-held fronts get the crew's own soldiers, who watch you, warn you off, then fight (WatchRules);
-// kill them all and the front can be claimed at its door (FrontAssault).
+// kill them all and the front is yours (Director.OnCrewGuardDown).
 // Models load without blocking: request, check on later updates, give up after 5 s.
 // A guard deleted by another mod is "not spawned", never dead, and comes back 10 s later.
 using System;
@@ -754,7 +754,7 @@ namespace FrontsAndRivals.Spawn
                 // The job is over: whatever happened to them meanwhile is forgotten, and you get a full warning before a fight.
                 f.AtPeace = false;
                 f.Grace = true;
-                foreach (Ped p in soldiers) p.Health = p.MaxHealth;
+                foreach (Ped p in soldiers) { p.Health = p.MaxHealth; Factions.Join(p, Factions.CrewGroup(f.Owner)); }
                 hurt = false;
                 for (int i = 0; i < count; i++) if (f.Slots[i].Killed && !f.Slots[i].Excused) hurt = true;
                 if (f.Watch == Watch.Warning) f.Watch = Watch.Watching; // it was only "move along"
@@ -799,6 +799,7 @@ namespace FrontsAndRivals.Spawn
         {
             int gt = Game.GameTime;
             f.LastWatchAt = gt;
+            foreach (Ped p in soldiers) Factions.Join(p, Factions.Peace); // every look: some may only just have spawned
             if (!f.AtPeace)
             {
                 f.AtPeace = true;
@@ -912,6 +913,7 @@ namespace FrontsAndRivals.Spawn
             {
                 Slot s = f.Slots[i];
                 if (s.Ped == null || !s.Ped.Exists() || s.Ped.IsDead) continue;
+                Factions.Join(s.Ped, Factions.CrewGroup(f.Owner)); // the peace is off
                 s.Ped.Task.ClearAll();
                 s.Ped.BlockPermanentEvents = false;
                 s.Ped.Task.FightAgainstHatedTargets(60f);

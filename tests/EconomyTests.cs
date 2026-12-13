@@ -147,5 +147,14 @@ static class EconomyTests
         T.Check("Front defense: 2 knife recruits by day = 12, plus the front's own 6", e3.Defense("carwash_handson", 12), 18, 0.001);
         T.Check("...and 9 + 6 at night", e3.Defense("carwash_handson", 23), 15, 0.001);
         T.Check("Daily income/wages shown in the Office", e3.DailyIncome() - e3.DailyWages(), 924, 0);
+
+        // The Office's numbers and the night's pay are the same numbers, with the INI's multipliers and after a trashed night.
+        e3.IncomeMult = 2.0; e3.WageMult = 0.5;
+        Economy.Payout same = Economy.Midnight(s3, content2, 100000, 2.0, 0.5);
+        T.True("Office income and wages match midnight with the INI multipliers", e3.DailyIncome() == same.Income && e3.DailyWages() == same.Wages && same.Income > 1000);
+        T.True("...and so does a front's base pay", e3.BaseIncome(wash) == 2 * Economy.BaseIncome(wash));
+        s3.Fronts.Find(f => f.Id == "carwash_handson").Damaged = true;
+        T.True("A trashed front shows no take tonight", e3.DailyIncome() == 0 && e3.FrontIncome("carwash_handson") == 0);
+        T.True("...and makes none, then it's fixed", Economy.Midnight(s3, content2, 100000, 2.0, 0.5).Income == 0 && e3.DailyIncome() > 0);
     }
 }

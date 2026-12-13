@@ -44,7 +44,7 @@
     "{guard} est tombé à {front} et ne s'est pas relevé."
   ],
   "guardInjured": [
-    "{guard} s'est fait blesser à {front}. De retour dans deux jours."
+    "{guard} s'est fait blesser à {front}. De retour dans environ deux jours."
   ],
   "leaderEscaped": [
     "{leader} s'est tiré de {front}. Blessé, enragé, et il se souvient des visages."
@@ -89,7 +89,7 @@
     "Fronts & Rivals : les Dead Kings tiennent le Hands On Car Wash à Strawberry. Élimine les soldats qui le surveillent et ce sera ta première façade. Appuie sur {officeKeys} pour ouvrir le Bureau."
   ],
   "brokerTip": [
-    "Le gang {crew} tient {front}, à {area}. Élimine ses gardes, réclame la porte, et elle est à toi."
+    "Le gang {crew} tient {front}, à {area}. Élimine ses gardes et elle est à toi."
   ],
   "warnCK": [
     "C'est notre quartier. Continue ta route.",

@@ -178,9 +178,9 @@ namespace FrontsAndRivals.Attacks
             if (crew == null || front == null) return;
             var tokens = Tokens(crew, front, leader, null);
             Sounds.Play(Cue.AttackStarted);
-            Tips.Show(Tip.Attack);
             int minutes = (int)Math.Max(1, Math.Round((a.WindowEnds - now) / (double)Rules.Attacks.Minute));
             bool live = _config.LiveDefense && !s.LiveDefenseOff;
+            if (live) Tips.Show(Tip.Attack); // with live defenses off there is nothing to drive to
             string text = leader != null
                 ? Lang.Plural("attack.alert.led", minutes, "crew", crew.Tagged, "front", front.ShortName, "leader", leader.DisplayName)
                 : Lang.Plural("attack.alert.unled", minutes, "crew", crew.Tagged, "front", front.ShortName);

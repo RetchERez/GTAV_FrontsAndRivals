@@ -33,6 +33,8 @@ Office & polish:
 - Expanded Settings > How It Works with guides for Crew Styles & Rides, Front Perks, and Backup & Turncoats
 - Other mods can tell this one that you're working a job: rival crews then leave you alone unless you attack them, and give you a full warning if you're still there when it ends
 - The Office makes room for other mods that share the same one-menu-at-a-time rule; attackers running from a lost fight no longer take a car that a mission or another mod is using
+- Every tip, timer and number in the Office was checked against what the game really does, and the wrong ones fixed: a front is yours the moment its last soldier drops, new recruits wait until the next morning, and income and wages now include the INI's multipliers
+- Tough guards get hurt half as often on raids too, as their trait says, and guard deaths and injuries are kept on the Messages page
 - Cleaned up internal HUD/menu code and cleared all compiler warnings
 
 Balance: checked with the balance simulator against 3.4 on Relaxed, Normal and Brutal with six play styles; win rates stay within 4 points and nightly income within 9% while each crew feels distinct. All new text is in all 14 languages.

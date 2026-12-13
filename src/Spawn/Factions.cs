@@ -20,6 +20,9 @@ namespace FrontsAndRivals.Spawn
         public static RelationshipGroup Velvet = Markers.Hash(Markers.VelvetGroup);
         /// <summary>Cops the mod sends to street crime: they go for the crews and treat you and the real police like the police would.</summary>
         public static RelationshipGroup Police = Markers.Hash(Markers.PoliceGroup);
+        /// <summary>Crew people at peace with you while you work a job: neutral to everyone, so a real fight somewhere else
+        /// never makes your bodyguards and a peaceful crew open fire on each other.</summary>
+        public static RelationshipGroup Peace = Markers.Hash(Markers.PeaceGroup);
 
         private static readonly string[] LawGroups = { "COP", "ARMY", "SECURITY_GUARD", "PRIVATE_SECURITY" };
         private static readonly string[] AmbientGangs =
@@ -74,6 +77,10 @@ namespace FrontsAndRivals.Spawn
                 Both(Neutral, crew, staff);
             }
 
+            foreach (string name in Markers.AllGroups) Both(Neutral, Peace.Hash, Markers.Hash(name));
+            foreach (string law in LawGroups) Both(Neutral, Peace.Hash, Markers.Hash(law));
+            Both(Neutral, Peace.Hash, player);
+
             foreach (string name in Markers.AllGroups)
                 foreach (string gang in AmbientGangs)
                     Both(Neutral, Markers.Hash(name), Markers.Hash(gang));
@@ -94,6 +101,12 @@ namespace FrontsAndRivals.Spawn
                 Both(to, crew, player);
             }
             Log.Write("Crews: " + (on ? "truce while you work" : "truce over"));
+        }
+
+        /// <summary>Puts someone in this group if they aren't in it already.</summary>
+        public static void Join(Ped p, RelationshipGroup group)
+        {
+            if (p != null && p.Exists() && p.RelationshipGroup.Hash != group.Hash) p.RelationshipGroup = group;
         }
 
         private static void Both(int relationship, int a, int b)

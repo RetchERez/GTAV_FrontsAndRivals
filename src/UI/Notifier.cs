@@ -109,6 +109,7 @@ namespace FrontsAndRivals.UI
         /// <summary>A guard's death or injury with their real face. Respects the notification settings.</summary>
         public void PostWithMugshot(Ped ped, string sender, string subject, string message)
         {
+            Remember(sender, subject, message);
             if (!NotifyQueue.Allowed(NoteKind.GuardDeath, _settings())) return;
             _queue.MarkSent(Game.GameTime);
             if (ped == null || !ped.Exists()) { Post("CHAR_DEFAULT", sender, subject, message); return; }

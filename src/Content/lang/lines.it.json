@@ -44,7 +44,7 @@
     "{guard} è andato giù all'attività {front} e non si è più rialzato."
   ],
   "guardInjured": [
-    "Ferite per {guard} all'attività {front}. Torna tra due giorni."
+    "Ferite per {guard} all'attività {front}. Torna tra circa due giorni."
   ],
   "leaderEscaped": [
     "{leader} è scappato dall'attività {front}. Ferito, incazzato, e si ricorda le facce."
@@ -89,7 +89,7 @@
     "Fronts & Rivals: i Dead Kings gestiscono l'Hands On Car Wash a Strawberry. Elimina i soldati che lo sorvegliano ed è la tua prima copertura. Premi {officeKeys} per aprire l'Ufficio."
   ],
   "brokerTip": [
-    "La banda {crew} controlla l'attività {front}, zona {area}. Elimina le guardie e prendi possesso della porta, ed è tua."
+    "La banda {crew} controlla l'attività {front}, zona {area}. Elimina le guardie ed è tua."
   ],
   "warnCK": [
     "Questo è il nostro isolato. Cammina.",

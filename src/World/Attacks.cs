@@ -35,7 +35,7 @@ namespace FrontsAndRivals.Rules
 
         // ---- Empire-size pressure: the bigger you get, the more the crews come for you ----
         // Up to 3 fronts: the base timing. Each front past 3 makes attacks about 4% more frequent, down to 55% of the
-        // cooldown (45 min on Normal becomes ~35 at 10 fronts, ~30 at 15, 25 at 23+). Squads grow by one at 10 and 22 fronts.
+        // cooldown (60 min on Normal becomes ~47 at 10 fronts, ~41 at 15, ~33 at 23+). Squads grow by one at 10 and 22 fronts.
         public const int PressureFreeFronts = 3;
         public const double PressureMinFactor = 0.55;
         public const long PressureFloorMs = 20 * Minute; // pressure never makes attacks closer than this
@@ -349,10 +349,10 @@ namespace FrontsAndRivals.Rules
             empire.SetOwner(front.Id, crewId);
             front.TakenFrom = null;
             front.Damaged = false;
-            front.DugInUntilDay = s.Day + 1; // the crew digs in: you can't claim it back before the next midnight
+            front.DugInUntilDay = s.Day + 1; // the crew digs in: you can't take it back before the next midnight
         }
 
-        /// <summary>A front you lost can't be claimed back until the next in-game midnight.</summary>
+        /// <summary>A front you lost can't be taken back until the next in-game midnight.</summary>
         public static bool DugIn(EmpireState s, FrontState front) { return front != null && s.Day < front.DugInUntilDay; }
 
         /// <summary>A front you just bought or took is left alone for a while (SameFrontDelayMs, two in-game days),
@@ -362,7 +362,7 @@ namespace FrontsAndRivals.Rules
         /// <summary>The History counts, made on first use (saves from before 3.4 have none).</summary>
         public static HistoryState History(EmpireState s) { if (s.History == null) s.History = new HistoryState(); return s.History; }
 
-        /// <summary>The player claims a crew front at its door.</summary>
+        /// <summary>The player takes a crew front.</summary>
         public static void TakeFront(EmpireState s, Empire empire, FrontState front, string fromCrew) { TakeFront(s, empire, front, fromCrew, -1); }
 
         /// <summary>A quiet job: a front you take yourself between midnight and 5 am makes its crew half as angry (fewer

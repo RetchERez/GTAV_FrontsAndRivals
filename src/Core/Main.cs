@@ -342,6 +342,8 @@ namespace FrontsAndRivals.Core
             Aborted += OnAborted; // script reload or game exit
         }
 
+        private Empire NewEmpire() { return new Empire(_state, _content) { IncomeMult = _config.IncomeMultiplier, WageMult = _config.WageMultiplier }; }
+
         private long ActiveNow() { return _activeBase + _scheduler.ActiveMs; }
 
         /// <summary>Every tick with the gate open: the claim prompt and the tips.</summary>
@@ -446,7 +448,7 @@ namespace FrontsAndRivals.Core
             _activeBase = _state.ActiveMs - _scheduler.ActiveMs;
             Log.Write("Empire loaded from " + loaded.Source + " (save #" + _state.SaveCount + ", schema " + _state.SchemaVersion + ")");
 
-            _empire = new Empire(_state, _content);
+            _empire = NewEmpire();
             Nemesis.EnsureCrews(_state, _content, _rng);
             _blips.ShowRivalFronts = _config.ShowRivalFronts;
             _streamer.Attach(_empire, _config.ShowRivalFronts);
@@ -599,7 +601,7 @@ namespace FrontsAndRivals.Core
                 _angerBands.Clear();
                 _rng = new Rng(_state.RngState);
                 _activeBase = _state.ActiveMs - _scheduler.ActiveMs;
-                _empire = new Empire(_state, _content);
+                _empire = NewEmpire();
                 Nemesis.EnsureCrews(_state, _content, _rng);
                 _streamer.Attach(_empire, _config.ShowRivalFronts);
                 EmpireChanged();
@@ -627,7 +629,7 @@ namespace FrontsAndRivals.Core
             _state.Difficulty = DifficultyStep(_config.Difficulty);
             _rng = new Rng(_state.RngState);
             _activeBase = -_scheduler.ActiveMs; // the new empire's clock starts at zero
-            _empire = new Empire(_state, _content);
+            _empire = NewEmpire();
             Nemesis.EnsureCrews(_state, _content, _rng);
             _streamer.Attach(_empire, _config.ShowRivalFronts);
             EmpireChanged();

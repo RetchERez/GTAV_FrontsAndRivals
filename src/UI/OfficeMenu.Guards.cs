@@ -275,7 +275,7 @@ namespace FrontsAndRivals.UI
             _detail.Add(Info(Economy.TraitName(t), Economy.TraitEffect(t), ""));
             _detail.Add(SkillsRow(offer, Lang.T("office.recruit.skillsNote")));
             _detail.Add(Info(Lang.T("office.recruit.wage.title"), Lang.T("office.recruit.wage.desc", "n", Economy.FreePayroll),
-                Lang.T("office.perDay", "cash", Money(Economy.WageFor(Rank.Recruit, e.LivingCount() + 1, 1.0)))));
+                Lang.T("office.perDay", "cash", Money(Economy.WageFor(Rank.Recruit, e.LivingCount() + 1, e.WageMult)))));
             _detail.Add(Info(Lang.T("office.recruit.startsWith.title"), Lang.T("office.recruit.startsWith.desc"), Lang.T("office.recruit.startsWith.badge")));
             int price = e.OfferPrice(offer);
             NativeItem hire = Row(Lang.T("office.recruit.hire.title", "cash", Money(price)), Lang.T("office.recruit.hire.desc"), Money(price));

@@ -44,7 +44,7 @@
     "{guard}, {front}에서 쓰러져서 다시 못 일어났어."
   ],
   "guardInjured": [
-    "{guard}이(가) {front}에서 다쳤어. 이틀 뒤에 돌아와."
+    "{guard}이(가) {front}에서 다쳤어. 이틀쯤 뒤에 돌아와."
   ],
   "leaderEscaped": [
     "{leader}이(가) {front}에서 빠져나갔어. 다치고, 열 받고, 얼굴들 다 기억하고 있을 거야."
@@ -89,7 +89,7 @@
     "Fronts & Rivals: Strawberry의 Hands On Car Wash는 Dead Kings 거야. 지키는 놈들 처치하면 네 첫 거점이 돼. {officeKeys}을(를) 누르면 사무실이 열려."
   ],
   "brokerTip": [
-    "{area}의 {front}은(는) {crew} 거야. 경비 쓸어버리고 문 앞에서 차지하면 네 거야."
+    "{area}의 {front}은(는) {crew} 거야. 경비를 쓸어버리면 네 거야."
   ],
   "warnCK": [
     "여긴 우리 구역이야. 계속 걸어가.",

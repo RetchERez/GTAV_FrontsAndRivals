@@ -3,7 +3,7 @@
     "Fronts & Rivals：Dead Kings控制着Strawberry的Hands On Car Wash。干掉看着它的那几个打手，它就是你的第一个据点。按{officeKeys}打开办公室。"
   ],
   "brokerTip": [
-    "{crew}占着{area}的{front}。清掉他们的守卫，到门口占领，它就是你的了。"
+    "{crew}占着{area}的{front}。清掉他们的守卫，它就是你的了。"
   ],
   "collapsed": [
     "{crew}上头已经没人了。他们会消停一阵子。"
@@ -23,7 +23,7 @@
     "{guard}在{front}倒下了，再也没起来。"
   ],
   "guardInjured": [
-    "{guard}在{front}挂了彩。两天后回来。"
+    "{guard}在{front}挂了彩。大约两天后回来。"
   ],
   "held": [
     "{guard}和兄弟们守住了{front}。{crew}折了{lostPeople}。",

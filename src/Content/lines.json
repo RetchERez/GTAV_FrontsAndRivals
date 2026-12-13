@@ -44,7 +44,7 @@
     "{guard} went down at the {front} and didn't get up."
   ],
   "guardInjured": [
-    "{guard} got hurt at the {front}. Back in two days."
+    "{guard} got hurt at the {front}. Back in about two days."
   ],
   "leaderEscaped": [
     "{leader} got away from the {front}. Wounded, angry, and remembering faces."
@@ -89,7 +89,7 @@
     "Fronts & Rivals: the Dead Kings run the Hands On Car Wash in Strawberry. Take out the soldiers watching it and it's your first front. Press {officeKeys} to open the Office."
   ],
   "brokerTip": [
-    "{crew} hold the {front} in {area}. Clear their guards and claim the door, and it's yours."
+    "{crew} hold the {front} in {area}. Take out their guards and it's yours."
   ],
   "warnCK": [
     "This is our block. Keep walking.",

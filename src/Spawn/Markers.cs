@@ -13,12 +13,13 @@ namespace FrontsAndRivals.Spawn
         public const string IronsideGroup = "FR_CREW_IR";
         public const string VelvetGroup = "FR_CREW_VS";
         public const string PoliceGroup = "FR_POLICE";
+        public const string PeaceGroup = "FR_PEACE"; // crew people who leave you alone while you work a job
 
-        public static readonly string[] AllGroups = { GuardsGroup, StaffGroup, CrownKingsGroup, IronsideGroup, VelvetGroup, PoliceGroup };
+        public static readonly string[] AllGroups = { GuardsGroup, StaffGroup, CrownKingsGroup, IronsideGroup, VelvetGroup, PoliceGroup, PeaceGroup };
 
         private static readonly int[] AllGroupHashes =
         {
-            Hash(GuardsGroup), Hash(StaffGroup), Hash(CrownKingsGroup), Hash(IronsideGroup), Hash(VelvetGroup), Hash(PoliceGroup)
+            Hash(GuardsGroup), Hash(StaffGroup), Hash(CrownKingsGroup), Hash(IronsideGroup), Hash(VelvetGroup), Hash(PoliceGroup), Hash(PeaceGroup)
         };
 
         public static bool IsModGroup(int hash)

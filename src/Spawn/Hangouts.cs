@@ -259,6 +259,7 @@ namespace FrontsAndRivals.Spawn
                 foreach (Ped ped in side.Peds)
                 {
                     if (ped == null || !ped.Exists() || ped.IsDead) continue;
+                    Factions.Join(ped, Factions.CrewGroup(side.Crew));
                     ped.BlockPermanentEvents = false;
                     ped.Task.ClearAll();
                     ped.Task.FightAgainstHatedTargets(60f);
@@ -454,7 +455,13 @@ namespace FrontsAndRivals.Spawn
             {
                 // A job started: only what you do from here on counts. It ended: what happened meanwhile is forgotten.
                 g.AtPeace = peace;
-                foreach (Ped ped in g.Peds) if (Alive(ped)) { if (peace) WatchFx.Forgive(ped); else ped.Health = ped.MaxHealth; }
+                bool quiet = peace && g.Rival == null && g.Crime == StreetCrime.None; // a crew busy with someone else keeps its enemies
+                foreach (Ped ped in g.Peds)
+                    if (Alive(ped))
+                    {
+                        Factions.Join(ped, quiet ? Factions.Peace : Factions.CrewGroup(g.Crew));
+                        if (peace) WatchFx.Forgive(ped); else ped.Health = ped.MaxHealth;
+                    }
             }
             foreach (Ped ped in g.Peds)
             {
@@ -552,6 +559,7 @@ namespace FrontsAndRivals.Spawn
             foreach (Ped ped in g.Peds)
             {
                 if (ped == null || !ped.Exists() || ped.IsDead) continue;
+                Factions.Join(ped, Factions.CrewGroup(g.Crew)); // the peace is off
                 ped.BlockPermanentEvents = false;
                 ped.Task.ClearAll();
                 ped.Task.FightAgainstHatedTargets(80f);

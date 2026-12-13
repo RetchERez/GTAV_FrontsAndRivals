@@ -101,7 +101,7 @@ Your empire is saved in `Documents\Fronts & Rivals`, outside the game folder, so
 - A weapon ladder: every guard starts with a knife and is armed one gun at a time at Ammu-Nation's prices, and better guns unlock with rank
 - Body armour that stays on: guards heal and re-vest after every fight
 - Bodyguards you earn: your first at 8 fronts and a second at 14, Soldiers or better only, who follow you and fight at your side
-- Raids: send up to four reserve guards to take a rival front without you, with the odds shown first
+- Raids: send four reserve guards (up to six as your empire grows) to take a rival front without you, with the odds shown first
 - Your colours: your guards wear your crew colour across any mix of styles you pick (Street, Smart, Biker, Club or Tactical), matching or varied, with optional Dress by Rank and Dress for the Front rules
 
 ### Rival Crews

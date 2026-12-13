@@ -28,7 +28,7 @@ namespace FrontsAndRivals.UI
                 string badge = owner == Owners.Player
                     ? (atk != null && atk.Front == def.Id ? Lang.T("office.fronts.underAttack") : OwnerColored(owner) + "  " + GuardsAt(e, def) + "/" + def.Capacity)
                     : OwnerColored(owner);
-                NativeItem row = Row(def.Name, Lang.T("office.fronts.rowDesc", "area", def.Area, "owner", OwnerLabel(owner), "cash", Money(Economy.BaseIncome(def))), badge);
+                NativeItem row = Row(def.Name, Lang.T("office.fronts.rowDesc", "area", def.Area, "owner", OwnerLabel(owner), "cash", Money(e.BaseIncome(def))), badge);
                 AddListRow(row, def, true);
             }
         }
@@ -52,8 +52,10 @@ namespace FrontsAndRivals.UI
             return n;
         }
 
+        /// <param name="defense">Negative: a rival's front, where the number isn't known, so only the income bar shows.</param>
         private static NativeStatsPanel FrontBars(double defense, int income)
         {
+            if (defense < 0) return new NativeStatsPanel(new NativeStatsInfo(Lang.T("office.stat.income"), Bar(income, 3000)));
             return new NativeStatsPanel(new NativeStatsInfo(Lang.T("office.stat.defense"), Bar(defense, 300)), new NativeStatsInfo(Lang.T("office.stat.income"), Bar(income, 3000)));
         }
 
@@ -78,19 +80,19 @@ namespace FrontsAndRivals.UI
             SetTitles(_detail, def.ShortName, (def.Name + " · " + def.Area + " · " + OwnerLabel(owner)).ToUpperInvariant());
 
             string pays;
-            int tonight = Economy.BaseIncome(def);
+            int tonight = e.BaseIncome(def);
             if (owner == Owners.Player)
             {
                 FrontState fsHeld = e.Find(def.Id);
                 int days = Math.Max(0, e.State.Day - fsHeld.HeldSinceDay);
                 tonight = e.FrontIncome(def.Id);
                 int est = (int)Math.Round((Economy.EstablishedFactor(days) - 1) * 100), net = (int)Math.Round((Economy.NetworkFactor(e.OwnedCount()) - 1) * 100);
-                pays = Lang.Plural("office.front.paysHeld", days, "tonight", Money(tonight), "base", Money(Economy.BaseIncome(def)), "est", est, "net", net);
+                pays = Lang.Plural("office.front.paysHeld", days, "tonight", Money(tonight), "base", Money(e.BaseIncome(def)), "est", est, "net", net);
             }
-            else pays = Lang.T("office.front.paysStart", "cash", Money(Economy.BaseIncome(def)));
+            else pays = Lang.T("office.front.paysStart", "cash", Money(e.BaseIncome(def)));
             string rating = owner == Owners.Player ? DefenseWord(e, def, defense) : "";
             NativeItem header = Info(owner == Owners.Player ? Lang.T("office.front.defense", "rating", rating) : Lang.T("office.front.pays"), (owner == Owners.Player ? Lang.T("office.front.defenseHow") + " " : "") + pays, Lang.T("office.perDay", "cash", Money(tonight)));
-            header.Panel = FrontBars(defense, Economy.BaseIncome(def));
+            header.Panel = FrontBars(owner == Owners.Player ? defense : -1, Economy.BaseIncome(def));
             _detail.Add(header);
 
             if (PerkRules.Enabled(_config.FrontPerks, e.State.FrontPerksOff))

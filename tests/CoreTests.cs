@@ -260,6 +260,7 @@ static class CoreTests
         T.True("Hash(\"AMBIENT_GANG_FAMILY\") = 0x45897C40", (uint)Markers.Hash("AMBIENT_GANG_FAMILY") == 0x45897C40u);
         T.True("Hash is case-insensitive like the game's", Markers.Hash("fr_guards") == Markers.Hash("FR_GUARDS"));
         T.True("FR_GUARDS is a mod group", Markers.IsModGroup(Markers.Hash("FR_GUARDS")));
+        T.True("FR_PEACE is a mod group too, so a leftover is always swept", Markers.IsModGroup(Markers.Hash(Markers.PeaceGroup)) && Array.IndexOf(Markers.AllGroups, Markers.PeaceGroup) >= 0);
         T.True("PLAYER is not a mod group", !Markers.IsModGroup(Markers.Hash("PLAYER")));
 
         T.Equal("Pawn shop held by Dead Kings plate", Markers.MakePlate(3, Markers.OwnerCrownKings), "FR03CK");

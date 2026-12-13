@@ -1,6 +1,6 @@
 // Fronts & Rivals: the live defense. When you're within 300 m of a front during its attack window,
 // the crew's squad drives in from a road ~400 m away, gets out and pushes for the door; you fight beside your guards.
-//   - Timer bars bottom right: attackers left, front integrity (100 -> 0)
+//   - One line at the top of the screen (FightHud): attackers left, front integrity (100 -> 0)
 //   - Integrity drops 1/s per attacker within 20 m of the door while no guard of yours is alive within 25 m
 //   - Win: every attacker dead or fled. Lose: integrity reaches 0.
 //   - The leader is a real ped who flees below 30% squad strength. Kill them and they're gone for good.
@@ -748,13 +748,6 @@ namespace FrontsAndRivals.Attacks
         public void Draw()
         {
             if (_hudVisible) UI.FightHud.Draw(Lang.T("attack.live.hud", "count", _hudAttackers, "pct", (int)System.Math.Round(_integrity)));
-        }
-
-        /// <summary>The bars sit where GTA writes the vehicle name, area name, vehicle class and street name: hide those
-        /// while a bar is up, as the game's own missions do, so the text never lands on top of each other.</summary>
-        public static void HideCornerText()
-        {
-            foreach (int c in new[] { 6, 7, 8, 9 }) GTA.Native.Function.Call(GTA.Native.Hash.HIDE_HUD_COMPONENT_THIS_FRAME, c);
         }
 
         /// <summary>A mission started or the script stopped: drop everything (the registry deletes the entities).</summary>

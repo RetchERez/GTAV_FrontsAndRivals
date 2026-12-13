@@ -3,7 +3,7 @@
     "Fronts & Rivals: Die Dead Kings betreiben die Hands On Car Wash in Strawberry. Schalt die Soldaten aus, die sie bewachen, und sie ist deine erste Front. Drück {officeKeys}, um das Büro zu öffnen."
   ],
   "brokerTip": [
-    "{crew} halten die Front {front} in {area}. Erledige ihre Wachen und beanspruche die Tür, dann gehört sie dir."
+    "{crew} halten die Front {front} in {area}. Erledige ihre Wachen, dann gehört sie dir."
   ],
   "collapsed": [
     "{crew} haben niemanden mehr an der Spitze. Die tauchen erst mal ab."
@@ -23,7 +23,7 @@
     "{guard} ist bei der Front {front} umgefallen und nicht mehr aufgestanden."
   ],
   "guardInjured": [
-    "{guard} wurde bei der Front {front} verletzt. In zwei Tagen zurück."
+    "{guard} wurde bei der Front {front} verletzt. In etwa zwei Tagen zurück."
   ],
   "held": [
     "{guard} und die anderen haben die Front {front} gehalten. {crew} haben {lostPeople} verloren.",

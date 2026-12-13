@@ -23,6 +23,12 @@ namespace FrontsAndRivals.Rules
 
         public EmpireState State { get { return _s; } }
 
+        /// <summary>INI [Economy] IncomeMultiplier and WageMultiplier (set by Main), so the Office shows what midnight pays.</summary>
+        public double IncomeMult = 1.0, WageMult = 1.0;
+
+        /// <summary>What a front pays a night before its bonuses, with the INI's multiplier.</summary>
+        public int BaseIncome(FrontDef def) { return Economy.FrontIncome(def, null, 0, 1, IncomeMult); }
+
         /// <summary>Adds a FrontState for every front in content that the save doesn't know yet.</summary>
         public void EnsureFronts()
         {
@@ -333,7 +339,10 @@ namespace FrontsAndRivals.Rules
         /// explanation, and the front it's about (or null). Most urgent first.</summary>
         public sealed class Hint { public string Title, Text, FrontId, Kind; } // Kind: "hire", "arm", "post" or null, for where the Office row goes
 
-        public Hint NextStep(bool raidsOn)
+        public Hint NextStep(bool raidsOn) { return NextStep(raidsOn, 12); }
+
+        /// <param name="hour">The game hour, so the raid odds here are the ones on the front's own page.</param>
+        public Hint NextStep(bool raidsOn, int hour)
         {
             AttackState a = _s.Attack;
             if (a != null && a.Phase != AttackPhase.Warning)
@@ -366,7 +375,7 @@ namespace FrontsAndRivals.Rules
                 FrontDef best = null;
                 double bestOdds = 0;
                 foreach (FrontDef d in _content.Fronts)
-                    if (RaidBlocked(d) == null) { double o = RaidOdds(d, 12); if (o > bestOdds) { bestOdds = o; best = d; } }
+                    if (RaidBlocked(d) == null) { double o = RaidOdds(d, hour); if (o > bestOdds) { bestOdds = o; best = d; } }
                 if (best != null && bestOdds >= 0.5)
                     return new Hint { Title = Lang.T("world.empire.hint.raid.title", "front", best.ShortName), Text = Lang.T("world.empire.hint.raid.text", "odds", (int)Math.Round(bestOdds * 100)), FrontId = best.Id };
             }
@@ -444,7 +453,7 @@ namespace FrontsAndRivals.Rules
             _s.CityResets++;
         }
 
-        /// <summary>Sends the team. They keep their posts (their fronts are a guard short until they're back).</summary>
+        /// <summary>Sends the team from the reserve.</summary>
         public bool StartRaid(FrontDef def, long nowMs, int hour)
         {
             if (RaidBlocked(def) != null) return false;
@@ -570,14 +579,14 @@ namespace FrontsAndRivals.Rules
             return n;
         }
 
-        /// <summary>Daily income from owned fronts, before multipliers.</summary>
+        /// <summary>Tonight's income from every front you own.</summary>
         public int DailyIncome()
         {
             int n = 0;
             foreach (FrontState f in _s.Fronts)
             {
-                if (f.Owner != Owners.Player) continue;
-                n += Economy.FrontIncome(_content.Front(f.Id), f, _s.Day, OwnedCount(), 1.0);
+                if (f.Owner != Owners.Player || f.Damaged) continue; // a trashed front (ProtectedMode) makes nothing tonight
+                n += Economy.FrontIncome(_content.Front(f.Id), f, _s.Day, OwnedCount(), IncomeMult);
             }
             return n;
         }
@@ -586,14 +595,14 @@ namespace FrontsAndRivals.Rules
         public int FrontIncome(string frontId)
         {
             FrontState f = Find(frontId);
-            return f == null || f.Owner != Owners.Player ? 0 : Economy.FrontIncome(_content.Front(frontId), f, _s.Day, OwnedCount(), 1.0);
+            return f == null || f.Owner != Owners.Player || f.Damaged ? 0 : Economy.FrontIncome(_content.Front(frontId), f, _s.Day, OwnedCount(), IncomeMult);
         }
 
         public int DailyWages()
         {
             int n = 0;
             int living = LivingCount();
-            foreach (GuardState g in _s.Guards) if (g.Status != GuardStatus.Dead) n += Economy.WageFor((Rank)g.Rank, living, 1.0);
+            foreach (GuardState g in _s.Guards) if (g.Status != GuardStatus.Dead) n += Economy.WageFor((Rank)g.Rank, living, WageMult);
             return n;
         }
 

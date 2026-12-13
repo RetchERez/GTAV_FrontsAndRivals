@@ -44,7 +44,7 @@
     "{guard}, {front} işletmesinde yere düştü ve bir daha kalkmadı."
   ],
   "guardInjured": [
-    "{guard}, {front} işletmesinde yaralandı. İki güne döner."
+    "{guard}, {front} işletmesinde yaralandı. Yaklaşık iki güne döner."
   ],
   "leaderEscaped": [
     "{leader}, {front} işletmesinden kaçtı. Yaralı, öfkeli ve yüzleri aklında tutuyor."
@@ -89,7 +89,7 @@
     "Fronts & Rivals: Strawberry'deki Hands On Car Wash, Dead Kings çetesinin elinde. Orayı bekleyen askerleri indir, ilk işletmen olsun. Ofis'i açmak için {officeKeys} kullan."
   ],
   "brokerTip": [
-    "{crew} çetesi {area} bölgesindeki {front} işletmesini tutuyor. Korumalarını temizle, kapıyı ele geçir, senin olsun."
+    "{crew} çetesi {area} bölgesindeki {front} işletmesini tutuyor. Korumalarını temizle, senin olsun."
   ],
   "warnCK": [
     "Burası bizim mahalle. Yürü git.",
