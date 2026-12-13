@@ -134,7 +134,12 @@ namespace FrontsAndRivals.UI
             {
                 var codes = new List<string> { "auto" };
                 var names = new List<string> { Lang.T("office.settings.language.auto") };
-                for (int i = 0; i < Lang.Codes.Length; i++) { codes.Add(Lang.Codes[i]); names.Add(Lang.Names[i]); }
+                for (int i = 0; i < Lang.Codes.Length; i++)
+                {
+                    // Korean, Japanese and Chinese only when the game has their letters (or the INI asks for them anyway).
+                    if (!Lang.CanShow(Lang.Codes[i], (int)Game.Language) && !Lang.Codes[i].Equals(LanguageNow(), StringComparison.OrdinalIgnoreCase)) continue;
+                    codes.Add(Lang.Codes[i]); names.Add(Lang.Names[i]);
+                }
                 var lang = new NativeListItem<string>(Lang.T("office.settings.language.title"), Lang.T("office.settings.language.desc"), names.ToArray());
                 int li = codes.FindIndex(c => c.Equals(LanguageNow(), StringComparison.OrdinalIgnoreCase));
                 lang.SelectedIndex = li < 0 ? 0 : li;

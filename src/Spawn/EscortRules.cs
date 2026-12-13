@@ -2,6 +2,8 @@
 // Bodyguards are earned: the first at 8 fronts, the second at 14, and only Soldiers or better (a Recruit isn't trusted
 // with your back yet). They leave their post to follow you around the city and fight at your side.
 // Their post stays theirs: send them back and they return to it.
+using System.Collections.Generic;
+
 namespace FrontsAndRivals.Spawn
 {
     public static class EscortRules
@@ -44,6 +46,35 @@ namespace FrontsAndRivals.Spawn
         /// minutes, then head home. Reserve guards come first, then guards posted at fronts away from you.</summary>
         public const int CallSize = 3;
         public const int CallStayMs = 180000;
+
+        // The drive to you: long enough to see them pull up, never a long wait. A car held up out of sight is moved closer.
+        public const float StartNear = 70f, StartFar = 180f;         // where they set off, in a straight line from you
+        public const float CatchUpNear = 45f, CatchUpFar = 110f;     // ...and where a car that fell behind carries on
+        public const float OnFootRange = 80f;                        // close enough to get out and come the rest of the way on foot
+        public const int CatchUpAfterMs = 18000, CatchUpEveryMs = 10000, StuckMs = 4000, DriveMaxMs = 60000;
+
+        /// <summary>The best street to set off from: out of your sight, at the right distance, with the shortest way by road.
+        /// Returns its index, or -1 when none will do.</summary>
+        public static int BestStart(IList<float> straight, IList<float> byRoad, IList<bool> seen, float near, float far)
+        {
+            int best = -1;
+            float shortest = float.MaxValue;
+            for (int i = 0; i < straight.Count; i++)
+            {
+                if (seen[i] || straight[i] < near || straight[i] > far) continue;
+                // No route known (the game answers 0 or 100000): only better than nothing.
+                float way = byRoad[i] >= straight[i] * 0.9f && byRoad[i] < 5000f ? byRoad[i] : 5000f + straight[i];
+                if (way < shortest) { shortest = way; best = i; }
+            }
+            return best;
+        }
+
+        /// <summary>Time to move their car closer (only ever done out of your sight)?</summary>
+        public static bool ShouldCatchUp(int drivingMs, int sinceMovedMs, int stillMs, float metres)
+        {
+            if (metres <= CatchUpNear) return false;
+            return sinceMovedMs >= CatchUpEveryMs && (drivingMs >= CatchUpAfterMs || stillMs >= StuckMs);
+        }
 
         /// <summary>A crew call fits the ped budget: three more people and their car, with room left for a live fight.</summary>
         public static bool CallFits(int pedCount, int maxPeds, int carCount, int maxCars) { return pedCount + CallSize <= maxPeds - Reserve && carCount < maxCars; }

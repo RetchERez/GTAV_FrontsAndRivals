@@ -105,6 +105,10 @@ static class FrontTests
         T.True("Cash to one character, or to whoever plays", Economy.CashShares(500, "michael", "franklin")["michael"] == 500 && Economy.CashShares(500, "playing", "franklin")["franklin"] == 500);
         T.True("A bad IncomeGoesTo reads as playing", Economy.IncomeMode("bob") == "playing" && Economy.IncomeMode(" Split ") == "split");
         T.True("Call in the Crew: once a day, needs a front and someone free", EscortRules.CallBlocked(3, 3, 5, 2) == "usedToday" && EscortRules.CallBlocked(3, 2, 0, 2) == "noFronts" && EscortRules.CallBlocked(3, 2, 5, 0) == "nobody" && EscortRules.CallBlocked(3, 2, 5, 2) == null);
+        T.True("...they set off out of sight, where the way by road is shortest", EscortRules.BestStart(new[] { 100f, 100f, 100f, 40f }, new[] { 900f, 150f, 110f, 45f }, new[] { false, false, true, false }, 70f, 180f) == 1
+            && EscortRules.BestStart(new[] { 100f, 100f }, new[] { 100000f, 300f }, new[] { false, false }, 70f, 180f) == 1 && EscortRules.BestStart(new[] { 100f }, new[] { 110f }, new[] { true }, 70f, 180f) == -1);
+        T.True("...and a car held up or late is brought closer, one near you isn't", EscortRules.ShouldCatchUp(12000, 12000, 5000, 120f) && EscortRules.ShouldCatchUp(20000, 20000, 0, 120f) && !EscortRules.ShouldCatchUp(12000, 12000, 0, 120f)
+            && !EscortRules.ShouldCatchUp(25000, 5000, 5000, 120f) && !EscortRules.ShouldCatchUp(40000, 40000, 9000, 30f));
         T.True("Boss reinforcements: Angry or worse, 3+ fronts, once a day, about 1 in 6", StreamRules.BossReinforces(0.1, 1, 3, 5, 4) && !StreamRules.BossReinforces(0.1, 0, 3, 5, 4) && !StreamRules.BossReinforces(0.1, 1, 2, 5, 4) && !StreamRules.BossReinforces(0.1, 1, 3, 5, 5) && !StreamRules.BossReinforces(0.5, 1, 3, 5, 4));
         T.True("...but nobody sends people to face Trevor", !StreamRules.BossReinforces(0.1, 3, 10, 5, 4, "trevor") && StreamRules.BossReinforces(0.1, 3, 10, 5, 4, "michael"));
         T.True("Characters: Michael gets longer warnings, Trevor shorter, Franklin's crew aims better", WatchRules.CharacterWarnScale("michael") > 1 && WatchRules.CharacterWarnScale("trevor") < 1 && EscortRules.AimBonus("franklin") > 0 && EscortRules.AimBonus("michael") == 0);
@@ -501,7 +505,7 @@ static class FrontTests
             var all = od.Styles.Values.SelectMany(x => x).ToList();
             T.True("Every under-layer an outfit asks for exists", all.All(l => od.Neutral[l.Gender].Under.ContainsKey(l.Under ?? "none")));
             T.True("The sleeveless gilets have whole arms, not just hands", all.Where(l => part(l, 11) == (l.Gender == "m" ? 510 : 550)).All(l => part(l, 3) == (l.Gender == "m" ? 112 : 132)));
-            T.True("Tops worn open always have a shirt under them", all.Where(l => (l.Gender == "m" ? new[] { 428, 508 } : new[] { 458, 548, 451 }).Contains(part(l, 11))).All(l => l.Under == "plain"));
+            T.True("Tops worn open always have a shirt under them", all.Where(l => (l.Gender == "m" ? new[] { 428, 508 } : new[] { 458, 548, 451 }).Contains(part(l, 11))).All(l => l.Under == (part(l, 11) == 508 ? "shirt" : "plain")));
         }
         T.True("Matching always matches: one uniform per gender for every style in every colour, down to the trousers and shoes",
             CrewColors.Styles.All(st => CrewColors.All.All(c => new[] { false, true }.All(f => Enumerable.Range(0, 40).Select(i => OutfitRules.Choose(od, CrewColors.StyleKey(st), c.Key, i, f, false, false))

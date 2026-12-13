@@ -24,6 +24,9 @@ namespace FrontsAndRivals.Core
         /// <summary>Languages whose letters GTA's fonts only carry when the game itself runs in that language.</summary>
         public static bool NeedsGameFont(string code) { return code == "ko" || code == "ja" || code == "zh-Hant" || code == "zh-Hans"; }
 
+        /// <summary>Can this game show that language's letters? The wrong one would be a row of empty squares.</summary>
+        public static bool CanShow(string code, int gameLanguage) { return !NeedsGameFont(code) || CodeForGame(gameLanguage) == code; }
+
         public static string CodeForGame(int gameLanguage) { return gameLanguage >= 0 && gameLanguage <= 12 ? Codes[gameLanguage] : "en"; }
 
         /// <summary>The language to use: a fixed choice from the INI or Office, or "auto" = GTA's own.</summary>

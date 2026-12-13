@@ -16,7 +16,7 @@ namespace FrontsAndRivals.Spawn
     {
         private enum Stage { Idle, Loading, Driving, WithYou, Leaving }
 
-        private const int LoadTimeoutMs = 15000, DriveTimeoutMs = 90000, LeaveMs = 25000, CalmBeforeLeavingMs = 15000;
+        private const int LoadTimeoutMs = 15000, LeaveMs = 25000, CalmBeforeLeavingMs = 15000;
 
         private readonly Registry _registry;
         private readonly Func<Empire> _empire;
@@ -35,7 +35,8 @@ namespace FrontsAndRivals.Spawn
         private readonly List<Model> _models = new List<Model>();
         private Model _car;
         private Vehicle _vehicle;
-        private int _stageAt, _lastDrive, _calmSince;
+        private int _stageAt, _calmSince, _movedAt, _stillSince;
+        private Vector3 _goal;
 
         public CrewCall(Registry registry, Func<Empire> empire, Action<GuardState, Ped> onDown)
         {
@@ -216,13 +217,16 @@ namespace FrontsAndRivals.Spawn
                 if (now - _stageAt > LoadTimeoutMs) { CallOff("no room for them"); }
                 return;
             }
-            // A street about 150 m away, so they're seen driving up rather than appearing.
-            Vector3 probe = me.Position - me.ForwardVector * 150f;
-            Vector3 road = GTA.World.GetNextPositionOnStreet(probe, true);
-            if (road == Vector3.Zero || road.DistanceTo(me.Position) > 300f) road = GTA.World.GetNextPositionOnStreet(me.Position + me.RightVector * 120f, true);
-            if (road == Vector3.Zero) { CallOff("no street nearby"); return; }
-            Vector3 to = me.Position - road;
-            float heading = (float)(-Math.Atan2(to.X, to.Y) * 180.0 / Math.PI);
+            // A street nearby but out of sight, so they're seen driving up rather than appearing.
+            Vector3 road;
+            float heading;
+            if (!FindStart(me, EscortRules.StartNear, EscortRules.StartFar, out road, out heading))
+            {
+                road = GTA.World.GetNextPositionOnStreet(me.Position - me.ForwardVector * 150f, true);
+                if (road == Vector3.Zero || road.DistanceTo(me.Position) > 300f) { CallOff("no street nearby"); return; }
+                Vector3 to = me.Position - road;
+                heading = (float)(-Math.Atan2(to.X, to.Y) * 180.0 / Math.PI);
+            }
 
             _vehicle = GTA.World.CreateVehicle(_car, road + new Vector3(0f, 0f, 0.5f), heading);
             if (_vehicle == null) { CallOff("no car"); return; }
@@ -277,41 +281,106 @@ namespace FrontsAndRivals.Spawn
             if (_peds.Count == 0) { CallOff("nobody could be placed"); return; }
             Empire e = _empire();
             if (e != null) e.State.LastCrewCallDay = e.State.Day; // today's call is used once they've actually set off
-            Drive(me);
             _stage = Stage.Driving;
-            _stageAt = now;
+            _stageAt = _movedAt = now;
+            _stillSince = 0;
+            Drive(me);
+            Log.Write("CrewCall: set off " + (int)road.DistanceTo(me.Position) + " m away");
+        }
+
+        /// <summary>A street out of sight with a short way to you by road, and the direction its traffic runs towards you.</summary>
+        private static bool FindStart(Ped me, float near, float far, out Vector3 road, out float heading)
+        {
+            var spots = new List<Vector3>();
+            var headings = new List<float>();
+            var straight = new List<float>();
+            var byRoad = new List<float>();
+            var seen = new List<bool>();
+            Vector3 at = me.Position, goal = Goal(me);
+            foreach (float ring in new[] { near + (far - near) * 0.3f, near + (far - near) * 0.7f })
+                for (int i = 0; i < 8; i++)
+                {
+                    double a = i * Math.PI / 4.0;
+                    var pos = new OutputArgument();
+                    var dir = new OutputArgument();
+                    if (!Function.Call<bool>(Hash.GET_NTH_CLOSEST_VEHICLE_NODE_FAVOUR_DIRECTION, at.X + (float)Math.Cos(a) * ring, at.Y + (float)Math.Sin(a) * ring, at.Z,
+                                             at.X, at.Y, at.Z, 1, pos, dir, 0, 3f, 0f)) continue;
+                    Vector3 p = pos.GetResult<Vector3>();
+                    if (p == Vector3.Zero) continue;
+                    spots.Add(p);
+                    headings.Add(dir.GetResult<float>());
+                    straight.Add(p.DistanceTo(at));
+                    byRoad.Add(Function.Call<float>(Hash.CALCULATE_TRAVEL_DISTANCE_BETWEEN_POINTS, p.X, p.Y, p.Z, goal.X, goal.Y, goal.Z));
+                    seen.Add(Function.Call<bool>(Hash.IS_SPHERE_VISIBLE, p.X, p.Y, p.Z, 3f) || GTA.World.GetNearbyVehicles(p, 5f).Length > 0);
+                }
+            int best = EscortRules.BestStart(straight, byRoad, seen, near, far);
+            road = best < 0 ? Vector3.Zero : spots[best];
+            heading = best < 0 ? 0f : headings[best];
+            return best >= 0;
+        }
+
+        /// <summary>Where they drive to: the street beside you, or right to you when there's none close by.</summary>
+        private static Vector3 Goal(Ped me)
+        {
+            if (me.IsInVehicle()) return me.Position;
+            Vector3 street = GTA.World.GetNextPositionOnStreet(me.Position);
+            return street != Vector3.Zero && street.DistanceTo(me.Position) < 40f ? street : me.Position;
         }
 
         private void Drive(Ped me)
         {
+            _goal = Goal(me);
             Ped driver = _vehicle != null && _vehicle.Exists() ? _vehicle.Driver : null;
-            if (driver != null && driver.Exists() && !driver.IsDead) driver.Task.DriveTo(_vehicle, me.Position, 15f, 25f, DrivingStyle.Rushed);
-            _lastDrive = Game.GameTime;
+            if (driver != null && driver.Exists() && !driver.IsDead) driver.Task.DriveTo(_vehicle, _goal, 8f, 25f, DrivingStyle.Rushed);
         }
 
         private void UpdateDriving(Ped me, int now)
         {
             CheckDowned();
             if (_peds.Count == 0) { Finish(); return; }
-            bool there = _vehicle == null || !_vehicle.Exists() || _vehicle.Position.DistanceTo(me.Position) < 30f;
-            if (!there && now - _stageAt < DriveTimeoutMs)
+            if (_vehicle != null && _vehicle.Exists())
             {
-                if (now - _lastDrive > 5000) Drive(me); // you keep moving: follow you
-                return;
-            }
-            if (!there && _vehicle.Position.DistanceTo(me.Position) > 120f && !_vehicle.IsOnScreen)
-            {
-                // Stuck in traffic, or you outran them: they catch up out of sight, on a street just behind you.
-                Vector3 near = GTA.World.GetNextPositionOnStreet(me.Position - me.ForwardVector * 70f, true);
-                if (near != Vector3.Zero && near.DistanceTo(me.Position) < 150f)
+                float far = _vehicle.Position.DistanceTo(me.Position);
+                bool slow = !me.IsInVehicle() || me.CurrentVehicle.Speed < 6f; // you're driving off: they follow until you stop
+                bool there = slow && (far < 30f || _vehicle.Position.DistanceTo(_goal) < 12f);
+                int driving = now - _stageAt;
+                if (_vehicle.Speed > 1.5f) _stillSince = 0; else if (_stillSince == 0) _stillSince = now;
+                int still = _stillSince == 0 ? 0 : now - _stillSince;
+                // Held up in view of you, but close: they get out and come the rest of the way on foot.
+                if (!there && far < EscortRules.OnFootRange && slow && (still >= EscortRules.StuckMs || driving >= EscortRules.DriveMaxMs)) there = true;
+                if (!there)
                 {
-                    _vehicle.Position = near;
-                    _vehicle.PlaceOnGround();
-                    Drive(me);
-                    _stageAt = now - DriveTimeoutMs + 30000; // another 30 s to pull up
+                    if (EscortRules.ShouldCatchUp(driving, now - _movedAt, still, far) && !_vehicle.IsOnScreen)
+                    {
+                        // Stuck in traffic, or you outran them: they catch up out of sight, on a street close to you.
+                        _movedAt = now;
+                        Vector3 near;
+                        float heading;
+                        if (FindStart(me, EscortRules.CatchUpNear, EscortRules.CatchUpFar, out near, out heading) && near.DistanceTo(me.Position) < far)
+                        {
+                            _vehicle.Position = near + new Vector3(0f, 0f, 0.5f);
+                            _vehicle.Heading = heading;
+                            _vehicle.PlaceOnGround();
+                            _stillSince = 0;
+                            Drive(me);
+                            Log.Write("CrewCall: held up, carrying on " + (int)near.DistanceTo(me.Position) + " m away");
+                            return;
+                        }
+                    }
+                    if (driving >= EscortRules.DriveMaxMs * 2)
+                    {
+                        Log.Write("CrewCall: they couldn't get to you, the call is still yours");
+                        FrontsAndRivals.UI.OnScreen.Feed(Lang.T("office.crewCall.notNow"));
+                        GiveBackDay();
+                        StartLeaving(me, now);
+                        return;
+                    }
+                    // You moved on: follow you. Asking again for the same place would only make the driver hesitate.
+                    if (Goal(me).DistanceTo(_goal) > 15f) Drive(me);
                     return;
                 }
             }
+            Log.Write("CrewCall: with you after " + (now - _stageAt) / 1000 + " s");
             // Out of the car and at your side, in your group like bodyguards.
             PedGroup group = me.PedGroup;
             foreach (Ped p in _peds)

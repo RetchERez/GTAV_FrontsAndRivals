@@ -25,6 +25,7 @@ static class CoreTests
     {
         T.Section("Languages");
         T.True("Auto follows GTA's own language; Turkish is picked by hand", Lang.Resolve("auto", 2) == "de" && Lang.Resolve("", 0) == "en" && Lang.Resolve("tr", 0) == "tr" && Lang.Resolve("TR", 7) == "tr" && Lang.Resolve("nonsense", 1) == "en");
+        T.True("Korean, Japanese and Chinese only where the game has their letters", !Lang.CanShow("ja", 0) && Lang.CanShow("ja", 10) && !Lang.CanShow("ko", 10) && Lang.CanShow("ru", 0) && Lang.CanShow("tr", 0));
         T.True("All 13 of GTA's languages and Turkish", Lang.Codes.Length == 14 && Lang.Names.Length == 14 && Lang.CodeForGame(12) == "zh-Hans" && Lang.CodeForGame(5) == "pt-BR");
         var en = new System.Collections.Generic.Dictionary<string, string> { { "raid.off", "Raid on the {front} called off." }, { "only.en", "Only in English" }, { "guards.one", "{n} guard" }, { "guards.other", "{n} guards" } };
         var tr = new System.Collections.Generic.Dictionary<string, string> { { "raid.off", "{front} baskını iptal edildi." }, { "guards.other", "{n} koruma" } };

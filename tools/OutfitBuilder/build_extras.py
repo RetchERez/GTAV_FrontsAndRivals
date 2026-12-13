@@ -88,7 +88,7 @@ SEEN_IN_GAME = {
     ('m', 424): ('none', None),   # a tank pokes through the belt
     ('m', 244): ('none', None),   # ...and out at the waist
     ('m', 428): ('plain', None),  # worn open: with nothing under it the chest is a black hole
-    ('m', 508): ('plain', None),
+    ('m', 508): ('shirt', None),  # ...and over a tank there's a black hole at the neck
     ('f', 458): ('plain', None),  # worn open: needs a shirt
     ('f', 548): ('plain', None),
     ('f', 451): ('plain', None),  # the blouse pokes through the cardigan and stops at the ribs

@@ -130,7 +130,7 @@ namespace FrontsAndRivals.Dev
             _peakPeds = Math.Max(_peakPeds, _h.Registry.PedCount);
             _peakVehicles = Math.Max(_peakVehicles, _h.Registry.VehicleCount);
             string now = _step == Step.Extra && _stageNo >= 0 && _stageNo < _stages.Count
-                ? "part 2 of 2, " + (_stageNo + 1) + "/" + _stages.Count + ": " + _stages[_stageNo].Title
+                ? "part 2 of 2, " + (_stageNo + 1) + "/" + _stages.Count + ": " + _stages[_stageNo].Title + (InStage > 15000 ? " (" + InStage / 1000 + " s, " + _stages[_stageNo].Seconds + " at most)" : "")
                 : _full ? "part 1 of 2: the fights" : "running";
             GTA.UI.Screen.ShowSubtitle((_full ? "Full Test" : "Auto-Test") + ", " + now + "   (" + _pass + " passed, " + _fail + " failed)", 1500);
         }
@@ -298,7 +298,7 @@ namespace FrontsAndRivals.Dev
         private void AddMessages()
         {
             string own = Lang.Current;
-            foreach (string c in new[] { own, "de", "ru", "ja" }.Distinct())
+            foreach (string c in new[] { own, "de", "ru", "ja" }.Where(l => Lang.CanShow(l, (int)Game.Language)).Distinct())
             {
                 string code = c;
                 Add("Messages in " + Lang.Names[Math.Max(0, Array.IndexOf(Lang.Codes, code))], 25, () =>
@@ -401,7 +401,7 @@ namespace FrontsAndRivals.Dev
                         }
                     if (d != null) people.Add(new KeyValuePair<string, Dressing>(style.Key.Replace("player_", "") + " " + look.Gender + Top(look), d));
                 }
-            foreach (string open in new[] { "f451", "f458", "f548", "m428", "m508" })
+            foreach (string open in new string[0]) // tops to try another shirt under: e.g. "m508"
             {
                 Dressing d = people.Where(p => p.Key.EndsWith(" " + open)).Select(p => p.Value).FirstOrDefault();
                 if (d == null) continue;
@@ -625,7 +625,8 @@ namespace FrontsAndRivals.Dev
                 });
 
             string said = null;
-            Add("Call in the Crew", 170, () =>
+            int called = 0;
+            Add("Call in the Crew", 200, () =>
             {
                 _h.Empire().State.LastCrewCallDay = -1;
                 StandAt(wash, 25f);
@@ -636,7 +637,7 @@ namespace FrontsAndRivals.Dev
                 {
                     if (InStage < 3000) return false;
                     string no = _h.CrewCall.Call();
-                    if (no == null) { _mark = 1; return false; }
+                    if (no == null) { _mark = 1; called = Game.GameTime; return false; }
                     if (no != said) { said = no; Log.Write("AutoTest: the crew can't come yet: " + no); } // busy streets: try again
                     return false;
                 }
@@ -648,11 +649,14 @@ namespace FrontsAndRivals.Dev
                         Result(false, "Call in the Crew: they gave up before reaching you (see log)");
                         return true;
                     }
-                    Result(true, "Call in the Crew: they drove up and joined you");
-                    _stageStart = Math.Max(_stageStart, Game.GameTime - 110000); // a minute for the rest, however long the drive took
+                    int took = (Game.GameTime - called) / 1000;
+                    Result(took <= 60, "Call in the Crew: they drove up and joined you in " + took + " seconds" + (took <= 60 ? "" : ", which is too long"));
+                    _stageStart = Game.GameTime - 120000; // 80 seconds for the rest, however long the drive took
+                    called = Game.GameTime;
                     _mark = 2;
                     return false;
                 }
+                if (_mark == 2 && Game.GameTime - called < 8000) return false; // time to see them walk up to you
                 if (_mark == 2) { PictureOf(GTA.World.GetNearbyPeds(Game.Player.Character, 80f).FirstOrDefault(p => !p.IsDead && _h.Registry.Owns(p) && Game.Player.Character.PedGroup.Contains(p)), "the crew you called in"); _h.CrewCall.Dismiss(); _mark = 3; return false; }
                 if (_h.CrewCall.Busy) return false;
                 Result(true, "Call in the Crew: sent home, they leave");
