@@ -202,7 +202,7 @@ namespace FrontsAndRivals.UI
             string blocked = e.RaidBlocked(def);
             List<GuardState> team = e.RaidTeam();
             var names = new List<string>();
-            foreach (GuardState g in team) names.Add(g.ShortName);
+            foreach (GuardState g in team) names.Add(Paint.Guard(g.ShortName));
             int odds = blocked == null ? (int)Math.Round(e.RaidOdds(def, Hour()) * 100) : 0;
             CrewDef holder = _content.Crew(e.OwnerOf(def.Id));
             string shortNote = blocked == null && e.ShortHanded(def) ? " " + Lang.T("office.raid.shortHanded", "crew", holder != null ? holder.Tagged : Lang.T("office.raid.theCrew")) : "";

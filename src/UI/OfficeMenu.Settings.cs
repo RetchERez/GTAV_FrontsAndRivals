@@ -64,7 +64,7 @@ namespace FrontsAndRivals.UI
             foreach (GuardState g in e.State.Guards)
                 if (g.Status != GuardStatus.Dead && (best == null || g.Rank > best.Rank || (g.Rank == best.Rank && g.Xp > best.Xp))) best = g;
             if (best != null && best.Xp > 0)
-                AddListRow(Info(Lang.T("office.history.best.title"), Lang.T("office.history.best.desc", "guard", best.FullName, "rank", Economy.RankName((Rank)best.Rank)), best.ShortName), null, false);
+                AddListRow(Info(Lang.T("office.history.best.title"), Lang.T("office.history.best.desc", "guard", Paint.Guard(best.FullName), "rank", Economy.RankName((Rank)best.Rank)), best.ShortName), null, false);
         }
 
         private static string HeatDetail(int held)

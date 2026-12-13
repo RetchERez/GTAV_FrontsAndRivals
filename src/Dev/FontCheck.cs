@@ -18,6 +18,12 @@ namespace FrontsAndRivals.Dev
             new[] { "Chinese/Japanese/Korean", "漢字 汉字 かなカナ 한글" },
         };
 
+        /// <summary>The alphabets this game has letters for.</summary>
+        private static IEnumerable<string[]> Shown()
+        {
+            foreach (string[] s in Samples) if (s[0] != "Chinese/Japanese/Korean" || Core.Lang.NeedsGameFont(Core.Lang.CodeForGame((int)Game.Language))) yield return s;
+        }
+
         private readonly NativeMenu _menu;
         private int _until;
 
@@ -27,7 +33,7 @@ namespace FrontsAndRivals.Dev
             UI.MenuStyle.Apply(_menu, true);
             dev.Pool.Add(_menu);
             dev.Menu.AddSubMenu(_menu);
-            foreach (string[] s in Samples) _menu.Add(new NativeItem(s[0] + ": " + s[1], s[0] + " in a description: " + s[1], s[1]));
+            foreach (string[] s in Shown()) _menu.Add(new NativeItem(s[0] + ": " + s[1], s[0] + " in a description: " + s[1], s[1]));
             var show = new NativeItem("Show Everywhere", "A text message, a notification, the help box, a subtitle and the fight line, all with every alphabet. Screenshot it.");
             show.Activated += (o, e) => Show();
             _menu.Add(show);
@@ -36,7 +42,7 @@ namespace FrontsAndRivals.Dev
         private static string All()
         {
             var parts = new List<string>();
-            foreach (string[] s in Samples) parts.Add(s[1]);
+            foreach (string[] s in Shown()) parts.Add(s[1]);
             return string.Join(" | ", parts.ToArray());
         }
 

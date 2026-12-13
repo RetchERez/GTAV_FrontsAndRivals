@@ -200,7 +200,7 @@ namespace FrontsAndRivals.Core
             _live = new LiveDefense(_registry, _streamer);
             _live.Heat = () => _state != null ? _state.Heat : 0;
             Wardrobe.Registry = _registry;
-            Wardrobe.PlayerColour = () => _state != null && _state.CrewColor != null ? _state.CrewColor : CrewColors.DefaultPlayer;
+            Wardrobe.PlayerColour = () => CrewColors.Get(_state != null ? _state.CrewColor : null).Key; // always a colour the clothes know
             Wardrobe.PlayerStyle = () => _state != null && _state.CrewStyle != null ? _state.CrewStyle : CrewColors.DefaultStyle;
             Wardrobe.PlayerStyles = () => _state != null ? _state.CrewStyles : null;
             Wardrobe.PlayerVaried = () => _state != null && _state.CrewVaried;

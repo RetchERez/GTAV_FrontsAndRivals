@@ -507,6 +507,8 @@ static class FrontTests
             T.True("The sleeveless gilets have whole arms, not just hands", all.Where(l => part(l, 11) == (l.Gender == "m" ? 510 : 550)).All(l => part(l, 3) == (l.Gender == "m" ? 112 : 132)));
             T.True("Tops worn open always have a shirt under them", all.Where(l => (l.Gender == "m" ? new[] { 428, 508 } : new[] { 458, 548, 451 }).Contains(part(l, 11))).All(l => l.Under == (part(l, 11) == 508 ? "shirt" : "plain")));
         }
+        T.True("Nobody in your crew is ever left in street clothes: every style, colour, gender and rank has an outfit", CrewColors.Styles.All(st => CrewColors.All.All(c => new[] { false, true }.All(f => new[] { false, true }.All(lead => new[] { false, true }.All(varied =>
+            Enumerable.Range(0, 10).All(i => OutfitRules.Choose(od, CrewColors.StyleKey(st), c.Key, i, f, lead, varied) != null))))) && CrewColors.Get("White").Key == "white" && CrewColors.Get(null).Key == CrewColors.DefaultPlayer));
         T.True("Matching always matches: one uniform per gender for every style in every colour, down to the trousers and shoes",
             CrewColors.Styles.All(st => CrewColors.All.All(c => new[] { false, true }.All(f => Enumerable.Range(0, 40).Select(i => OutfitRules.Choose(od, CrewColors.StyleKey(st), c.Key, i, f, false, false))
                 .Select(x => x.Look.Uniform + "/" + Clothes(x)).Distinct().Count() == 1 && OutfitRules.Choose(od, CrewColors.StyleKey(st), c.Key, 1, f, false, false).Look.Uniform))));

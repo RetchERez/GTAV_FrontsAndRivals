@@ -59,8 +59,8 @@ namespace FrontsAndRivals.Data
             return string.Join(";", list.ToArray());
         }
 
-        /// <summary>One of your own people.</summary>
-        public static string Guard(string name) { return Of(Owners.Player, name); }
+        /// <summary>One of your own people: bold, in your colour, like your fronts. Bold alone is how White and Black show.</summary>
+        public static string Guard(string name) { return Of(Owners.Player, Place(name)); }
 
         public static string Cash(string money) { return Wrap(money != null && money.StartsWith("-") ? "~r~" : "~g~", money); }
 

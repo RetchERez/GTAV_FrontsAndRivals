@@ -169,16 +169,33 @@ namespace FrontsAndRivals.Dev
             _stages.Add(new Stage { Title = title, Seconds = seconds, Start = start, Done = done });
         }
 
+        /// <summary>Is everyone dressed as one of your guards should be now: your colour, your style?</summary>
+        private void InUniform(List<Ped> people, string who)
+        {
+            if (!Wardrobe.Enabled) return;
+            int wrong = people.Count(p => !_h.Empire().State.Guards.Any(g => Wears(p, Wardrobe.ForGuard(g))));
+            Result(people.Count > 0 && wrong == 0, who + (wrong == 0 ? ": all in your crew's " + Wardrobe.PlayerColour() + " clothes" : ": " + wrong + " of " + people.Count + " not in your crew's " + Wardrobe.PlayerColour() + " clothes"));
+        }
+
+        private static bool Wears(Ped p, Dressing d)
+        {
+            if (d == null || p.Model.Hash != Wardrobe.ModelOf(d).Hash) return false;
+            foreach (OutfitPart part in d.Look.Parts)
+                if (Function.Call<int>(Hash.GET_PED_DRAWABLE_VARIATION, p, part.Component) != part.Drawable
+                    || Function.Call<int>(Hash.GET_PED_TEXTURE_VARIATION, p, part.Component) != part.TextureFor(d.Colour)) return false;
+            return true;
+        }
+
         /// <summary>The mod's people in your own group: bodyguards and a called-in crew.</summary>
-        private int Beside()
+        private List<Ped> WithYou()
         {
             Ped me = Game.Player.Character;
             PedGroup group = me.PedGroup;
-            if (group == null || !group.Exists()) return 0;
-            int n = 0;
-            foreach (Ped p in GTA.World.GetNearbyPeds(me, 80f)) if (!p.IsDead && _h.Registry.Owns(p) && group.Contains(p)) n++;
-            return n;
+            if (group == null || !group.Exists()) return new List<Ped>();
+            return GTA.World.GetNearbyPeds(me, 80f).Where(p => !p.IsDead && _h.Registry.Owns(p) && group.Contains(p)).ToList();
         }
+
+        private int Beside() { return WithYou().Count; }
 
         private void AddStages()
         {
@@ -367,14 +384,15 @@ namespace FrontsAndRivals.Dev
             Add("Your crew's colour and style", 30, () =>
             {
                 EmpireState s = _h.Empire().State;
-                string was = s.CrewColor ?? CrewColors.DefaultPlayer;
-                s.CrewColor = CrewColors.Names().First(k => k != was && !CrewColors.TakenByRival(k));
+                s.CrewColor = string.Equals(s.CrewColor, "red", StringComparison.OrdinalIgnoreCase) ? "purple" : "red"; // easy to see, and no rival's
                 s.CrewStyle = "Biker"; s.CrewStyles = null; s.CrewVaried = false;
                 _h.Changed();
             }, () =>
             {
                 if (InStage < 9000) return false;
-                Result(_h.Streamer.GuardPedsAt(wash.Id).Count > 0, "Guards: still at their posts after a new crew colour and style");
+                List<Ped> there = _h.Streamer.GuardPedsAt(wash.Id).Select(g => g.Value).ToList();
+                Result(there.Count > 0, "Guards: still at their posts after a new crew colour and style");
+                InUniform(there, "Guards");
                 PictureOf(_h.Streamer.GuardPedsAt(wash.Id).Select(g => g.Value).FirstOrDefault(), "your guards in a new colour and style");
                 return true;
             });
@@ -483,7 +501,17 @@ namespace FrontsAndRivals.Dev
             if (!_full) return;
             if (who == null || !who.Exists()) { Picture(name); return; }
             EndShot();
-            _shot = GTA.World.CreateCamera(who.Position + who.ForwardVector * 3.2f + new Vector3(0f, 0f, 0.4f), Vector3.Zero, 45f);
+            // From the front, or from the first side nothing stands in the way of.
+            Vector3 head = who.Position + new Vector3(0f, 0f, 0.4f), from = head + who.ForwardVector * 3.2f;
+            foreach (int turn in new[] { 0, 45, -45, 90, -90, 135, -135, 180 })
+            {
+                double a = turn * Math.PI / 180.0;
+                Vector3 f = who.ForwardVector, dir = new Vector3((float)(f.X * Math.Cos(a) - f.Y * Math.Sin(a)), (float)(f.X * Math.Sin(a) + f.Y * Math.Cos(a)), 0f);
+                if (GTA.World.Raycast(head, head + dir * 3.6f, IntersectFlags.Map | IntersectFlags.Objects | IntersectFlags.Vehicles, who).DidHit) continue;
+                from = head + dir * 3.2f;
+                break;
+            }
+            _shot = GTA.World.CreateCamera(from, Vector3.Zero, 45f);
             if (_shot != null) { _shot.PointAt(who); GTA.World.RenderingCamera = _shot; }
             _shotAt = Game.GameTime + 1000;
             _nextPicture = name;
@@ -614,6 +642,7 @@ namespace FrontsAndRivals.Dev
                     {
                         if (Beside() < 2 || InStage < 5000) return false;
                         Result(true, "Bodyguards: both came and are with you");
+                        InUniform(WithYou(), "Bodyguards");
                         Picture("bodyguards");
                         foreach (GuardState g in e.State.Guards) e.SetEscort(g, false);
                         _mark = 1;
@@ -657,7 +686,7 @@ namespace FrontsAndRivals.Dev
                     return false;
                 }
                 if (_mark == 2 && Game.GameTime - called < 8000) return false; // time to see them walk up to you
-                if (_mark == 2) { PictureOf(GTA.World.GetNearbyPeds(Game.Player.Character, 80f).FirstOrDefault(p => !p.IsDead && _h.Registry.Owns(p) && Game.Player.Character.PedGroup.Contains(p)), "the crew you called in"); _h.CrewCall.Dismiss(); _mark = 3; return false; }
+                if (_mark == 2) { InUniform(WithYou(), "Call in the Crew"); PictureOf(WithYou().FirstOrDefault(), "the crew you called in"); _h.CrewCall.Dismiss(); _mark = 3; return false; }
                 if (_h.CrewCall.Busy) return false;
                 Result(true, "Call in the Crew: sent home, they leave");
                 return true;

@@ -180,7 +180,7 @@ namespace FrontsAndRivals.UI
             int slots = FrontsAndRivals.Spawn.EscortRules.Slots(held), nextAt = FrontsAndRivals.Spawn.EscortRules.NextAt(held);
             bool trusted = FrontsAndRivals.Spawn.EscortRules.Trusted(g.Rank);
             string why = slots == 0 ? Lang.T("office.escort.notYet", "first", FrontsAndRivals.Spawn.EscortRules.FirstAt, "held", held)
-                : !trusted ? Lang.T("office.escort.notTrusted", "name", g.ShortName)
+                : !trusted ? Lang.T("office.escort.notTrusted", "name", Paint.Guard(g.ShortName))
                 : !g.Escort && escorts >= slots ? (nextAt > 0 ? Lang.Plural("office.escort.fullNext", slots, "at", nextAt) : Lang.Plural("office.escort.full", slots))
                 : nextAt > 0 ? Lang.T("office.escort.howNext", "n", slots, "at", nextAt) : Lang.T("office.escort.how", "n", slots);
             string elsewhere = EscortElsewhere(g);
@@ -298,7 +298,7 @@ namespace FrontsAndRivals.UI
                     Focus(1);
                     Changed(false);
                     break;
-                case Empire.HireResult.NotEnoughCash: OnScreen.Feed(Lang.T("office.recruit.needCash", "cash", Paint.Cash(Money(price)), "name", offer.First)); break;
+                case Empire.HireResult.NotEnoughCash: OnScreen.Feed(Lang.T("office.recruit.needCash", "cash", Paint.Cash(Money(price)), "name", Paint.Guard(offer.First))); break;
                 case Empire.HireResult.ReserveFull: OnScreen.Feed(Lang.T("office.recruit.reserveFull")); break;
                 case Empire.HireResult.RosterFull: OnScreen.Feed(Lang.T("office.recruit.rosterFull", "n", Empire.MaxRoster)); break;
             }
