@@ -64,6 +64,14 @@ namespace FrontsAndRivals.Core
             return false;
         }
 
+        /// <summary>The jobs that were switched off after failing, for the dev test.</summary>
+        public string Off()
+        {
+            var off = new List<string>();
+            foreach (Job j in _jobs) if (j.Disabled) off.Add(j.Name);
+            return string.Join(", ", off.ToArray());
+        }
+
         /// <summary>Call once per tick.</summary>
         /// <param name="realNowMs">A real-time millisecond clock (Game.GameTime in the game).</param>
         /// <param name="gateOpen">PauseGate result for this tick.</param>

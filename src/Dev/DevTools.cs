@@ -79,7 +79,13 @@ namespace FrontsAndRivals.Dev
         /// <summary>For other dev panels (Auto-Test) to add a button to this menu.</summary>
         public void AddAction(string title, string description, Action action) { Add(title, description, action); }
 
-        private void Add(string title, string description, Action action)
+        /// <summary>The same, at the top of the menu, which closes when it's chosen.</summary>
+        public void AddFirst(string title, string description, Action action)
+        {
+            Add(title, description, () => { _menu.Visible = false; action(); }, true);
+        }
+
+        private void Add(string title, string description, Action action, bool first = false)
         {
             var item = new NativeItem(title, description);
             item.Activated += (s, e) =>
@@ -87,7 +93,7 @@ namespace FrontsAndRivals.Dev
                 try { action(); }
                 catch (Exception ex) { Log.Error("Dev " + title, ex); Notify("Failed, see log."); }
             };
-            _menu.Add(item);
+            if (first) _menu.Add(0, item); else _menu.Add(item);
         }
 
         public static void Notify(string text)

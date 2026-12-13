@@ -294,8 +294,13 @@ namespace FrontsAndRivals.Core
                 {
                     Empire = () => _empire, Content = _content, Registry = _registry, Director = _director, Now = ActiveNow,
                     Gate = () => _gate, SaveNow = SaveNow, SavePath = () => _saves.MainPath,
-                    Snapshot = TestSnapshot, Restore = TestRestore
+                    Snapshot = TestSnapshot, Restore = TestRestore,
+                    Config = _config, Streamer = _streamer, CrewCall = _crewCall, Hangouts = _hangouts, Office = _office, Banners = _banners,
+                    Changed = EmpireChanged, ResetPerks = () => _perks.Reset(), LangDir = _langDir,
+                    TryLanguage = code => { Lang.Load(_langDir, code, Log.Write); _content.LoadLines(); }, RestoreLanguage = () => UseLanguage(null),
+                    Icons = () => _blips.Icons, PhoneContact = () => _phone != null, JobsOff = () => _scheduler.Off()
                 });
+                _dev.AddFirst("Full Test", "Tests the whole mod on its own in about 12 minutes: the fights, then every other part, with pictures. Your empire, cash, place and time come back at the end. Choose it again to stop. The report and pictures are in Documents, Fronts & Rivals.", () => _autoTest.Start(true));
                 _fontCheck = new FontCheck(_dev);
                 var mapColours = new BlipColourCheck();
                 _dev.AddAction("Map Colour Check", "Puts every candidate green, orange, blue and red map colour north of you, each named with its number, to pick the exact match for each crew.", mapColours.Show);
@@ -433,6 +438,18 @@ namespace FrontsAndRivals.Core
             try { Factions.Setup(); } catch (Exception ex) { Log.Error("Factions.Setup", ex); }
             Working.Offer();
             try { Registry.SweepOrphans(); } catch (Exception ex) { Log.Error("SweepOrphans", ex); }
+
+            try
+            {
+                // The game went down in the middle of a dev test: your own empire was copied aside, and comes back now.
+                if (File.Exists(TestCopyPath))
+                {
+                    PutTestCopyBack();
+                    File.Delete(TestCopyPath);
+                    Log.Write("AutoTest: the last test was cut short, your empire from before it is back");
+                }
+            }
+            catch (Exception ex) { Log.Error("AutoTest leftover", ex); }
 
             SaveService.LoadResult loaded;
             try { loaded = _saves.Load(); }
@@ -602,6 +619,13 @@ namespace FrontsAndRivals.Core
             catch (Exception ex) { Log.Error("AutoTest snapshot", ex); return false; }
         }
 
+        /// <summary>Your empire back over the test's, the backups too: a backup must never be a test empire.</summary>
+        private void PutTestCopyBack(bool backupsOnly = false)
+        {
+            if (!backupsOnly) File.Copy(TestCopyPath, _saves.MainPath, true);
+            for (int i = 1; i <= 3; i++) if (File.Exists(_saves.BackupPath(i))) File.Copy(TestCopyPath, _saves.BackupPath(i), true);
+        }
+
         /// <summary>Auto-Test is over: everything it spawned goes, and the empire copied aside comes back exactly.</summary>
         private void TestRestore()
         {
@@ -609,7 +633,7 @@ namespace FrontsAndRivals.Core
             try
             {
                 ClearWorld("auto-test over");
-                File.Copy(TestCopyPath, _saves.MainPath, true);
+                PutTestCopyBack();
                 SaveService.LoadResult loaded = _saves.Load();
                 _director.Reset();
                 _perks.Reset();
@@ -622,6 +646,7 @@ namespace FrontsAndRivals.Core
                 Nemesis.EnsureCrews(_state, _content, _rng);
                 _streamer.Attach(_empire, _config.ShowRivalFronts);
                 EmpireChanged();
+                PutTestCopyBack(true); // the save just above pushed the test's last one into the backups
                 File.Delete(TestCopyPath);
                 Log.Write("AutoTest: your empire is back as it was (save #" + _state.SaveCount + ")");
             }

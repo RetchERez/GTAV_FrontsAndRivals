@@ -1,0 +1,633 @@
+// Fronts & Rivals dev tools: "Full Test", the rest of Auto-Test. After the fights it goes through everything else the
+// mod does: the files and languages, every Office page in all 14 languages, the messages, hiring, guns and vests, your
+// crew's colour, the front perks, bodyguards, a called-in crew, street crews, peace while you work a job, a rival
+// front's warning, and reading the save back. It takes pictures of what only an eye can judge.
+// Each stage is started once, then asked twice a second whether it's done; one failing never stops the next.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using GTA;
+using GTA.Math;
+using GTA.Native;
+using FrontsAndRivals.Core;
+using FrontsAndRivals.Data;
+using FrontsAndRivals.Rules;
+using FrontsAndRivals.Spawn;
+using FrontsAndRivals.UI;
+
+namespace FrontsAndRivals.Dev
+{
+    public sealed partial class AutoTest
+    {
+        private sealed class Stage
+        {
+            public string Title;
+            public int Seconds;        // longest it may take
+            public Action Start;
+            public Func<bool> Done;    // true once it has written its results
+        }
+
+        // Fourteen fronts for the test: enough for two bodyguards, and every kind of perk.
+        private static readonly string[] TestFronts =
+        {
+            "carwash_handson", "autoshop_atomic", "cafe_noodleexchange", "depot_fridgit", "mall_chamberlain", "liquor_brewersdrop",
+            "shop_krapea", "motel_alta", "bar_himen", "motel_bilingsgate", "factory_bagco", "factory_pisswasser", "jewelry_discountjewels", "liquor_brouge"
+        };
+
+        private const string TestJob = "Full Test";
+
+        private bool _full;
+        private readonly List<Stage> _stages = new List<Stage>();
+        private int _stageNo = -1, _stageStart, _mark;
+        private readonly List<Action> _undo = new List<Action>();  // puts back what a stage borrowed, also when it's cut short
+        private readonly List<Action> _atEnd = new List<Action>(); // put back once, after everything
+        private readonly List<string> _notes = new List<string>();
+        private int _pictures, _peakPeds, _peakVehicles, _errorsBefore;
+        private string _before, _pictureTrouble;
+        private FrontDef _rival;
+        private Vehicle _car;
+
+        private string Folder { get { return Path.GetDirectoryName(_h.SavePath()); } }
+        private string PictureFolder { get { return Path.Combine(Folder, "test-pictures"); } }
+        private int InStage { get { return Game.GameTime - _stageStart; } }
+
+        private void Note(string what) { _notes.Add(what); Log.Write("AutoTest: NOTE " + what); }
+
+        private void Undo() // newest first
+        {
+            for (int i = _undo.Count - 1; i >= 0; i--) { try { _undo[i](); } catch (Exception ex) { Log.Error("Full Test undo", ex); } }
+            _undo.Clear();
+        }
+
+        private void Picture(string name)
+        {
+            if (!_full) return;
+            try
+            {
+                string r = GamePicture.Take(Path.Combine(PictureFolder, (_pictures + 1).ToString("00") + " " + name + ".jpg"));
+                if (r == "ok") { _pictures++; return; }
+                _pictureTrouble = r == "black" ? "Some pictures came out black and were skipped. Set the game to Windowed Borderless to get them."
+                                               : "Some pictures were skipped because the game wasn't the window in front.";
+            }
+            catch (Exception ex) { _pictureTrouble = "Some pictures couldn't be taken (see log)."; Log.Error("Test picture", ex); }
+        }
+
+        /// <summary>Turns you and the camera to look at a spot.</summary>
+        private static void Face(Vector3 at)
+        {
+            Ped me = Game.Player.Character;
+            me.Heading = (at - me.Position).ToHeading();
+            GameplayCamera.RelativeHeading = 0f;
+            GameplayCamera.RelativePitch = 0f;
+        }
+
+        private static void StandAt(FrontDef f, float metres)
+        {
+            Vector3 door = Door(f);
+            Ped me = Game.Player.Character;
+            if (metres <= 0f) { me.Position = door; return; }
+            double h = f.Door.H * Math.PI / 180.0;
+            Vector3 want = door + new Vector3(-(float)Math.Sin(h) * metres, (float)Math.Cos(h) * metres, 0f);
+            Vector3 safe = GTA.World.GetSafeCoordForPed(want, true);
+            me.Position = safe != Vector3.Zero && safe.DistanceTo(want) < metres ? safe : want;
+            Face(door);
+        }
+
+        private static string Signature(EmpireState s)
+        {
+            return s.Day + "|" + s.CrewColor + "|" + s.Offers.Count + "|" + s.Heat + "|"
+                 + string.Join(",", s.Fronts.Select(f => f.Id + "=" + f.Owner).ToArray()) + "|"
+                 + string.Join(",", s.Guards.Select(g => g.Id + ":" + g.Status + ":" + g.Front + ":" + g.Post + ":" + g.Weapon + ":" + g.Rank).ToArray());
+        }
+
+        private void StartFull()
+        {
+            _stages.Clear(); _notes.Clear();
+            _stageNo = -1; _pictures = 0; _peakPeds = _peakVehicles = 0; _pictureTrouble = null;
+            _errorsBefore = Log.Errors;
+            _before = Signature(_h.Empire().State);
+            try { if (Directory.Exists(PictureFolder)) foreach (string f in Directory.GetFiles(PictureFolder, "*.jpg")) File.Delete(f); }
+            catch (Exception ex) { Log.Error("Old test pictures", ex); }
+            AddStages();
+        }
+
+        /// <summary>The night's pay can go to all three characters (INI IncomeGoesTo): their cash is put back too.</summary>
+        private void RememberCash()
+        {
+            for (int slot = 0; slot < 3; slot++)
+            {
+                int stat = Game.GenerateHash("SP" + slot + "_TOTAL_CASH");
+                var cur = new OutputArgument();
+                if (!Function.Call<bool>(Hash.STAT_GET_INT, stat, cur, -1)) continue;
+                int had = cur.GetResult<int>();
+                _atEnd.Add(() => Function.Call(Hash.STAT_SET_INT, stat, had, true));
+            }
+        }
+
+        private void Progress()
+        {
+            _peakPeds = Math.Max(_peakPeds, _h.Registry.PedCount);
+            _peakVehicles = Math.Max(_peakVehicles, _h.Registry.VehicleCount);
+            string now = _step == Step.Extra && _stageNo >= 0 && _stageNo < _stages.Count
+                ? "part 2 of 2, " + (_stageNo + 1) + "/" + _stages.Count + ": " + _stages[_stageNo].Title
+                : _full ? "part 1 of 2: the fights" : "running";
+            GTA.UI.Screen.ShowSubtitle((_full ? "Full Test" : "Auto-Test") + ", " + now + "   (" + _pass + " passed, " + _fail + " failed)", 1500);
+        }
+
+        /// <summary>Runs the stages one after another. True when the last one is over.</summary>
+        private bool ExtraTick()
+        {
+            if (_stageNo >= 0)
+            {
+                Stage st = _stages[_stageNo];
+                bool over;
+                try { over = st.Done(); }
+                catch (Exception ex) { Log.Error("Full Test " + st.Title, ex); Result(false, st.Title + ": " + ex.GetType().Name + " (see log)"); over = true; }
+                if (!over && InStage > st.Seconds * 1000) { Result(false, st.Title + ": didn't happen within " + st.Seconds + " seconds"); over = true; }
+                if (!over) return false;
+                Undo();
+            }
+            _stageNo++;
+            if (_stageNo >= _stages.Count) return true;
+            Stage next = _stages[_stageNo];
+            _stageStart = Game.GameTime;
+            _mark = 0;
+            try { if (next.Start != null) next.Start(); }
+            catch (Exception ex)
+            {
+                Log.Error("Full Test " + next.Title, ex);
+                Result(false, next.Title + ": couldn't start (" + ex.Message + ")");
+                next.Done = () => true;
+            }
+            return false;
+        }
+
+        private void Add(string title, int seconds, Action start, Func<bool> done)
+        {
+            _stages.Add(new Stage { Title = title, Seconds = seconds, Start = start, Done = done });
+        }
+
+        /// <summary>The mod's people in your own group: bodyguards and a called-in crew.</summary>
+        private int Beside()
+        {
+            Ped me = Game.Player.Character;
+            PedGroup group = me.PedGroup;
+            if (group == null || !group.Exists()) return 0;
+            int n = 0;
+            foreach (Ped p in GTA.World.GetNearbyPeds(me, 80f)) if (!p.IsDead && _h.Registry.Owns(p) && group.Contains(p)) n++;
+            return n;
+        }
+
+        private void AddStages()
+        {
+            Add("Files and map", 10, null, () => { CheckFiles(); return true; });
+            Add("An empire to test with", 20, SetUpEmpire, () => true);
+            Add("Hiring", 10, null, () => { CheckHiring(); return true; });
+
+            int code = 0, pages = 0;
+            var bad = new List<string>();
+            Add("Every Office page in 14 languages", 120, () => _undo.Add(_h.RestoreLanguage), () =>
+            {
+                if (code < Lang.Codes.Length)
+                {
+                    string c = Lang.Codes[code++];
+                    _h.TryLanguage(c);
+                    pages += _h.Office.TestPages(w => bad.Add(c + " " + w));
+                    return false;
+                }
+                foreach (string b in bad.Take(20)) Log.Write("AutoTest: Office page: " + b);
+                Result(bad.Count == 0 && pages > 0, "Office: " + pages + " pages built in " + Lang.Codes.Length + " languages" + (bad.Count > 0 ? ", " + bad.Count + " with a problem, first: " + bad[0] : ""));
+                return true;
+            });
+
+            Add("The Office on screen", 15, () => { _h.Office.OpenOffice(); _undo.Add(_h.Office.Close); }, () =>
+            {
+                if (_mark == 0 && InStage > 2500)
+                {
+                    Result(_h.Office.IsOpen, "Office: it opens");
+                    Picture("the Office");
+                    _h.Office.Close();
+                    _h.Office.OpenOn("carwash_handson");
+                    _h.Office.OpenOffice();
+                    _mark = 1;
+                }
+                if (_mark == 0 || InStage < 5500) return false;
+                Picture("a front's page");
+                _h.Office.Close();
+                Result(!_h.Office.IsOpen, "Office: it closes");
+                return true;
+            });
+
+            AddMessages();
+            AddGuards();
+            AddPerks();
+            AddPeople();
+            AddRivals();
+
+            Add("Reading the save back", 10, null, () =>
+            {
+                _h.SaveNow();
+                SaveService.LoadResult r = new SaveService(Folder, Log.Write).Load();
+                EmpireState s = _h.Empire().State;
+                Result(r.Source == "empire.json" && Signature(r.State) == Signature(s) && (r.State.Messages == null ? 0 : r.State.Messages.Count) == (s.Messages == null ? 0 : s.Messages.Count),
+                       "Save: it reads back exactly as it was written (" + s.Fronts.Count + " fronts, " + s.Guards.Count + " guards)");
+                return true;
+            });
+        }
+
+        // ---------------------------------------------------------------- files, map, hiring
+
+        private void CheckFiles()
+        {
+            Result(_h.Content.Fronts.Count == 29 && _h.Content.Fronts.All(f => f.IsScouted), "Content: " + _h.Content.Fronts.Count + " fronts, each with a door and guard posts");
+            string[] missing = Lang.Codes.Where(c => !File.Exists(Path.Combine(_h.LangDir, c + ".json"))).ToArray();
+            Result(missing.Length == 0, "Content: the language files are installed" + (missing.Length > 0 ? " (missing: " + string.Join(", ", missing) + ")" : ""));
+            Result(Wardrobe.Enabled, "Content: the outfits are loaded");
+            int icons = _h.Icons();
+            Result(icons >= 1, "Map: " + icons + " of 29 fronts have their icon (fewer when the INI hides some)");
+            string places = AppDomain.CurrentDomain.GetData(Working.PlacesKey) as string;
+            int shared = places == null ? 0 : places.Split(new[] { ';' }, StringSplitOptions.RemoveEmptyEntries).Length;
+            Result(shared == 29, "Other mods: the owners of " + shared + " fronts are shared for place names");
+            Result(_h.PhoneContact(), "Phone: The Office is in your contacts");
+        }
+
+        private void SetUpEmpire()
+        {
+            Empire e = _h.Empire();
+            EmpireState s = e.State;
+            s.Attack = null; s.Raid = null;
+            foreach (CrewState c in s.Crews) { c.QuietUntilDay = s.Day + 30; if (c.Manpower < 10) c.Manpower = 10; } // no attack in the middle of the other checks
+            foreach (string id in TestFronts) e.SetOwner(id, Owners.Player);
+            s.FrontPerksOff = false;
+            foreach (GuardState g in s.Guards) { e.SetEscort(g, false); if (g.Status == GuardStatus.Injured) g.Status = GuardStatus.Active; }
+            foreach (GuardState g in e.FreeGuards()) e.LetGo(g);
+            var rng = new Random(3);
+            for (int i = 0; i < 6; i++) e.Recruit(rng);
+            e.FillPosts("carwash_handson");
+            for (int i = 0; i < 6; i++) e.Recruit(rng);
+            foreach (GuardState g in s.Guards) if (g.Rank < 1) g.Rank = 1; // bodyguards must be Soldiers
+            FrontDef west = _h.Content.Front("cafe_tacolibre");
+            _rival = PickRivalFront(e, s, Door(west));
+            if (_rival == null) { _rival = west; e.SetOwner(west.Id, Owners.Ironside); }
+            _h.Changed();
+            Result(e.OwnedCount() >= 14 && e.FreeGuards().Count >= 5, "Empire: " + e.OwnedCount() + " fronts and " + e.LivingCount() + " guards for the rest of the test");
+        }
+
+        private void CheckHiring()
+        {
+            Empire e = _h.Empire();
+            EmpireState s = e.State;
+            GuardState leaving = e.FreeGuards().FirstOrDefault();
+            if (leaving != null) e.LetGo(leaving); // room in the reserve
+            e.RefreshOffers(new Random(5), s.Day);
+            int price;
+            GuardState offer = s.Offers.FirstOrDefault();
+            Empire.HireResult poor = e.Hire(offer, 0, out price);
+            Empire.HireResult r = e.Hire(offer, long.MaxValue, out price);
+            Result(poor == Empire.HireResult.NotEnoughCash && r == Empire.HireResult.Ok && price > 0 && s.Guards.Contains(offer),
+                   "Hiring: a recruit joins for $" + price + ", and not without the cash");
+            if (offer != null && offer.Rank < 1) offer.Rank = 1;
+            Result(e.DailyIncome() > 0 && e.DailyWages() > 0, "Money: $" + e.DailyIncome() + " a day in, $" + e.DailyWages() + " in wages");
+        }
+
+        // ---------------------------------------------------------------- messages
+
+        private void AddMessages()
+        {
+            string own = Lang.Current;
+            foreach (string c in new[] { own, "de", "ru", "ja" }.Distinct())
+            {
+                string code = c;
+                Add("Messages in " + Lang.Names[Math.Max(0, Array.IndexOf(Lang.Codes, code))], 25, () =>
+                {
+                    _undo.Add(_h.RestoreLanguage);
+                    _undo.Add(_h.Banners.Hide);
+                    _h.TryLanguage(code);
+                    FrontDef mine = _h.Content.Front("carwash_handson");
+                    CrewDef crew = _h.Content.Crew(Owners.Velvet);
+                    string boss = Paint.Of(crew.Id, "Marcus \"Two-Step\" Delgado");
+                    Notifier.Post("CHAR_DEFAULT", Lang.T("attack.office"), Lang.T("attack.alert.subject", "front", Paint.Front(mine)),
+                                  Lang.Plural("attack.alert.led", 4, "crew", crew.Tagged, "front", Paint.Front(mine), "leader", boss));
+                    Notifier.Post("CHAR_DEFAULT", boss, crew.Tagged, Lang.T("attack.bossThreat.line1", "front", Paint.Front(mine), "crew", crew.Tagged));
+                    var night = new List<string>
+                    {
+                        Lang.T("main.midnight.pay", "income", Paint.Cash("$12,500"), "wages", Paint.Cash("$2,500"), "net", Paint.Cash("$10,000")),
+                        Lang.T("main.midnight.quit", "list", Paint.Guard("Mateo \"Smoke\"")),
+                        Lang.T("main.tipOff.line1", "crew", crew.Tagged, "front", Paint.Front(_rival), "area", Paint.Place(_rival.Area)),
+                        Lang.T("main.midnight.goodNight", "front", Paint.Front(mine), "cash", Paint.Cash("$1,200"))
+                    };
+                    Notifier.Post("CHAR_DEFAULT", Lang.T("main.office"), Lang.T("main.subject.midnight"), NotifyQueue.Fit(night, 2, NotifyQueue.ReportWidth, Lang.T("main.midnight.more")));
+                    OnScreen.Help(Lang.T("ui.tips.attack"), 7000);
+                }, () =>
+                {
+                    if (_mark == 0 && InStage > 3000)
+                    {
+                        Picture("messages " + code);
+                        _mark = 1;
+                        if (code == own) _h.Banners.Show(Lang.T("attack.banner.frontTaken"), Paint.FrontFull(_h.Content.Front("carwash_handson")), true);
+                    }
+                    if (InStage < 6000) return false;
+                    if (code == own) Picture("the big banner");
+                    if (_pictures == 0) Note("The messages were shown in " + code + ". Judge their size by eye.");
+                    return true;
+                });
+            }
+        }
+
+        // ---------------------------------------------------------------- your guards
+
+        private void AddGuards()
+        {
+            FrontDef wash = _h.Content.Front("carwash_handson");
+            Add("Guards at your front", 40, () => StandAt(wash, 10f), () =>
+            {
+                int n = _h.Streamer.GuardPedsAt(wash.Id).Count;
+                if (n < 2 || InStage < 4000) return false;
+                Result(true, "Guards: " + n + " of yours stand at the " + wash.ShortName);
+                Picture("your guards");
+                return true;
+            });
+            Add("Guns and vests", 20, () =>
+            {
+                Empire e = _h.Empire();
+                foreach (GuardState g in e.State.Guards) if (g.Front == wash.Id) { g.Weapon = 0; g.Vest = false; }
+                e.ArmFront(wash.Id);
+                e.VestFront(wash.Id);
+                _h.Changed();
+            }, () =>
+            {
+                List<KeyValuePair<GuardState, Ped>> there = _h.Streamer.GuardPedsAt(wash.Id);
+                if (there.Count == 0 || there.Any(kv => kv.Key.Weapon < 1 || !kv.Value.Weapons.HasWeapon(Streamer.WeaponFor(kv.Key.Weapon)) || kv.Value.Armor < DefenseRating.VestArmor)) return false;
+                Result(true, "Guards: the guns and vests bought for a front are on the guards standing there");
+                return true;
+            });
+            Add("Your crew's colour and style", 30, () =>
+            {
+                EmpireState s = _h.Empire().State;
+                string was = s.CrewColor ?? CrewColors.DefaultPlayer;
+                s.CrewColor = CrewColors.Names().First(k => k != was && !CrewColors.TakenByRival(k));
+                s.CrewStyle = "Biker"; s.CrewStyles = null; s.CrewVaried = false;
+                _h.Changed();
+            }, () =>
+            {
+                if (InStage < 9000) return false;
+                Result(_h.Streamer.GuardPedsAt(wash.Id).Count > 0, "Guards: still at their posts after a new crew colour and style");
+                Picture("your guards in a new colour and style");
+                return true;
+            });
+        }
+
+        // ---------------------------------------------------------------- front perks
+
+        private void AddPerks()
+        {
+            if (!_h.Config.FrontPerks) { Note("Front perks are off in the INI, so they weren't tested."); return; }
+            FrontDef cafe = _h.Content.Front("cafe_noodleexchange"), depot = _h.Content.Front("depot_fridgit");
+            Add("Perk: health", 20, () =>
+            {
+                _h.ResetPerks();
+                StandAt(cafe, 0f);
+                Ped me = Game.Player.Character;
+                me.Health = 100 + (me.MaxHealth - 100) / 4;
+            }, () =>
+            {
+                Ped me = Game.Player.Character;
+                if (me.Health < me.MaxHealth) return false; // the game's own healing stops at half
+                Result(true, "Perk: your health was filled up at the " + cafe.ShortName);
+                return true;
+            });
+
+            int full = 0;
+            Add("Perk: ammo", 20, () =>
+            {
+                full = 0;
+                _h.ResetPerks();
+                StandAt(depot, 0f);
+                Ped me = Game.Player.Character;
+                bool had = me.Weapons.HasWeapon(WeaponHash.Pistol);
+                int ammo = had ? me.Weapons[WeaponHash.Pistol].Ammo : 0;
+                WeaponHash inHand = me.Weapons.Current.Hash;
+                _undo.Add(() =>
+                {
+                    Ped p = Game.Player.Character;
+                    if (had) p.Weapons[WeaponHash.Pistol].Ammo = ammo; else p.Weapons.Remove(WeaponHash.Pistol);
+                    if (p.Weapons.HasWeapon(inHand)) p.Weapons.Select(inHand, true);
+                });
+                if (!had) me.Weapons.Give(WeaponHash.Pistol, 12, true, true);
+                me.Weapons.Select(WeaponHash.Pistol, true);
+                me.Weapons[WeaponHash.Pistol].Ammo = 12;
+                full = me.Weapons[WeaponHash.Pistol].MaxAmmo;
+            }, () =>
+            {
+                GTA.Weapon w = Game.Player.Character.Weapons[WeaponHash.Pistol];
+                if (w == null || full <= 12 || w.Ammo < full) return false;
+                Result(true, "Perk: your ammo was filled up at the " + depot.ShortName);
+                return true;
+            });
+
+            AddCarPerk("wash", "carwash_handson", false);
+            AddCarPerk("repair", "autoshop_atomic", true);
+        }
+
+        private void AddCarPerk(string what, string frontId, bool damaged)
+        {
+            FrontDef front = _h.Content.Front(frontId);
+            var model = new Model("sultan");
+            Add("Perk: " + what, 30, () =>
+            {
+                _h.ResetPerks();
+                _car = null;
+                StandAt(front, 4f);
+                model.Request();
+                _undo.Add(() =>
+                {
+                    model.MarkAsNoLongerNeeded();
+                    if (_car == null) return;
+                    Ped me = Game.Player.Character;
+                    if (_car.Exists() && me.IsInVehicle(_car)) me.Task.ClearAllImmediately(); // out of the car at once
+                    _h.Registry.Despawn(_car);
+                    _car = null;
+                });
+            }, () =>
+            {
+                Ped me = Game.Player.Character;
+                if (_car == null)
+                {
+                    if (InStage < 3000 || !model.IsLoaded) return false;
+                    Vector3 door = Door(front);
+                    _car = GTA.World.CreateVehicle(model, me.Position.DistanceTo(door) < 8f ? me.Position : door, me.Heading + 90f);
+                    if (_car == null) return false;
+                    _h.Registry.Track(_car, Markers.MakePlate(99, Markers.OwnerDev));
+                    _car.PlaceOnGround();
+                    _car.DirtLevel = 14f;
+                    if (damaged) { _car.BodyHealth = 500f; _car.EngineHealth = 600f; }
+                    me.SetIntoVehicle(_car, VehicleSeat.Driver);
+                    return false;
+                }
+                if (!_car.Exists()) { Result(false, "Perk: " + what + ": the test car vanished"); return true; }
+                if (_car.DirtLevel > 1f || (damaged && (_car.BodyHealth < 950f || _car.EngineHealth < 950f))) return false;
+                Result(true, "Perk: " + (damaged ? "a damaged, dirty car was repaired and washed at the " : "a dirty car was washed at the ") + front.ShortName);
+                return true;
+            });
+        }
+
+        // ---------------------------------------------------------------- people with you
+
+        private void AddPeople()
+        {
+            FrontDef wash = _h.Content.Front("carwash_handson");
+            if (!_h.Config.Bodyguards) Note("Bodyguards are off in the INI, so they weren't tested.");
+            else
+                Add("Bodyguards", 60, () =>
+                {
+                    Empire e = _h.Empire();
+                    StandAt(wash, 12f);
+                    foreach (GuardState g in e.State.Guards) e.SetEscort(g, false);
+                    foreach (GuardState g in e.FreeGuards().Take(2)) e.SetEscort(g, true, Escorts.CharacterNow());
+                    if (e.EscortCount() != 2) throw new InvalidOperationException(e.EscortCount() + " of 2 bodyguards could be called");
+                    _h.Changed();
+                }, () =>
+                {
+                    Empire e = _h.Empire();
+                    if (_mark == 0)
+                    {
+                        if (Beside() < 2 || InStage < 5000) return false;
+                        Result(true, "Bodyguards: both came and are with you");
+                        Picture("bodyguards");
+                        foreach (GuardState g in e.State.Guards) e.SetEscort(g, false);
+                        _mark = 1;
+                        return false;
+                    }
+                    if (Beside() > 0) return false;
+                    Result(true, "Bodyguards: sent back, they leave");
+                    return true;
+                });
+
+            string said = null;
+            Add("Call in the Crew", 170, () =>
+            {
+                _h.Empire().State.LastCrewCallDay = -1;
+                StandAt(wash, 25f);
+                _undo.Add(() => { if (_h.CrewCall.CanDismiss) _h.CrewCall.Dismiss(); });
+            }, () =>
+            {
+                if (_mark == 0) // not called yet
+                {
+                    if (InStage < 3000) return false;
+                    string no = _h.CrewCall.Call();
+                    if (no == null) { _mark = 1; return false; }
+                    if (no != said) { said = no; Log.Write("AutoTest: the crew can't come yet: " + no); } // busy streets: try again
+                    return false;
+                }
+                if (_mark == 1)
+                {
+                    if (Beside() == 0)
+                    {
+                        if (_h.CrewCall.Busy) return false;
+                        Result(false, "Call in the Crew: they gave up before reaching you (see log)");
+                        return true;
+                    }
+                    Result(true, "Call in the Crew: they drove up and joined you");
+                    _stageStart = Math.Max(_stageStart, Game.GameTime - 110000); // a minute for the rest, however long the drive took
+                    _mark = 2;
+                    return false;
+                }
+                if (_mark == 2) { Picture("the crew you called in"); _h.CrewCall.Dismiss(); _mark = 3; return false; }
+                if (_h.CrewCall.Busy) return false;
+                Result(true, "Call in the Crew: sent home, they leave");
+                return true;
+            });
+        }
+
+        // ---------------------------------------------------------------- rivals
+
+        private static bool AnyoneFightingYou(List<Ped> crew)
+        {
+            Ped me = Game.Player.Character;
+            foreach (Ped p in crew) if (p.IsInCombatAgainst(me)) return true;
+            return false;
+        }
+
+        private void AddRivals()
+        {
+            if (!_h.Config.Hangouts) Note("Street crews are off in the INI, so they weren't tested.");
+            else
+                Add("Crews on the street", 120, () => { _h.Empire().State.Heat = 100; StandAt(_rival, 110f); }, () =>
+                {
+                    int out1 = _h.Hangouts.GroupsOut;
+                    if (out1 > 0 && InStage > 5000) { Result(true, "Street crews: " + out1 + (out1 == 1 ? " group" : " groups") + " out on the block"); return true; }
+                    if (InStage < 110000 || Game.FPS > 32) return false;
+                    Note("No street crews came out: the mod keeps them in while the game runs under 30 fps (now " + (int)Game.FPS + ").");
+                    return true;
+                });
+
+            Add("Peace while you work a job", 60, () =>
+            {
+                _h.Empire().State.Heat = 30;
+                if (!Working.Active)
+                {
+                    AppDomain.CurrentDomain.SetData(Working.Key, TestJob);
+                    _undo.Add(() => { if (AppDomain.CurrentDomain.GetData(Working.Key) as string == TestJob) AppDomain.CurrentDomain.SetData(Working.Key, null); });
+                }
+                StandAt(_rival, 14f);
+            }, () =>
+            {
+                if (AppDomain.CurrentDomain.GetData(Working.Key) as string != TestJob) { Note("Peace while you work wasn't tested: another mod is using the job flag."); return true; }
+                List<Ped> crew = CrewPeds(Door(_rival), 60f, null);
+                foreach (Ped p in GTA.World.GetNearbyPeds(Door(_rival), 60f)) if (!p.IsDead && _h.Registry.Owns(p) && p.RelationshipGroup == Factions.Peace) crew.Add(p);
+                if (crew.Count == 0) return false;
+                if (_mark == 0) _mark = Game.GameTime;
+                if (AnyoneFightingYou(crew)) { Result(false, "Peace while you work: a rival attacked you during a job"); return true; }
+                if (Game.GameTime - _mark < 15000) return false;
+                Result(true, "Peace while you work: " + crew.Count + " rivals at the " + _rival.ShortName + " left you alone for 15 seconds");
+                Picture("rivals leaving you alone during a job");
+                return true;
+            });
+
+            Add("A rival front warns you, then fights", 90, () => StandAt(_rival, 9f), () =>
+            {
+                List<Ped> crew = CrewPeds(Door(_rival), 60f, null);
+                if (crew.Count == 0) return false;
+                if (_mark == 0) { _mark = Game.GameTime; Face(crew[0].Position); return false; }
+                int t = Game.GameTime - _mark;
+                if (t >= 2000 && t < 2600) Picture("a rival front's warning");
+                if (!AnyoneFightingYou(crew)) return false;
+                Result(t > 1500, t > 1500 ? "Rival guards: they fought once you'd ignored them for " + t / 1000 + " seconds" : "Rival guards: they attacked at once, without a warning");
+                Picture("a rival front fighting back");
+                return true;
+            });
+        }
+
+        // ---------------------------------------------------------------- the end
+
+        private void AfterRestore()
+        {
+            int left = Registry.SweepOrphans();
+            Result(_h.Registry.PedCount == 0 && left == 0, "Clean-up: nothing from the test was left in the world" + (left > 0 ? " (" + left + " had to be removed)" : ""));
+            Result(Signature(_h.Empire().State) == _before, "Clean-up: your empire is exactly as it was before the test");
+            Result(_peakPeds <= Registry.MaxPeds && _peakVehicles <= Registry.MaxVehicles, "Limits: at most " + _peakPeds + " of " + Registry.MaxPeds + " people and " + _peakVehicles + " of " + Registry.MaxVehicles + " cars at once");
+            string off = _h.JobsOff();
+            Result(off.Length == 0, "Health: every part of the mod is still running" + (off.Length > 0 ? " (switched off: " + off + ")" : ""));
+            int errors = Log.Errors - _errorsBefore;
+            Result(errors == 0, "Health: " + (errors == 0 ? "no errors in the log" : errors + (errors == 1 ? " error" : " errors") + " in the log, last: " + Log.LastError));
+        }
+
+        /// <summary>What a script can't judge, for the report.</summary>
+        private IEnumerable<string> ByEye()
+        {
+            yield return "";
+            foreach (string n in _notes) yield return "NOTE " + n;
+            if (_pictureTrouble != null) yield return "NOTE " + _pictureTrouble;
+            yield return _pictures + " pictures in " + PictureFolder;
+            yield return "";
+            yield return "Still to check yourself:";
+            yield return "  1. Call The Office from the phone, and open it with your key or RB + D-pad Left";
+            yield return "  2. Buy a front that's for sale at its door";
+            yield return "  3. In the Office, hire someone, send a crew on a raid and change the language";
+            yield return "  4. Start a story mission: the mod's people and messages stay away until it's over";
+            yield return "  5. Switch character: your bodyguards stay with the one who called them";
+            yield return "  6. Take a front with your own guns, and defend one";
+        }
+    }
+}

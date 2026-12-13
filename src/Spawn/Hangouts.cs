@@ -78,6 +78,9 @@ namespace FrontsAndRivals.Spawn
             _empire = empire;
         }
 
+        /// <summary>Groups standing in the world right now.</summary>
+        public int GroupsOut { get { int n = 0; foreach (Group g in _groups) if (g.Spawned) n++; return n; } }
+
         /// <summary>The world was cleared (mission, reload): every entity is already gone; release requested models.</summary>
         public void Forget()
         {

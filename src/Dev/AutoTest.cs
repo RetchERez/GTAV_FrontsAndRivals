@@ -19,7 +19,7 @@ using FrontsAndRivals.Spawn;
 
 namespace FrontsAndRivals.Dev
 {
-    public sealed class AutoTest
+    public sealed partial class AutoTest
     {
         /// <summary>What the test needs from Main.</summary>
         public sealed class Host
@@ -34,10 +34,26 @@ namespace FrontsAndRivals.Dev
             public Func<string> SavePath;
             public Func<bool> Snapshot;   // copies the empire aside; false = don't run
             public Action Restore;        // puts the copy back and reloads it
+
+            // For the Full Test (FullTest.cs).
+            public Config Config;
+            public Streamer Streamer;
+            public CrewCall CrewCall;
+            public Hangouts Hangouts;
+            public UI.OfficeMenu Office;
+            public UI.Banners Banners;
+            public Action Changed;             // the empire changed: guards, map icons, save
+            public Action ResetPerks;
+            public string LangDir;
+            public Action<string> TryLanguage; // for a moment; nothing is saved
+            public Action RestoreLanguage;
+            public Func<int> Icons;
+            public Func<bool> PhoneContact;
+            public Func<string> JobsOff;
         }
 
         private enum Step { Idle, FreeRoam, Boss, WaitBoss, GoToFront, WaitSoldiers, WaitTaken, CheckAfterTake, Staff, WaitGuards,
-                            ForceLive, WaitLiveEnd, GoAway, ForceAway, WaitAwayEnd, Raid, WaitRaid, Midnight, WaitMidnight, Save, Done }
+                            ForceLive, WaitLiveEnd, GoAway, ForceAway, WaitAwayEnd, Raid, WaitRaid, Midnight, WaitMidnight, Save, Extra, Done }
 
         private readonly Host _h;
         private Step _step = Step.Idle;
@@ -48,27 +64,36 @@ namespace FrontsAndRivals.Dev
         private Vector3 _returnPos;
         private float _returnHeading;
         private bool _sawAttack, _sawLive;
-        private int _returnMoney, _returnHour, _returnMinute, _returnDay, _returnMonth, _returnYear, _dayBefore;
+        private int _returnMoney, _returnHour, _returnMinute, _returnDay, _returnMonth, _returnYear, _dayBefore, _returnHealth, _returnArmor;
 
         public bool Running { get { return _step != Step.Idle; } }
 
         public AutoTest(Host host) { _h = host; }
 
-        public void Start()
+        public void Start() { Start(false); }
+
+        /// <summary>full: the fights, then everything else (FullTest.cs). Chosen again while it runs, it stops.</summary>
+        public void Start(bool full)
         {
-            if (Running) { DevTools.Notify("Auto-Test is already running."); return; }
+            if (Running) { Cancel("you stopped it"); return; }
             if (_h.Gate() != PauseReason.None) { DevTools.Notify("Auto-Test needs free roam."); return; }
             if (!_h.Snapshot()) { DevTools.Notify("Couldn't copy your empire aside, so Auto-Test didn't start. See log."); return; }
             Ped me = Game.Player.Character;
             _returnPos = me.Position; _returnHeading = me.Heading; _returnMoney = Game.Player.Money;
             _returnHour = GTA.World.CurrentTimeOfDay.Hours; _returnMinute = GTA.World.CurrentTimeOfDay.Minutes;
             _returnDay = Function.Call<int>(Hash.GET_CLOCK_DAY_OF_MONTH); _returnMonth = Function.Call<int>(Hash.GET_CLOCK_MONTH); _returnYear = Function.Call<int>(Hash.GET_CLOCK_YEAR);
+            _returnHealth = me.Health; _returnArmor = me.Armor;
             _report.Clear(); _pass = _fail = 0;
+            _full = full;
+            _undo.Clear(); _atEnd.Clear();
+            RememberCash();
+            _h.Office.Close();
+            if (full) StartFull();
             me.IsInvincible = true;
             Function.Call(Hash.SET_MAX_WANTED_LEVEL, 0);
             Game.Player.WantedLevel = 0;
             Log.Write("AutoTest: starting (your empire is copied aside and comes back at the end)");
-            DevTools.Notify("Auto-Test running, about 5 minutes. Hands off.");
+            DevTools.Notify((full ? "Full Test running, about 12 minutes." : "Auto-Test running, about 5 minutes.") + " Hands off. Choose it again to stop.");
             Go(Step.FreeRoam);
         }
 
@@ -95,8 +120,13 @@ namespace FrontsAndRivals.Dev
         public void Update()
         {
             if (!Running) return;
-            try { Tick(); }
-            catch (Exception ex) { Log.Error("AutoTest " + _step, ex); Result(false, _step + " threw " + ex.GetType().Name + " (see log)"); Finish(); }
+            try { Tick(); if (Running) Progress(); }
+            catch (Exception ex)
+            {
+                Log.Error("AutoTest " + _step, ex);
+                Result(false, _step + " threw " + ex.GetType().Name + " (see log)");
+                if (_full && _step != Step.Extra) Go(Step.Extra); else Finish(); // the rest is still worth testing
+            }
         }
 
         private void Tick()
@@ -158,6 +188,7 @@ namespace FrontsAndRivals.Dev
                     Vector3 want = door + new Vector3(-(float)Math.Sin(h) * 40f, (float)Math.Cos(h) * 40f, 0f);
                     Vector3 safe = GTA.World.GetSafeCoordForPed(want, true);
                     me.Position = safe != Vector3.Zero ? safe : want;
+                    Face(door);
                     Log.Write("AutoTest: at " + _target.Id + " (" + _target.Name + "), held by " + e.OwnerOf(_target.Id));
                     Go(Step.WaitSoldiers);
                     return;
@@ -167,6 +198,7 @@ namespace FrontsAndRivals.Dev
                     List<Ped> soldiers = CrewPeds(Door(_target), 90f, e.OwnerOf(_target.Id));
                     if (soldiers.Count >= 2 || Waited > 25000)
                     {
+                        Picture("a rival front");
                         Result(soldiers.Count >= 2, "Taking a front: " + soldiers.Count + " soldiers guard the " + _target.ShortName);
                         foreach (Ped p in soldiers) p.Kill();
                         Go(Step.WaitTaken);
@@ -182,6 +214,7 @@ namespace FrontsAndRivals.Dev
                 }
                 case Step.CheckAfterTake:
                 {
+                    if (Waited >= 1500 && Waited < 2000) Picture("the takeover shot");
                     if (Waited < 7000) return; // the establishing shot is 3.5 s
                     Result(GTA.World.RenderingCamera == null || !GTA.World.RenderingCamera.Exists() || !GTA.World.RenderingCamera.IsActive,
                            "Taking a front: the camera is back with you after the takeover shot");
@@ -226,7 +259,7 @@ namespace FrontsAndRivals.Dev
                 case Step.WaitLiveEnd:
                 {
                     if (s.Attack != null) _sawAttack = true;
-                    if (s.Attack != null && s.Attack.Phase == AttackPhase.Live) _sawLive = true;
+                    if (s.Attack != null && s.Attack.Phase == AttackPhase.Live) { if (!_sawLive) Picture("a live defense"); _sawLive = true; }
                     if (!_sawAttack && Waited > 15000) { Result(false, "Live defense: the forced attack never started (no crew could attack)"); Go(Step.GoAway); return; }
                     if (s.Attack != null && s.Attack.Phase == AttackPhase.Window && s.Attack.Front != _target.Id) s.Attack.Front = _target.Id; // the test front, where you are
                     if (s.Attack != null && s.Attack.Phase == AttackPhase.Live)
@@ -315,7 +348,12 @@ namespace FrontsAndRivals.Dev
                     _h.SaveNow();
                     bool ok = File.Exists(path) && File.GetLastWriteTimeUtc(path) >= before && new FileInfo(path).Length > 100;
                     Result(ok, "Save: the empire was written to disk");
-                    Finish();
+                    if (_full) Go(Step.Extra); else Finish();
+                    return;
+                }
+                case Step.Extra:
+                {
+                    if (ExtraTick()) Finish();
                     return;
                 }
             }
@@ -326,21 +364,31 @@ namespace FrontsAndRivals.Dev
             _step = Step.Idle;
             try
             {
+                Undo();
                 Ped me = Game.Player.Character;
                 _h.Restore();
                 me.Position = _returnPos; me.Heading = _returnHeading;
+                foreach (Action a in _atEnd) a();
+                _atEnd.Clear();
                 Game.Player.Money = _returnMoney;
+                me.Health = _returnHealth; me.Armor = _returnArmor;
                 Function.Call(Hash.SET_CLOCK_DATE, _returnDay, _returnMonth, _returnYear); // the test's midnight never counts as a real one
                 Function.Call(Hash.SET_CLOCK_TIME, _returnHour, _returnMinute, 0);
                 me.IsInvincible = false;
                 Function.Call(Hash.SET_MAX_WANTED_LEVEL, 5);
+                if (_full) AfterRestore();
             }
             catch (Exception ex) { Log.Error("AutoTest restore", ex); _report.Add("FAIL putting things back (see log)"); _fail++; }
-            string summary = "Auto-Test done: " + _pass + " passed, " + _fail + " failed.";
+            string file = _full ? "full-test-report.txt" : "autotest-report.txt";
+            string summary = (_full ? "Full Test" : "Auto-Test") + " done: " + _pass + " passed, " + _fail + " failed.";
             Log.Write("AutoTest: " + summary);
-            try { File.WriteAllLines(Path.Combine(Path.GetDirectoryName(_h.SavePath()), "autotest-report.txt"), new[] { summary, "" }.Concat(_report)); }
+            try { File.WriteAllLines(Path.Combine(Path.GetDirectoryName(_h.SavePath()), file),
+                    new[] { summary, "Fronts & Rivals " + Main.ModVersion + ", " + DateTime.Now.ToString("yyyy-MM-dd HH:mm"), "" }
+                    .Concat(_report.Where(l => l.StartsWith("FAIL"))).Concat(_report.Where(l => !l.StartsWith("FAIL"))) // what went wrong first
+                    .Concat(_full ? ByEye() : new string[0]));
+            }
             catch (Exception ex) { Log.Error("AutoTest report", ex); }
-            DevTools.Notify(summary + (_fail > 0 ? " See autotest-report.txt." : ""));
+            DevTools.Notify(summary + " The report is in Documents, Fronts & Rivals, " + file + ".");
         }
 
         /// <summary>Every crew ready to attack and no front in its quiet days, so a forced attack can always start

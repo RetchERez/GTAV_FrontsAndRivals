@@ -11,6 +11,10 @@ namespace FrontsAndRivals.Core
 
         private static string _filePath;
 
+        /// <summary>Errors written since the script started, for the dev test.</summary>
+        public static int Errors { get; private set; }
+        public static string LastError { get; private set; }
+
         /// <summary>Call once at startup with the mod's data folder. Until then, Write does nothing.</summary>
         public static void Init(string directory)
         {
@@ -51,6 +55,8 @@ namespace FrontsAndRivals.Core
 
         public static void Error(string where, Exception ex)
         {
+            Errors++;
+            LastError = where + ": " + (ex != null ? ex.GetType().Name : "");
             Write("ERROR in " + where + ": " + ex);
         }
     }

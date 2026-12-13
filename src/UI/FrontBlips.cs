@@ -29,6 +29,9 @@ namespace FrontsAndRivals.UI
         public bool ShowRivalFronts = true;
         public bool ShowForSaleFronts = true;
 
+        /// <summary>Fronts with their icon on the map right now.</summary>
+        public int Icons { get { int n = 0; foreach (Entry en in _entries.Values) if (en.Blip != null && en.Blip.Exists()) n++; return n; } }
+
         /// <summary>Flashes one front's map icon for ten seconds (the first-front introduction).</summary>
         public void Flash(string frontId)
         {

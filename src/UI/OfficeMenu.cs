@@ -253,6 +253,44 @@ namespace FrontsAndRivals.UI
             _rebuild = true;
         }
 
+        private static readonly System.Text.RegularExpressions.Regex Unfilled = new System.Text.RegularExpressions.Regex(
+            @"\{[a-zA-Z_]+\}|\b(office|main|attack|world|spawn|data|ui|perk|list)\.[a-z][A-Za-z.]*[A-Za-z]\b");
+
+        /// <summary>Dev test: builds every page without showing it, and reports any that fails or still has a {gap} or a
+        /// line's key in its text. Nothing is chosen or changed. Returns how many pages were built.</summary>
+        public int TestPages(Action<string> problem)
+        {
+            Close();
+            Section was = _section;
+            int pages = 1;
+            try
+            {
+                try { BuildSections(); Look(_sections, "top level", problem); } catch (Exception ex) { problem("top level: " + ex.GetType().Name); }
+                foreach (Section s in Enum.GetValues(typeof(Section)))
+                {
+                    _section = s;
+                    pages++;
+                    try { BuildList(true); Look(_list, s.ToString(), problem); } catch (Exception ex) { problem(s + ": " + ex.GetType().Name); continue; }
+                    for (int i = 0; i < _listKeys.Count; i++)
+                    {
+                        if (_listKeys[i] == null) continue;
+                        pages++;
+                        try { _list.SelectedIndex = i; BuildDetail(); Look(_detail, s + " row " + (i + 1), problem); }
+                        catch (Exception ex) { problem(s + " row " + (i + 1) + ": " + ex.GetType().Name); }
+                    }
+                }
+            }
+            finally { _section = was; _sections.Clear(); _list.Clear(); _listKeys.Clear(); _detail.Clear(); }
+            return pages;
+        }
+
+        private static void Look(NativeMenu m, string where, Action<string> problem)
+        {
+            foreach (NativeItem item in m.Items)
+                foreach (string text in new[] { item.Title, item.Description, item.AltTitle })
+                    if (!string.IsNullOrEmpty(text) && Unfilled.IsMatch(text)) problem(where + ": " + text);
+        }
+
         private void Safe(string where, Action build)
         {
             try { build(); }
