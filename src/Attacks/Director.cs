@@ -326,6 +326,7 @@ namespace FrontsAndRivals.Attacks
         private void Report(Empire e, AttackState a, FrontDef front, CrewDef crew, CrewMember leader, Rules.Attacks.Outcome o, bool wasThere)
         {
             Random rng = _rng();
+            _notifier.AttackOver();
             string guardName = Lang.T("attack.yourPeople");
             foreach (GuardState g in e.State.Guards) if (g.Front == a.Front && g.Status != GuardStatus.Dead) { guardName = g.ShortName; break; }
             var tokens = Tokens(crew, front, leader, guardName);

@@ -96,6 +96,9 @@ namespace FrontsAndRivals.UI
                            _settings(), Game.GameTime);
         }
 
+        /// <summary>The attack is over: what was still waiting to warn you about it is dropped (it stays under Messages).</summary>
+        public void AttackOver() { _queue.AttackOver(); }
+
         /// <summary>Plain feed message right now, with a stock contact picture. Use for replies to the player's own actions.</summary>
         public static void Post(string picture, string sender, string subject, string message)
         {

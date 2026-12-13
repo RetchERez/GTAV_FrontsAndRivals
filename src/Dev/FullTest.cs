@@ -103,7 +103,7 @@ namespace FrontsAndRivals.Dev
 
         private void StartFull()
         {
-            _stages.Clear(); _notes.Clear();
+            _stages.Clear(); _notes.Clear(); _nextPicture = null;
             _stageNo = -1; _pictures = 0; _peakPeds = _peakVehicles = 0; _pictureTrouble = null;
             _errorsBefore = Log.Errors;
             _before = Signature(_h.Empire().State);
@@ -222,6 +222,7 @@ namespace FrontsAndRivals.Dev
             AddMessages();
             AddGuards();
             AddPerks();
+            AddOutfits();
             AddPeople();
             AddRivals();
 
@@ -345,7 +346,7 @@ namespace FrontsAndRivals.Dev
                 int n = _h.Streamer.GuardPedsAt(wash.Id).Count;
                 if (n < 2 || InStage < 4000) return false;
                 Result(true, "Guards: " + n + " of yours stand at the " + wash.ShortName);
-                Picture("your guards");
+                PictureOf(_h.Streamer.GuardPedsAt(wash.Id)[0].Value, "your guards");
                 return true;
             });
             Add("Guns and vests", 20, () =>
@@ -373,9 +374,112 @@ namespace FrontsAndRivals.Dev
             {
                 if (InStage < 9000) return false;
                 Result(_h.Streamer.GuardPedsAt(wash.Id).Count > 0, "Guards: still at their posts after a new crew colour and style");
-                Picture("your guards in a new colour and style");
+                PictureOf(_h.Streamer.GuardPedsAt(wash.Id).Select(g => g.Value).FirstOrDefault(), "your guards in a new colour and style");
                 return true;
             });
+        }
+
+        // ---------------------------------------------------------------- outfits
+
+        /// <summary>Every outfit, four to a picture in daylight, then the women's blazer with each shirt that could go under
+        /// it. Clothes poking through each other can only be seen, not tested.</summary>
+        private void AddOutfits()
+        {
+            if (!Wardrobe.Enabled) return;
+            var people = new List<KeyValuePair<string, Dressing>>();
+            foreach (var style in Wardrobe.Data.Styles)
+                foreach (OutfitLook look in style.Value)
+                {
+                    Dressing d = null;
+                    foreach (string colour in new[] { "blue", "red", "black", "white", "green", "forest", "orange" })
+                        for (int seed = 0; seed < 120 && d == null; seed++)
+                        {
+                            Dressing t = OutfitRules.Choose(Wardrobe.Data, style.Key, colour, 9000 + seed * 7, look.Gender == "f", false, true);
+                            if (t == null) break;
+                            if (t.Look == look) d = t;
+                        }
+                    if (d != null) people.Add(new KeyValuePair<string, Dressing>(style.Key.Replace("player_", "") + " " + look.Gender + Top(look), d));
+                }
+            foreach (int under in new[] { 38, 39, 24, 34, 40, 41, 64, 65, 66, 67, 101, 216, 217, 9, 23, 25 })
+            {
+                Dressing d = OutfitRules.Choose(Wardrobe.Data, Owners.Velvet, CrewColors.ForCrew(Owners.Velvet), 77, true);
+                if (d == null) break;
+                d.Under = new OutfitPiece { Drawable = under, Texture = 0 };
+                people.Add(new KeyValuePair<string, Dressing>("blazer " + under, d));
+            }
+
+            const int Row = 4;
+            int at = 0;
+            var row = new List<Ped>();
+            Camera cam = null;
+            Action clear = () => { foreach (Ped p in row) _h.Registry.Despawn(p); row.Clear(); };
+            Add("Every outfit", 150, () =>
+            {
+                Ped me = Game.Player.Character;
+                Function.Call(Hash.SET_CLOCK_TIME, 12, 0, 0);
+                me.Position = new Vector3(-1336f, -3044f, 13.9f); // the airport: flat, open and empty
+                me.Heading = 60f;
+                _undo.Add(() =>
+                {
+                    clear();
+                    GTA.World.RenderingCamera = null;
+                    if (cam != null) cam.Delete();
+                    cam = null;
+                });
+            }, () =>
+            {
+                if (InStage < 4000) return false;
+                Ped me = Game.Player.Character;
+                if (row.Count > 0)
+                {
+                    if (Game.GameTime - _mark < 1400) return false; // clothes take a moment to stream in
+                    Picture("outfits " + string.Join(", ", people.Skip(at).Take(Row).Select(p => p.Key).ToArray()));
+                    clear();
+                    at += Row;
+                }
+                if (at >= people.Count) { Result(true, "Outfits: " + people.Count + " looks put on (look at the pictures)"); return true; }
+                Vector3 mid = me.Position + me.ForwardVector * 8f;
+                if (cam == null)
+                {
+                    cam = GTA.World.CreateCamera(mid - me.ForwardVector * 3.3f + new Vector3(0f, 0f, 0.15f), Vector3.Zero, 40f);
+                    cam.PointAt(mid);
+                    GTA.World.RenderingCamera = cam;
+                }
+                int k = 0;
+                foreach (var p in people.Skip(at).Take(Row))
+                {
+                    Ped ped = GTA.World.CreatePed(Wardrobe.ModelOf(p.Value), mid + me.RightVector * ((k++ - 1.5f) * 0.95f) - new Vector3(0f, 0f, 1f), me.Heading + 180f);
+                    if (ped == null) continue;
+                    ped.RelationshipGroup = Factions.Staff;
+                    _h.Registry.Track(ped);
+                    Wardrobe.Apply(ped, p.Value);
+                    ped.IsInvincible = true;
+                    ped.BlockPermanentEvents = true;
+                    ped.Task.StandStill(-1);
+                    row.Add(ped);
+                }
+                if (row.Count == 0) at += Row; // the models weren't ready: on to the next four
+                _mark = Game.GameTime;
+                return false;
+            });
+        }
+
+        private static string Top(OutfitLook look)
+        {
+            foreach (OutfitPart p in look.Parts) if (p.Component == 11) return p.Drawable.ToString();
+            return "";
+        }
+
+        private string _nextPicture;
+
+        /// <summary>Turns to someone, a little to the side so you aren't in the way, and takes the picture half a second
+        /// later, once the camera is there.</summary>
+        private void PictureOf(Ped who, string name)
+        {
+            if (who == null || !who.Exists()) { Picture(name); return; }
+            Face(who.Position);
+            GameplayCamera.RelativeHeading = 14f;
+            _nextPicture = name;
         }
 
         // ---------------------------------------------------------------- front perks
@@ -533,7 +637,7 @@ namespace FrontsAndRivals.Dev
                     _mark = 2;
                     return false;
                 }
-                if (_mark == 2) { Picture("the crew you called in"); _h.CrewCall.Dismiss(); _mark = 3; return false; }
+                if (_mark == 2) { PictureOf(GTA.World.GetNearbyPeds(Game.Player.Character, 80f).FirstOrDefault(p => !p.IsDead && _h.Registry.Owns(p) && Game.Player.Character.PedGroup.Contains(p)), "the crew you called in"); _h.CrewCall.Dismiss(); _mark = 3; return false; }
                 if (_h.CrewCall.Busy) return false;
                 Result(true, "Call in the Crew: sent home, they leave");
                 return true;

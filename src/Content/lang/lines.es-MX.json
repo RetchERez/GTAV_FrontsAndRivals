@@ -7,18 +7,18 @@
     "{crew} andan echando habladas sobre el {front}. Espera visitas."
   ],
   "taunt": [
-    "Ojalá tu gente del {front} ya se haya despedido. - {leader}",
-    "Bonito el {front}. Sería una lástima. - {leader}",
-    "Voy a ir yo mismo al {front}. Diles a tus guardias que corran. - {leader}",
-    "Deja las luces prendidas en el {front}. Me gusta ver a quién le doy. - {leader}"
+    "Ojalá tu gente del {front} ya se haya despedido.",
+    "Bonito el {front}. Sería una lástima.",
+    "Voy a ir yo mismo al {front}. Diles a tus guardias que corran.",
+    "Deja las luces prendidas en el {front}. Me gusta ver a quién le doy."
   ],
   "tauntAfterWin": [
-    "Gracias por el {front}, güey. - {leader}",
-    "El {front} se ve mejor con mi gente adentro. - {leader}"
+    "Gracias por el {front}, güey.",
+    "El {front} se ve mejor con mi gente adentro."
   ],
   "tauntAfterLoss": [
-    "Eso fue el calentamiento. - {leader}",
-    "Tuviste suerte en el {front}. La suerte se acaba. - {leader}"
+    "Eso fue el calentamiento.",
+    "Tuviste suerte en el {front}. La suerte se acaba."
   ],
   "heldClean": [
     "{crew} fueron por el {front}, vieron a {guard} y los demás, y se echaron atrás.",
@@ -54,9 +54,9 @@
     "Esa fue la última vez que {leader} se acercó al {front}."
   ],
   "nemesisReturns": [
-    "Tú {scar}. Yo me levanté. - {leader}",
-    "¿Te acuerdas de mí? Tú {scar}. Pronto me toca. - {leader}",
-    "Cada vez que llueve me acuerdo de {front}. - {leader}"
+    "Tú {scar}. Yo me levanté.",
+    "¿Te acuerdas de mí? Tú {scar}. Pronto me toca.",
+    "Cada vez que llueve me acuerdo de {front}."
   ],
   "promotion": [
     "{guard_new} salió con vida de {front}. {crew} lo hicieron teniente.",

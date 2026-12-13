@@ -7,18 +7,18 @@
     "Ekipa {crew} dużo gada o lokalu {front}. Spodziewaj się gości."
   ],
   "taunt": [
-    "Mam nadzieję, że twoi ludzie w lokalu {front} zdążyli się pożegnać. - {leader}",
-    "Ładny lokalik ten {front}. Szkoda by było. - {leader}",
-    "Sam przyjdę do lokalu {front}. Powiedz swoim strażnikom, żeby wiali. - {leader}",
-    "Zostaw zapalone światło w lokalu {front}. Lubię widzieć, w kogo walę. - {leader}"
+    "Mam nadzieję, że twoi ludzie w lokalu {front} zdążyli się pożegnać.",
+    "Ładny lokalik ten {front}. Szkoda by było.",
+    "Sam przyjdę do lokalu {front}. Powiedz swoim strażnikom, żeby wiali.",
+    "Zostaw zapalone światło w lokalu {front}. Lubię widzieć, w kogo walę."
   ],
   "tauntAfterWin": [
-    "Dzięki za lokal {front}. - {leader}",
-    "Lokal {front} lepiej wygląda z moimi ludźmi. - {leader}"
+    "Dzięki za lokal {front}.",
+    "Lokal {front} lepiej wygląda z moimi ludźmi."
   ],
   "tauntAfterLoss": [
-    "To była rozgrzewka. - {leader}",
-    "Miałeś farta w lokalu {front}. Szczęście się kończy. - {leader}"
+    "To była rozgrzewka.",
+    "Miałeś farta w lokalu {front}. Szczęście się kończy."
   ],
   "heldClean": [
     "Ekipa {crew} przyszła po lokal {front}, zobaczyła, że pilnuje go {guard}, i odpuściła.",
@@ -54,9 +54,9 @@
     "To był ostatni raz, kiedy {leader} zbliżył się do lokalu {front}."
   ],
   "nemesisReturns": [
-    "{scar}. A ja wstałem. - {leader}",
-    "Pamiętasz mnie? {scar}. Teraz moja kolej. - {leader}",
-    "Każdy deszcz przypomina mi {front}. - {leader}"
+    "{scar}. A ja wstałem.",
+    "Pamiętasz mnie? {scar}. Teraz moja kolej.",
+    "Każdy deszcz przypomina mi {front}."
   ],
   "promotion": [
     "{guard_new} przeżył(a) akcję w lokalu {front}. Ekipa {crew} dała awans na porucznika.",

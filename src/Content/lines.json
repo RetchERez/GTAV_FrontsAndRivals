@@ -7,18 +7,18 @@
     "{crew} are talking big about the {front}. Expect company."
   ],
   "taunt": [
-    "Hope your people at the {front} said goodbye. - {leader}",
-    "Nice little {front}. Be a shame. - {leader}",
-    "I'm coming to the {front} myself. Tell your guards to run. - {leader}",
-    "Keep the lights on at the {front}. I like to see who I'm hitting. - {leader}"
+    "Hope your people at the {front} said goodbye.",
+    "Nice little {front}. Be a shame.",
+    "I'm coming to the {front} myself. Tell your guards to run.",
+    "Keep the lights on at the {front}. I like to see who I'm hitting."
   ],
   "tauntAfterWin": [
-    "Thanks for the {front}. - {leader}",
-    "The {front} looks better with my people on it. - {leader}"
+    "Thanks for the {front}.",
+    "The {front} looks better with my people on it."
   ],
   "tauntAfterLoss": [
-    "That was a warm-up. - {leader}",
-    "You got lucky at the {front}. Luck runs out. - {leader}"
+    "That was a warm-up.",
+    "You got lucky at the {front}. Luck runs out."
   ],
   "heldClean": [
     "{crew} came for the {front}, saw {guard} and the others, and backed off.",
@@ -54,9 +54,9 @@
     "That was the last time {leader} came near the {front}."
   ],
   "nemesisReturns": [
-    "You {scar}. I got back up. - {leader}",
-    "Remember me? You {scar}. My turn soon. - {leader}",
-    "Still feel the {front} every time it rains. - {leader}"
+    "You {scar}. I got back up.",
+    "Remember me? You {scar}. My turn soon.",
+    "Still feel the {front} every time it rains."
   ],
   "promotion": [
     "{guard_new} walked away from the {front}. {crew} made them a lieutenant.",

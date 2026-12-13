@@ -54,9 +54,9 @@
     "Die Front {front} ist weg. {leader} hat jetzt eigene Leute an der Tür."
   ],
   "nemesisReturns": [
-    "Du {scar}. Ich bin wieder aufgestanden. - {leader}",
-    "Weißt du noch? Du {scar}. Bald bin ich dran. - {leader}",
-    "Bei jedem Regen denk ich an {front}. - {leader}"
+    "Du {scar}. Ich bin wieder aufgestanden.",
+    "Weißt du noch? Du {scar}. Bald bin ich dran.",
+    "Bei jedem Regen denk ich an {front}."
   ],
   "newBoss": [
     "{leader} führt jetzt {crew}. Die wollen sich beweisen."
@@ -69,18 +69,18 @@
     "{crew} sind wieder da, unter {leader}. Kleiner, hungriger."
   ],
   "taunt": [
-    "Hoffe, deine Leute bei der Front {front} haben sich verabschiedet. - {leader}",
-    "Nette kleine Front, {front}. Wär doch schade. - {leader}",
-    "Ich komm selbst zur Front {front}. Sag deinen Wachen, sie sollen rennen. - {leader}",
-    "Lass das Licht an bei der Front {front}. Ich seh gern, wen ich erwische. - {leader}"
+    "Hoffe, deine Leute bei der Front {front} haben sich verabschiedet.",
+    "Nette kleine Front, {front}. Wär doch schade.",
+    "Ich komm selbst zur Front {front}. Sag deinen Wachen, sie sollen rennen.",
+    "Lass das Licht an bei der Front {front}. Ich seh gern, wen ich erwische."
   ],
   "tauntAfterLoss": [
-    "Das war nur zum Aufwärmen. - {leader}",
-    "Bei der Front {front} hattest du Glück. Glück geht zu Ende. - {leader}"
+    "Das war nur zum Aufwärmen.",
+    "Bei der Front {front} hattest du Glück. Glück geht zu Ende."
   ],
   "tauntAfterWin": [
-    "Danke für die Front {front}. - {leader}",
-    "Die Front {front} sieht mit meinen Leuten drauf besser aus. - {leader}"
+    "Danke für die Front {front}.",
+    "Die Front {front} sieht mit meinen Leuten drauf besser aus."
   ],
   "turfGrab": [
     "{crew} haben sich letzte Nacht die Front {front} in {area} geschnappt. Keiner hat sie aufgehalten.",

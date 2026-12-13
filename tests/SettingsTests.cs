@@ -68,7 +68,16 @@ static class SettingsTests
         T.True("...never split inside a colour code", pieces.TrueForAll(x => (x.Length - x.Replace("~", "").Length) % 2 == 0));
         var night = new[] { "Fronts brought in ~g~$12,500~s~, wages ~g~$2,500~s~, net ~g~$10,000~s~.", new string('a', 70), new string('b', 60), "Short one." };
         string fit = NotifyQueue.Fit(night, 1, NotifyQueue.ReportWidth, "More.");
-        T.True("The midnight report stays short and says where the rest is", fit.StartsWith(night[0] + " " + night[1]) && !fit.Contains("bbb") && fit.EndsWith("Short one. More.") && NotifyQueue.Width(fit) <= 170);
+        T.True("The midnight report stays short and says where the rest is", fit.StartsWith(night[0] + " " + night[1]) && !fit.Contains("bbb") && fit.EndsWith("Short one. More.") && NotifyQueue.Width(fit) <= NotifyQueue.ReportWidth);
+        var late = new NotifyQueue();
+        var ns = new NoteSettings { MinSecondsBetween = 30 };
+        late.MarkSent(0);
+        late.Enqueue(new Note { Kind = NoteKind.AttackResult, Message = "held" }, ns, 1000);
+        late.Enqueue(new Note { Kind = NoteKind.AttackWarning, Message = "attack" }, ns, 1000);
+        late.Enqueue(new Note { Kind = NoteKind.Taunt, Message = "I'm coming" }, ns, 1000);
+        T.True("An attack warning doesn't wait out the gap between messages", late.Next(ns, 2000) == null && late.Next(ns, 3000) != null);
+        late.AttackOver();
+        T.True("Once the attack is over its warning and threats are dropped", late.Count <= 1);
         T.Equal("A quiet night is sent whole", NotifyQueue.Fit(new[] { "One.", "Two." }, 1, 160, "More."), "One. Two.");
         T.Equal("Long lists of names end in a number", NotifyQueue.Names(new[] { "A", "B", "C", "D", "E" }, ", ") + "|" + NotifyQueue.Names(new[] { "A", "B", "C" }, ", "), "A, B +3|A, B, C");
         T.True("A short alert is one piece", NotifyQueue.Pieces("Waypoint set.", 99, 10).Count == 1);

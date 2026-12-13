@@ -45,6 +45,7 @@ namespace FrontsAndRivals.Core
     {
         public const int MaxQueued = 12;
         public const long StaleLowMs = 5 * 60000;
+        public const int WarningGapSeconds = 3;
 
         private readonly List<Note> _queue = new List<Note>();
         private long _lastSent = long.MinValue / 2;
@@ -109,7 +110,9 @@ namespace FrontsAndRivals.Core
             for (int i = _queue.Count - 1; i >= 0; i--)
                 if (Priority(_queue[i].Kind) == 2 && nowMs - _queue[i].QueuedAt > StaleLowMs) _queue.RemoveAt(i);
             if (_queue.Count == 0) return null;
-            if (nowMs - _lastSent < Math.Max(0, s.MinSecondsBetween) * 1000L) return null;
+            // An attack's clock is already running: its warning only waits a moment, whatever came just before it.
+            int gap = _queue.Exists(n0 => n0.Kind == NoteKind.AttackWarning) ? Math.Min(WarningGapSeconds, s.MinSecondsBetween) : s.MinSecondsBetween;
+            if (nowMs - _lastSent < Math.Max(0, gap) * 1000L) return null;
 
             int best = 0;
             for (int i = 1; i < _queue.Count; i++)
@@ -128,9 +131,13 @@ namespace FrontsAndRivals.Core
 
         public void Clear() { _queue.Clear(); }
 
+        /// <summary>An attack is over: its warning and the leader's threats still waiting would come too late.</summary>
+        public void AttackOver() { _queue.RemoveAll(n => n.Kind == NoteKind.AttackWarning || n.Kind == NoteKind.Taunt); }
+
         /// <summary>How long a pop-up may get, as it looks on screen: about one of the game's 99-character text slots for a
-        /// normal message, a bit over one and a half for the midnight report.</summary>
-        public const int NormalWidth = 99, ReportWidth = 160;
+        /// normal message. The box itself shows six lines of about 27 letters and cuts the rest off with "...", so the midnight
+        /// report stays under that with its last line counted in.</summary>
+        public const int NormalWidth = 99, ReportWidth = 145;
 
         /// <summary>How wide a text looks: no colour codes, a controller icon as two letters, Asian letters double.</summary>
         public static int Width(string text)
@@ -146,7 +153,9 @@ namespace FrontsAndRivals.Core
         public static string Fit(System.Collections.Generic.IList<string> sentences, int always, int width, string more)
         {
             var kept = new System.Collections.Generic.List<string>();
-            int used = 0;
+            int used = 0, all = 0;
+            foreach (string s in sentences) all += Width(s) + 1;
+            if (all > width) width -= Width(more) + 1; // room for the last line
             bool cut = false;
             for (int i = 0; i < sentences.Count; i++)
             {

@@ -426,7 +426,7 @@ namespace FrontsAndRivals.UI
             _sectionKeys.Clear();
             // What to do next, always first, like the game's objective text. Selecting it goes straight there.
             Empire.Hint next = e.NextStep(_config.Raids, Hour());
-            NativeItem step = Row("~y~" + next.Title + "~s~", Lang.T("office.nextStep.desc", "text", next.Text), "");
+            NativeItem step = Row("~h~" + next.Title + "~h~", Lang.T("office.nextStep.desc", "text", next.Text), "");
             Section? goes = next.FrontId != null ? (Section?)null
                 : next.Kind == "hire" ? Section.Hire : next.Kind == "arm" ? Section.Fronts
                 : next.Kind == "post" ? Section.Guards : (Section?)Section.Fronts;

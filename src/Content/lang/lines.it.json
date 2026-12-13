@@ -7,18 +7,18 @@
     "La banda {crew} fa la grossa sull'attività {front}. Aspettati visite."
   ],
   "taunt": [
-    "Spero che i tuoi all'attività {front} abbiano salutato tutti. - {leader}",
-    "Bella l'attività {front}. Sarebbe un peccato. - {leader}",
-    "Vengo all'attività {front} di persona. Di' alle tue guardie di scappare. - {leader}",
-    "Tieni le luci accese all'attività {front}. Mi piace vedere chi colpisco. - {leader}"
+    "Spero che i tuoi all'attività {front} abbiano salutato tutti.",
+    "Bella l'attività {front}. Sarebbe un peccato.",
+    "Vengo all'attività {front} di persona. Di' alle tue guardie di scappare.",
+    "Tieni le luci accese all'attività {front}. Mi piace vedere chi colpisco."
   ],
   "tauntAfterWin": [
-    "Grazie per l'attività {front}. - {leader}",
-    "L'attività {front} sta meglio con la mia gente dentro. - {leader}"
+    "Grazie per l'attività {front}.",
+    "L'attività {front} sta meglio con la mia gente dentro."
   ],
   "tauntAfterLoss": [
-    "Era solo il riscaldamento. - {leader}",
-    "All'attività {front} ti è andata bene. La fortuna finisce. - {leader}"
+    "Era solo il riscaldamento.",
+    "All'attività {front} ti è andata bene. La fortuna finisce."
   ],
   "heldClean": [
     "La banda {crew} puntava all'attività {front}, ha visto {guard} e gli altri e si è ritirata.",
@@ -54,9 +54,9 @@
     "È stata l'ultima volta che {leader} si è avvicinato all'attività {front}."
   ],
   "nemesisReturns": [
-    "Ehi, {scar}. Mi sono rialzato. - {leader}",
-    "Ti ricordi di me? Già, {scar}. Presto tocca a me. - {leader}",
-    "Ogni volta che piove sento ancora {front}. - {leader}"
+    "Ehi, {scar}. Mi sono rialzato.",
+    "Ti ricordi di me? Già, {scar}. Presto tocca a me.",
+    "Ogni volta che piove sento ancora {front}."
   ],
   "promotion": [
     "{guard_new} è uscito vivo dall'attività {front}. La banda {crew} l'ha fatto luogotenente.",

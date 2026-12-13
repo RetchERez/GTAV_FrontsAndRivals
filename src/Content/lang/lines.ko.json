@@ -7,18 +7,18 @@
     "{crew} 놈들이 {front} 얘기로 큰소리치고 있어. 손님 올 거야."
   ],
   "taunt": [
-    "{front}에 있는 네 애들, 작별 인사는 했길 바란다. - {leader}",
-    "{front}, 아담하고 좋네. 아깝게 됐어. - {leader}",
-    "{front}에 내가 직접 간다. 경비들한테 도망치라고 해. - {leader}",
-    "{front}에 불은 켜 둬. 누굴 치는지 보고 싶거든. - {leader}"
+    "{front}에 있는 네 애들, 작별 인사는 했길 바란다.",
+    "{front}, 아담하고 좋네. 아깝게 됐어.",
+    "{front}에 내가 직접 간다. 경비들한테 도망치라고 해.",
+    "{front}에 불은 켜 둬. 누굴 치는지 보고 싶거든."
   ],
   "tauntAfterWin": [
-    "{front} 고맙다. - {leader}",
-    "{front}엔 우리 애들이 있는 게 더 어울려. - {leader}"
+    "{front} 고맙다.",
+    "{front}엔 우리 애들이 있는 게 더 어울려."
   ],
   "tauntAfterLoss": [
-    "그건 몸풀기였어. - {leader}",
-    "{front}에선 운이 좋았지. 운은 떨어지게 돼 있어. - {leader}"
+    "그건 몸풀기였어.",
+    "{front}에선 운이 좋았지. 운은 떨어지게 돼 있어."
   ],
   "heldClean": [
     "{crew} 놈들이 {front}에 왔다가 {guard} 일행을 보고 물러났어.",
@@ -54,9 +54,9 @@
     "{leader}이(가) {front} 근처에 온 건 그게 마지막이었어."
   ],
   "nemesisReturns": [
-    "넌 {scar}. 난 다시 일어났고. - {leader}",
-    "나 기억해? 넌 {scar}. 곧 내 차례다. - {leader}",
-    "비만 오면 아직도 {front} 생각이 나. - {leader}"
+    "넌 {scar}. 난 다시 일어났고.",
+    "나 기억해? 넌 {scar}. 곧 내 차례다.",
+    "비만 오면 아직도 {front} 생각이 나."
   ],
   "promotion": [
     "{guard_new}이(가) {front}에서 살아 나왔어. {crew} 놈들이 간부로 올렸대.",

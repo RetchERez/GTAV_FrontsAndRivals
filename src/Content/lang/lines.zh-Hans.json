@@ -54,9 +54,9 @@
     "{front}没了。{leader}已经派自己的人看门了。"
   ],
   "nemesisReturns": [
-    "你{scar}。我又爬起来了。 - {leader}",
-    "还记得我吗？你{scar}。很快就轮到我了。 - {leader}",
-    "每次下雨，我都还能感觉到{front}。 - {leader}"
+    "你{scar}。我又爬起来了。",
+    "还记得我吗？你{scar}。很快就轮到我了。",
+    "每次下雨，我都还能感觉到{front}。"
   ],
   "newBoss": [
     "现在{crew}归{leader}管了。他们会想证明点什么。"
@@ -69,18 +69,18 @@
     "{crew}在{leader}手下又重新拉起来了。人少了，但更饿了。"
   ],
   "taunt": [
-    "希望你在{front}的人已经道过别了。 - {leader}",
-    "{front}挺不错的。毁了就可惜了。 - {leader}",
-    "我要亲自去{front}。叫你的守卫快跑。 - {leader}",
-    "{front}的灯别关。我喜欢看清楚我打的是谁。 - {leader}"
+    "希望你在{front}的人已经道过别了。",
+    "{front}挺不错的。毁了就可惜了。",
+    "我要亲自去{front}。叫你的守卫快跑。",
+    "{front}的灯别关。我喜欢看清楚我打的是谁。"
   ],
   "tauntAfterLoss": [
-    "那只是热身。 - {leader}",
-    "你在{front}是走运了。运气总会用完的。 - {leader}"
+    "那只是热身。",
+    "你在{front}是走运了。运气总会用完的。"
   ],
   "tauntAfterWin": [
-    "谢了，{front}我收下了。 - {leader}",
-    "{front}换上我的人，看着顺眼多了。 - {leader}"
+    "谢了，{front}我收下了。",
+    "{front}换上我的人，看着顺眼多了。"
   ],
   "turfGrab": [
     "{crew}昨晚占了{area}的{front}。没人拦他们。",

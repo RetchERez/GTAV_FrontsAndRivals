@@ -7,18 +7,18 @@
     "{crew} estão falando grosso sobre o {front}. Pode esperar visita."
   ],
   "taunt": [
-    "Espero que seu pessoal no {front} já tenha se despedido. - {leader}",
-    "Que bonitinho esse {front}. Seria uma pena. - {leader}",
-    "Eu mesmo vou no {front}. Fala pros seus guardas correrem. - {leader}",
-    "Deixa as luzes acesas no {front}. Gosto de ver em quem eu tô atirando. - {leader}"
+    "Espero que seu pessoal no {front} já tenha se despedido.",
+    "Que bonitinho esse {front}. Seria uma pena.",
+    "Eu mesmo vou no {front}. Fala pros seus guardas correrem.",
+    "Deixa as luzes acesas no {front}. Gosto de ver em quem eu tô atirando."
   ],
   "tauntAfterWin": [
-    "Valeu pelo {front}, mano. - {leader}",
-    "O {front} fica melhor com o meu pessoal. - {leader}"
+    "Valeu pelo {front}, mano.",
+    "O {front} fica melhor com o meu pessoal."
   ],
   "tauntAfterLoss": [
-    "Aquilo foi só o aquecimento. - {leader}",
-    "Você teve sorte no {front}. Sorte acaba. - {leader}"
+    "Aquilo foi só o aquecimento.",
+    "Você teve sorte no {front}. Sorte acaba."
   ],
   "heldClean": [
     "{crew} foram atrás do {front}, viram {guard} e os outros, e recuaram.",
@@ -54,9 +54,9 @@
     "Foi a última vez que {leader} chegou perto do {front}."
   ],
   "nemesisReturns": [
-    "Você {scar}. Eu levantei. - {leader}",
-    "Lembra de mim? Você {scar}. Logo é a minha vez. - {leader}",
-    "Ainda lembro de {front} toda vez que chove. - {leader}"
+    "Você {scar}. Eu levantei.",
+    "Lembra de mim? Você {scar}. Logo é a minha vez.",
+    "Ainda lembro de {front} toda vez que chove."
   ],
   "promotion": [
     "{guard_new} saiu vivo do {front}. {crew} fizeram dele um tenente.",

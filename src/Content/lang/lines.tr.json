@@ -7,18 +7,18 @@
     "{crew} çetesi {front} hakkında büyük konuşuyor. Misafir bekle."
   ],
   "taunt": [
-    "Umarım {front} işletmesindeki adamların vedalaşmıştır. - {leader}",
-    "Güzel mekân şu {front}. Yazık olur. - {leader}",
-    "{front} işletmesine bizzat geliyorum. Korumalarına kaçmalarını söyle. - {leader}",
-    "{front} işletmesinde ışıkları açık bırak. Kime vurduğumu görmek isterim. - {leader}"
+    "Umarım {front} işletmesindeki adamların vedalaşmıştır.",
+    "Güzel mekân şu {front}. Yazık olur.",
+    "{front} işletmesine bizzat geliyorum. Korumalarına kaçmalarını söyle.",
+    "{front} işletmesinde ışıkları açık bırak. Kime vurduğumu görmek isterim."
   ],
   "tauntAfterWin": [
-    "{front} için sağ ol. - {leader}",
-    "{front} benim adamlarımla daha iyi duruyor. - {leader}"
+    "{front} için sağ ol.",
+    "{front} benim adamlarımla daha iyi duruyor."
   ],
   "tauntAfterLoss": [
-    "O sadece ısınmaydı. - {leader}",
-    "{front} işletmesinde şansın yaver gitti. Şans biter. - {leader}"
+    "O sadece ısınmaydı.",
+    "{front} işletmesinde şansın yaver gitti. Şans biter."
   ],
   "heldClean": [
     "{crew} çetesi {front} için geldi, {guard} ve diğerlerini görünce geri çekildi.",
@@ -54,9 +54,9 @@
     "{leader} son kez {front} işletmesine yaklaştı."
   ],
   "nemesisReturns": [
-    "Hani {scar}. Ben yine ayağa kalktım. - {leader}",
-    "Hatırladın mı beni? Hani {scar}. Sıra yakında bende. - {leader}",
-    "Her yağmur yağdığında {front} hâlâ aklıma geliyor. - {leader}"
+    "Hani {scar}. Ben yine ayağa kalktım.",
+    "Hatırladın mı beni? Hani {scar}. Sıra yakında bende.",
+    "Her yağmur yağdığında {front} hâlâ aklıma geliyor."
   ],
   "promotion": [
     "{guard_new}, {front} işletmesinden sağ çıktı. {crew} çetesi onu sağ kol yaptı.",
