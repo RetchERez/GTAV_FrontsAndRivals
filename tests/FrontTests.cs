@@ -9,6 +9,9 @@ using FrontsAndRivals.Spawn;
 
 static class FrontTests
 {
+    static int Top(Dressing x) { return x.Look.Parts.First(p => p.Component == 11).Drawable; }
+    static string Clothes(Dressing x) { return Top(x) + "/" + (x.Legs != null ? x.Legs.Drawable + ":" + x.Legs.Texture : "-") + "/" + (x.Shoes != null ? x.Shoes.Drawable + ":" + x.Shoes.Texture : "-"); }
+
     static readonly string RepoContent = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", "..", "src", "Content"));
 
     static void WorkerAndNameTests()
@@ -385,7 +388,7 @@ static class FrontTests
             T.True("Biker hangouts ride 2-seat bikes; Call in the Crew sends 4+ seat trucks",
                 CrewRides.HangoutFor("Biker").All(m => CrewRides.KnownSeats(m) == 2) && CrewRides.CallFor("Biker").All(m => CrewRides.KnownSeats(m) >= 4));
             T.True("Club Call in the Crew only uses 4-seat cars", CrewRides.CallFor("Club").All(m => CrewRides.KnownSeats(m) >= 4));
-            T.True("Mixed pools combine all styles", CrewRides.HangoutFor("Mixed").Count > CrewRides.HangoutFor("Street").Count && CrewRides.CallFor("Mixed").All(m => CrewRides.KnownSeats(m) >= 4));
+            T.True("Several styles combine their rides", CrewRides.HangoutPool(CrewColors.Styles, null).Count > CrewRides.HangoutFor("Street").Count && CrewRides.CallPool(CrewColors.Styles, null).All(m => CrewRides.KnownSeats(m) >= 4));
 
             // Turncoats
             var ts = SaveService.NewEmpire();
@@ -473,32 +476,38 @@ static class FrontTests
                 && PerkRules.OnCooldown(10000, 5000, true) && !PerkRules.OnCooldown(10000 + PerkRules.CooldownMs, 10000, true)
                 && !PerkRules.OnCooldown(1000, 5000, true) && !PerkRules.OnCooldown(1000, 0, false));
             T.True("Wash/repair/health perks only trigger when needed",
-                PerkRules.NeedsWash(true, true, 3f) && !PerkRules.NeedsWash(true, false, 3f) && !PerkRules.NeedsWash(true, true, 0f)
-                && PerkRules.NeedsRepairOrWash(true, true, true, 1000f, 1000f, 0f) && !PerkRules.NeedsRepairOrWash(true, true, false, 1000f, 1000f, 0f)
+                PerkRules.NeedsWash(true, true, 6f) && !PerkRules.NeedsWash(true, true, 1f) && !PerkRules.NeedsHealth(true, 195, 200) && !PerkRules.NeedsAmmo(true, true, 240, 250) && !PerkRules.NeedsWash(true, false, 3f) && !PerkRules.NeedsWash(true, true, 0f)
+                && PerkRules.NeedsRepairOrWash(true, true, 800f, 1000f, 0f) && !PerkRules.NeedsRepairOrWash(true, true, 990f, 1000f, 0f)
                 && PerkRules.NeedsHealth(true, 150, 200) && !PerkRules.NeedsHealth(true, 200, 200));
-
-            // Natural GTA V ambient voices
-            string[] voiceStyles = { "CK", "IR", "VS", "player_street", "player_smart", "player_biker", "player_club", "player_tactical", "player_mixed" };
-            T.True("Every crew and player style maps both genders to verified gang-neutral GTA V voices",
-                voiceStyles.All(st => !string.IsNullOrEmpty(VoiceRules.Pick(st, false, 7)) && !string.IsNullOrEmpty(VoiceRules.Pick(st, true, 7)))
-                && VoiceRules.Pick("player_street", false, 42) == VoiceRules.Pick("player_street", false, 42)
-                && Enumerable.Range(1, 30).Select(id => VoiceRules.Pick("CK", false, id)).Distinct().Count() >= 5
-                && !VoiceRules.Pick("CK", false, 1).Contains("FAM") && !VoiceRules.Pick("IR", false, 1).Contains("LOST"));
-            T.True("OutfitRules.Choose assigns a matching voice on every dressed ped",
-                !string.IsNullOrEmpty(OutfitRules.Choose(od, "CK", "forest", 10).Voice)
-                && !string.IsNullOrEmpty(OutfitRules.Choose(od, "player_tactical", "red", 11, false, false, false).Voice));
-            T.True("Voice cooldowns prevent overlap and recover from GameTime rollback",
-                VoiceRules.CanSpeak(50000, 0, false, 0, false, 12000, 3500)
-                && !VoiceRules.CanSpeak(52000, 0, false, 50000, true, 12000, 3500)
-                && !VoiceRules.CanSpeak(58000, 50000, true, 50000, true, 12000, 3500)
-                && VoiceRules.CanSpeak(65000, 50000, true, 50000, true, 12000, 3500)
-                && VoiceRules.CanSpeak(1000, 50000, true, 50000, true, 12000, 3500));
-            T.True("Every Bark maps to a verified speech name",
-                Enum.GetValues(typeof(Bark)).Cast<Bark>().All(b => !string.IsNullOrEmpty(VoiceRules.SpeechName(b))));
         }
         T.True("Vinewood Elite all wear the black long suit, the men with a shirt and tie, the women in a plain white shirt", Enumerable.Range(0, 200).All(i => { var x = OutfitRules.Choose(od, "VS", "blue", i); return x.Look.Uniform && x.Look.Under == (x.Female ? "plain" : "shirt"); }));
-        T.True("Your crew wears the uniform of your style when it comes in your colour, the nearest look otherwise", Enumerable.Range(0, 100).All(i => OutfitRules.Choose(od, "player_smart", "blue", i).Look.Uniform)
-            && Enumerable.Range(0, 100).All(i => { var x = OutfitRules.Choose(od, "player_smart", "black", i); return x != null && !x.Look.Uniform; }));
+        T.True("Matching always matches: one uniform per gender for every style in every colour, down to the trousers and shoes",
+            CrewColors.Styles.All(st => CrewColors.All.All(c => new[] { false, true }.All(f => Enumerable.Range(0, 40).Select(i => OutfitRules.Choose(od, CrewColors.StyleKey(st), c.Key, i, f, false, false))
+                .Select(x => x.Look.Uniform + "/" + Clothes(x)).Distinct().Count() == 1 && OutfitRules.Choose(od, CrewColors.StyleKey(st), c.Key, 1, f, false, false).Look.Uniform))));
+        {
+            var rival = new[] { "CK", "IR", "VS" }.SelectMany(r => od.Styles[r]).Select(l => l.Gender + string.Join(",", l.Parts.Select(p => p.Component + ":" + p.Drawable).OrderBy(x => x))).ToList();
+            T.True("Your crew never wears a rival crew's uniform, on any style", CrewColors.Styles.All(st => od.Styles[CrewColors.StyleKey(st)]
+                .All(l => !rival.Contains(l.Gender + string.Join(",", l.Parts.Select(p => p.Component + ":" + p.Drawable).OrderBy(x => x))))));
+            var four = new List<string> { "Street", "Smart", "Club", "Tactical" };
+            T.True("Varied with several styles reaches every look of each (no repeating pattern)", four.All(st => new[] { false, true }.All(f =>
+            {
+                string k = CrewColors.StyleKey(st);
+                int all = od.Styles[k].Count(l => l.Gender == (f ? "f" : "m"));
+                return Enumerable.Range(1, 400).Where(id => CrewColors.PickStyleForSeed(id, four, null) == st)
+                    .Select(id => OutfitRules.Choose(od, k, "burgundy", id * 977 + 13, f, false, true).Look).Distinct().Count() == all;
+            })));
+            T.True("Ticked styles are dealt out evenly", four.All(st => { int n = Enumerable.Range(1, 400).Count(id => CrewColors.PickStyleForSeed(id, four, null) == st); return n > 70 && n < 130; }));
+            T.True("On Varied every Lieutenant gets a top that shows the gold chain", new[] { false, true }.All(f => Enumerable.Range(0, 200).All(i =>
+                OutfitRules.Choose(od, "player_club", "teal", i, f, true, true).Extras.Any(e => e.Slot == "neck"))));
+            T.True("Matching uses the first ticked style only; Varied uses them all", CrewColors.StylesInUse(four, null, false).Count == 1 && CrewColors.StylesInUse(four, null, false)[0] == "Street" && CrewColors.StylesInUse(four, null, true).Count == 4);
+            T.True("The old Mixed style reads as Street, Smart and Biker", string.Join(",", CrewColors.EffectiveStyles(null, "Mixed")) == "Street,Smart,Biker"
+                && string.Join(",", CrewColors.EffectiveStyles(new List<string> { "Mixed", "Club" }, "Club")) == "Street,Smart,Biker,Club");
+            T.True("A swapped-in look for your crew is never a rival's", od.Styles["player_street"].All(l => { var o = OutfitRules.FindWhole(od, l.Gender == "f", "red", l, x => true);
+                return o != null && !od.Styles["CK"].Contains(o) && !od.Styles["IR"].Contains(o) && !od.Styles["VS"].Contains(o); }));
+            var lackU = OutfitData.Load(System.IO.Path.Combine(content.ContentDir, "outfits.json"));
+            foreach (var l in lackU.Styles["player_club"]) l.Uniform = false;
+            T.True("Should the game lack a uniform, Matching still puts everyone in one look", Enumerable.Range(0, 60).Select(i => Top(OutfitRules.Choose(lackU, "player_club", "red", i, false, false, false))).Distinct().Count() == 1);
+        }
         T.True("The same guard always looks the same", OutfitRules.Choose(od, "player_street", "red", 42).Hair == OutfitRules.Choose(od, "player_street", "red", 42).Hair);
         T.True("Morale: an attacker down to a quarter of his health runs, a healthy one stays", StreamRules.Hurt(100, 400) && !StreamRules.Hurt(150, 400) && !StreamRules.Hurt(0, 400));
         T.True("Morale: outnumbered two to one, the last few break and run", StreamRules.Rout(4, 2, true) && StreamRules.Rout(2, 1, true) && !StreamRules.Rout(3, 2, true));

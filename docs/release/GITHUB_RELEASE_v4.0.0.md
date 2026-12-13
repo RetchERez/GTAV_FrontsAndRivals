@@ -4,12 +4,12 @@ More styles and matching rides for your crew, distinct fighting styles for every
 
 ## Your crew's wardrobe & rides
 
-- Two new styles under Office > Settings > Crew Styles: Club (blazers, fitted shirts, bomber and varsity looks) and Tactical (combat tops and vests with crew-coloured beanies and trucker caps)
+- Two new styles under Office > Settings > Crew Styles: Club (short-sleeve and fitted shirts, cardigans, gilets and baseball jackets) and Tactical (black combat tops with a beanie or cap in your crew colour)
+- Your crew has uniforms of its own now, one per style and each in all 19 colours, instead of borrowing the rival crews' uniforms
 - Pick one or more styles at once, switch between Matching and Varied, or turn on Dress by Rank (Veterans in Tactical, Lieutenants in Club with gold extras) and Dress for the Front (Club at clubs, Tactical at the auto shop, depots and factories)
 - Promotions and front transfers re-dress spawned guards and bodyguards on the spot
 - Women's outfits now wear chains too, and crew hats cover all 19 crew colours
 - Hangout cars and Call in the Crew rides match your ticked styles, with 4-seat vehicles guaranteed when calling in backup
-- Natural GTA V ambient voices: guards, bodyguards, called-in crew and rival soldiers now speak using verified, gang-neutral Los Santos voices matching their gender and style (greetings, warnings, rally shouts and combat reactions)
 
 ## Rival crews
 
@@ -25,11 +25,11 @@ More styles and matching rides for your crew, distinct fighting styles for every
 ## Office & polish
 
 - Tidier Settings menu: difficulty, frequencies, live defenses, permanent death and front perks now sit under Settings > Gameplay
-- Send Crew Home lets you dismiss called-in backup early from Office > Guards, and the Office reports when a rival crew is cleared off its last front or when every front in Los Santos is yours
+- Send Crew Home lets you send called-in backup home early from Office > Guards, and the Office tells you when a rival crew is cleared off its last front, when every front in Los Santos is yours, or that it's closed if you try it during a mission
 - Fixed a bug where guards without nicknames showed their surname twice on the Guards list, and sorted guards cleanly (Bodyguards, Reserve, Posted, Injured)
 - Expanded Settings > How It Works with guides for Crew Styles & Rides, Front Perks, and Backup & Turncoats
 
-Balance checked with the balance simulator against 3.4 on every difficulty and play style: pace, income and defense win rates stay aligned while each crew feels distinct. All new text is in all 14 languages.
+Balance checked with the balance simulator against 3.4 on Relaxed, Normal and Brutal with six play styles: fronts held, income and defense win rates stay within a few percent while each crew feels distinct. All new text is in all 14 languages.
 
 ## Download
 

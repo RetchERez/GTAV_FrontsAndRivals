@@ -118,7 +118,6 @@ namespace FrontsAndRivals.Data
         public float BeardOpacity;
         public int Brows;                    // eyebrow style
         public float BrowsOpacity;
-        public string Voice;                 // verified GTA V ambient voice bank matching gender & style
     }
 
     public static class OutfitRules
@@ -240,20 +239,50 @@ namespace FrontsAndRivals.Data
             return worn;
         }
 
-        /// <summary>Another look of the same gender, in the colour, that passes the check (any style: the same colour
-        /// matters more than the style). Null if there's none.</summary>
+        /// <summary>Another look of the same gender, in the colour, that passes the check (any of the crew's
+        /// styles: the same colour matters more than the style, but your crew never gets a rival's). Null if there's none.</summary>
         public static OutfitLook FindWhole(OutfitData data, bool female, string colour, OutfitLook not, Func<OutfitLook, bool> whole)
         {
             if (data == null || data.Styles == null) return null;
             string g = female ? "f" : "m";
-            foreach (List<OutfitLook> looks in data.Styles.Values)
-                foreach (OutfitLook l in looks)
-                    if (l != not && l.Gender == g && l.Wears(colour) && whole(l)) return l;
+            bool yours = false; // is the look being replaced one of your crew's?
+            foreach (KeyValuePair<string, List<OutfitLook>> s in data.Styles) if (s.Key.StartsWith("player_") && s.Value.Contains(not)) yours = true;
+            foreach (KeyValuePair<string, List<OutfitLook>> s in data.Styles)
+                foreach (OutfitLook l in s.Value)
+                    if ((!yours || s.Key.StartsWith("player_")) && l != not && l.Gender == g && l.Wears(colour) && whole(l)) return l;
             return null;
         }
 
         private static uint Mix(int n) { return unchecked((uint)n * 2654435761u); }
         private static int Pick(int seed, int salt, int count) { return count <= 0 ? 0 : (int)(Mix(seed * 31 + salt) % (uint)count); }
+
+        /// <summary>A seed stirred until every bit counts. Pick's plain multiply keeps patterns in the low bits (odd and
+        /// even guard ids landed on different halves of a list), which made several styles together look alike.</summary>
+        public static uint Scatter(int seed)
+        {
+            unchecked
+            {
+                uint h = (uint)seed + 0x9E3779B9u;
+                h ^= h >> 16; h *= 0x85EBCA6Bu; h ^= h >> 13; h *= 0xC2B2AE35u; h ^= h >> 16;
+                return h;
+            }
+        }
+
+        /// <summary>Can this look show the leaders' gold chain? (It only goes on an open collar.)</summary>
+        private static bool TakesLeadChain(OutfitData data, OutfitLook look, bool female)
+        {
+            List<ExtraPiece> lead;
+            if (data.Extras == null || !data.Extras.TryGetValue("lead", out lead) || lead == null || look.Parts == null) return false;
+            foreach (ExtraPiece x in lead)
+            {
+                if (x.Slot != "neck") continue;
+                List<int> tops;
+                if (x.Tops == null) return true;
+                if (!x.Tops.TryGetValue(female ? "f" : "m", out tops) || tops == null) continue;
+                foreach (OutfitPart p in look.Parts) if (p.Component == 11 && tops.Contains(p.Drawable)) return true;
+            }
+            return false;
+        }
 
         /// <summary>True if this style has a guaranteed (chance >= 1, non-attack) hat prop in the given colour.</summary>
         public static bool HasColouredHat(OutfitData data, string style, bool female, string colour)
@@ -302,8 +331,15 @@ namespace FrontsAndRivals.Data
             foreach (OutfitLook l in looks) if (l.Gender == g && FitsColour(data, style, l, colour)) fits.Add(l);
             if (fits.Count == 0 && !female0.HasValue) { female = !female; g = female ? "f" : "m"; foreach (OutfitLook l in looks) if (l.Gender == g && FitsColour(data, style, l, colour)) fits.Add(l); }
             if (fits.Count == 0) return null; // nothing in this colour: never dress someone out of their colour
-            if (!varied && fits.Exists(l => l.Uniform)) fits.RemoveAll(l => !l.Uniform); // everyone in the same uniform unless Varied
-            OutfitLook look = fits[Pick(seed, 11, fits.Count)];
+            if (!varied)
+            {
+                // Matching: everyone in the same uniform. Should this game lack it in this colour, everyone wears the
+                // same next-best look instead, never a mix.
+                if (fits.Exists(l => l.Uniform)) fits.RemoveAll(l => !l.Uniform);
+                else fits.RemoveRange(1, fits.Count - 1);
+            }
+            else if (lead && fits.Exists(l => TakesLeadChain(data, l, female))) fits.RemoveAll(l => !TakesLeadChain(data, l, female));
+            OutfitLook look = fits[(int)(Scatter(seed) % (uint)fits.Count)];
 
             var d = new Dressing { Female = female, Look = look, Colour = colour };
             OutfitNeutral n = null;
@@ -331,7 +367,6 @@ namespace FrontsAndRivals.Data
             if (d.Extras.Exists(x => x.Slot == "hat") && data.HatHair != null && data.HatHair.TryGetValue(g, out shortHair) && shortHair.Count > 0)
                 d.Hair = shortHair[Pick(seed, 59, shortHair.Count)];
             Faces(d, female, seed, data.HairTints);
-            d.Voice = VoiceRules.Pick(style, female, seed);
             return d;
         }
 

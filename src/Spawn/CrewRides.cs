@@ -12,7 +12,7 @@ namespace FrontsAndRivals.Spawn
         public const string FallbackCallCar = "granger";
 
         private static readonly string[] StreetHangoutCars = { "emperor", "primo", "tornado", "manana", "buffalo" };
-        private static readonly string[] StreetCallCars = { "emperor", "primo", "primo2", "buffalo" }; // tornado and manana are 2-door/2-seat in GTA V
+        private static readonly string[] StreetCallCars = { "emperor", "primo", "primo2", "buffalo" }; // no tornado or manana: two-door, slow to pile out of
         private static readonly string[] SmartCars = { "washington", "schafter2", "tailgater", "oracle2" };
         private static readonly string[] BikerBikes = { "daemon", "hexer", "bagger", "avarus", "wolfsbane" };
         private static readonly string[] BikerCallCars = { "granger", "mesa" };
@@ -23,7 +23,7 @@ namespace FrontsAndRivals.Spawn
         /// <summary>Verified total seat counts (including the driver) from DurtyFree vehicles.json.</summary>
         private static readonly Dictionary<string, int> Seats = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
         {
-            { "emperor", 4 }, { "primo", 4 }, { "primo2", 4 }, { "tornado", 2 }, { "manana", 2 }, { "buffalo", 4 },
+            { "emperor", 4 }, { "primo", 4 }, { "primo2", 4 }, { "tornado", 4 }, { "manana", 4 }, { "buffalo", 4 },
             { "washington", 4 }, { "schafter2", 4 }, { "tailgater", 4 }, { "oracle2", 4 },
             { "daemon", 2 }, { "hexer", 2 }, { "bagger", 2 }, { "avarus", 2 }, { "wolfsbane", 2 },
             { "granger", 8 }, { "mesa", 4 },
@@ -47,7 +47,6 @@ namespace FrontsAndRivals.Spawn
                 case "biker": return new List<string>(BikerBikes);
                 case "club": return new List<string>(ClubHangoutCars);
                 case "tactical": return new List<string>(TacticalCars);
-                case "mixed": return Union(StreetHangoutCars, SmartCars, BikerBikes, ClubHangoutCars, TacticalCars);
                 default: return new List<string>(StreetHangoutCars);
             }
         }
@@ -62,7 +61,6 @@ namespace FrontsAndRivals.Spawn
                 case "biker": return new List<string>(BikerCallCars);
                 case "club": return new List<string>(ClubCallCars);
                 case "tactical": return new List<string>(TacticalCars);
-                case "mixed": return Union(StreetCallCars, SmartCars, BikerCallCars, ClubCallCars, TacticalCars);
                 default: return new List<string>(StreetCallCars);
             }
         }
@@ -99,16 +97,6 @@ namespace FrontsAndRivals.Spawn
         {
             List<string> pool = CallPool(styles, legacy);
             return pool.Count > 0 ? pool[(int)((uint)pick % (uint)pool.Count)] : FallbackCallCar;
-        }
-
-        private static List<string> Union(params string[][] lists)
-        {
-            var pool = new List<string>();
-            var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach (string[] l in lists)
-                foreach (string m in l)
-                    if (seen.Add(m)) pool.Add(m);
-            return pool;
         }
     }
 }

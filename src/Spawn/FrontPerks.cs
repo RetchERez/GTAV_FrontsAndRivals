@@ -59,7 +59,7 @@ namespace FrontsAndRivals.Spawn
                 if (kind == PerkKind.None || dist > PerkRules.RangeFor(kind)) continue;
                 if (!e.PlayerOwns(def.Id)) continue;
 
-                bool underAttack = (a != null && (a.Phase == AttackPhase.Live || (a.Front == def.Id && a.Phase != AttackPhase.Warning)))
+                bool underAttack = (a != null && a.Front == def.Id && a.Phase != AttackPhase.Warning)
                                    || liveId == def.Id;
                 int last;
                 bool hasUsed = _lastUsed.TryGetValue(def.Id, out last);
@@ -89,7 +89,7 @@ namespace FrontsAndRivals.Spawn
                 case PerkKind.RepairAndWash:
                 {
                     Vehicle v = me.IsInVehicle() ? me.CurrentVehicle : null;
-                    if (v == null || !v.Exists() || v.IsDead || !PerkRules.NeedsRepairOrWash(true, v.IsStopped, v.IsDamaged, v.BodyHealth, v.EngineHealth, v.DirtLevel)) return false;
+                    if (v == null || !v.Exists() || v.IsDead || !PerkRules.NeedsRepairOrWash(true, v.IsStopped, v.BodyHealth, v.EngineHealth, v.DirtLevel)) return false;
                     v.Repair();
                     v.Wash();
                     v.DirtLevel = 0f;

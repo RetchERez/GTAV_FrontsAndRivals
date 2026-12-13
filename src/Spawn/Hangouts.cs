@@ -335,7 +335,7 @@ namespace FrontsAndRivals.Spawn
         private string PickCar(Empire e, string owner)
         {
             if (owner == Owners.Player)
-                return CrewRides.PickHangout(e.State.CrewStyles, e.State.CrewStyle, _rng.Next());
+                return CrewRides.PickHangout(Wardrobe.InUse(), null, _rng.Next());
             CrewDef crew = _content.Crew(owner);
             CrewState cs = Nemesis.Crew(e.State, owner);
             if (crew == null) return null;
@@ -479,7 +479,6 @@ namespace FrontsAndRivals.Spawn
                 g.WarnStart = gt;
                 g.LastWarned = false;
                 WatchFx.Say(_content, g.Crew, "warn" + g.Crew);
-                Voices.SayNearest(g.Peds, Game.Player.Character.Position, Bark.Warn);
             }
             int k = 0;
             foreach (Ped ped in g.Peds)
@@ -504,7 +503,6 @@ namespace FrontsAndRivals.Spawn
         {
             g.Alerted = true;
             g.Watch = Watch.Hostile;
-            Voices.SayNearest(g.Peds, Game.Player.Character.Position, Bark.Fight, true);
             foreach (Ped ped in g.Peds)
             {
                 if (ped == null || !ped.Exists() || ped.IsDead) continue;

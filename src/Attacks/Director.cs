@@ -304,7 +304,7 @@ namespace FrontsAndRivals.Attacks
             }
             // 3.5 Turncoats: after a finished live defense you won where attackers broke and ran, one may offer to switch
             // sides next morning on the Hire page (no pop-up).
-            if (won && r.Finished && r.AttackersFled > 0 && e.MaybeQueueTurncoat(a.Crew, r.AttackersFled, _rng()))
+            if (won && r.Finished && r.Routed && r.AttackersFled > 0 && e.MaybeQueueTurncoat(a.Crew, r.AttackersFled, _rng()))
                 Log.Write("Director: a routed " + (crew != null ? crew.Name : a.Crew) + " attacker will appear on tomorrow's Hire page");
             Report(e, a, front, crew, leader, o, true);
         }
@@ -478,13 +478,14 @@ namespace FrontsAndRivals.Attacks
             if (!ruledAll) _banners.Show(Lang.T("attack.banner.frontTaken"), front.Name, true);
             Sounds.Play(Cue.FrontTaken);
             if (OnTaken != null) OnTaken(front);
-            _notifierPost(NoteKind.FrontChange, Lang.T("attack.office"), Lang.T("attack.subject.yours", "front", front.ShortName), first
+            // One text per takeover: the whole city, or a crew's last front, says it all; then no threat on top either.
+            bool wiped = !ruledAll && CheckCrewWiped(e, crewId, crew);
+            if (!ruledAll && !wiped) _notifierPost(NoteKind.FrontChange, Lang.T("attack.office"), Lang.T("attack.subject.yours", "front", front.ShortName), first
                 ? Lang.T("attack.claim.firstText", "front", front.ShortName, "crew", crew.Tagged)
                 : _content.Lines.Pick(_rng(), "frontTaken", Tokens(crew, front, null, null)));
-            if (!ruledAll) CheckCrewWiped(e, crewId, crew);
             // The crew's boss lets you know how he feels about it (a crew text: two a day at most, also on Messages).
             CrewState owner = Nemesis.Crew(e.State, crewId);
-            if (!first && owner != null && owner.Boss != null && owner.Boss.Alive && crew != null)
+            if (!first && !ruledAll && !wiped && owner != null && owner.Boss != null && owner.Boss.Alive && crew != null)
                 _notifierPost(NoteKind.Taunt, owner.Boss.DisplayName, crew.Name,
                     Lang.T(BossThreats[_rng().Next(BossThreats.Length)], "front", front.ShortName, "crew", crew.Tagged));
             // Your first front: once the shot is over, a help box shows how to staff it. Nobody comes free.
@@ -520,9 +521,9 @@ namespace FrontsAndRivals.Attacks
                 bool ruledAll = CheckRuledAll(e);
                 if (!ruledAll) _banners.Show(Lang.T("attack.banner.frontTaken"), Lang.T("attack.raid.wonBanner", "front", front.Name, "crew", crew.Name), true);
                 _notifierPost(NoteKind.FrontChange, Lang.T("attack.office"), Lang.T("attack.subject.ours", "front", front.ShortName), Lang.T("attack.raid.wonText", "crew", crew.Tagged, "front", front.ShortName, "cost", cost));
-                if (!ruledAll) CheckCrewWiped(e, o.CrewId, crew);
+                bool wiped = !ruledAll && CheckCrewWiped(e, o.CrewId, crew); // the raid text stays: it has the cost
                 CrewState raided = Nemesis.Crew(e.State, o.CrewId);
-                if (raided != null && raided.Boss != null && raided.Boss.Alive)
+                if (!ruledAll && !wiped && raided != null && raided.Boss != null && raided.Boss.Alive)
                     _notifierPost(NoteKind.Taunt, raided.Boss.DisplayName, crew.Name,
                         Lang.T(BossThreats[_rng().Next(BossThreats.Length)], "front", front.ShortName, "crew", crew.Tagged));
             }
@@ -574,13 +575,14 @@ namespace FrontsAndRivals.Attacks
         }
 
         /// <summary>When a rival crew loses its very last front in the city: one clean Office notice.</summary>
-        private void CheckCrewWiped(Empire e, string crewId, CrewDef crew)
+        private bool CheckCrewWiped(Empire e, string crewId, CrewDef crew)
         {
-            if (crew == null || !Owners.IsCrew(crewId)) return;
+            if (crew == null || !Owners.IsCrew(crewId)) return false;
             foreach (FrontDef def in _content.Fronts)
-                if (def.Door.IsSet && e.OwnerOf(def.Id) == crewId) return;
+                if (def.Door.IsSet && e.OwnerOf(def.Id) == crewId) return false;
             _notifierPost(NoteKind.FrontChange, Lang.T("attack.office"), Lang.T("attack.crewWiped.subject", "crew", crew.Name), Lang.T("attack.crewWiped.text", "crew", crew.Tagged));
             Log.Write("Director: " + crewId + " wiped off the map (0 fronts held)");
+            return true;
         }
 
         // ---------------------------------------------------------------- helpers

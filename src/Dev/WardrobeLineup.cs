@@ -1,5 +1,5 @@
 // Fronts & Rivals dev tools: "Wardrobe Lineup". Shows every rival crew (CK, IR, VS) and every player style
-// (Street, Smart, Biker, Club, Tactical, Mixed) inside the 28-ped budget so every look can be checked in one screenshot.
+// (Street, Smart, Biker, Club, Tactical) inside the 28-ped budget so every look can be checked in one screenshot.
 // They stand still, can't be hurt and leave with "Clear Lineup" (or any world clear).
 using System.Collections.Generic;
 using GTA;
@@ -16,8 +16,8 @@ namespace FrontsAndRivals.Dev
 
         public WardrobeLineup(Registry registry) { _registry = registry; }
 
-        /// <summary>All 3 rival crews (2 each: masked attacker + leader) and all 6 player styles (3 each: uniform,
-        /// varied male, varied female/leader) = 24 peds total, fitting inside Registry.MaxPeds (28).</summary>
+        /// <summary>All 3 rival crews (2 each: masked attacker + leader) and every player style (3 each: uniform,
+        /// varied male, varied female/leader) per style, fitting inside Registry.MaxPeds (28).</summary>
         public void Show()
         {
             Clear();
@@ -40,7 +40,7 @@ namespace FrontsAndRivals.Dev
                 }
             }
 
-            // Next 6 rows: every player style (Matching uniform, Varied male, Varied female + leader on Club)
+            // Then one row per style: every player style (Matching uniform, Varied male, Varied female + leader on Club)
             for (int s = 0; s < CrewColors.Styles.Length; s++)
             {
                 string style = CrewColors.Styles[s];
@@ -56,10 +56,10 @@ namespace FrontsAndRivals.Dev
                     if (SpawnOne(d, me, fwd, side, rivals.Length + s, k - 1f, false)) made++;
                 }
             }
-            DevTools.Notify(made + " in the lineup (" + colour + "). Front 3 rows: CK, IR, VS. Next 6 rows: " + string.Join(", ", CrewColors.Styles) + " (uniform, varied man, varied woman).");
+            DevTools.Notify(made + " in the lineup (" + colour + "). Front 3 rows: CK, IR, VS. Then one row per style: " + string.Join(", ", CrewColors.Styles) + " (uniform, varied man, varied woman).");
         }
 
-        /// <summary>All 6 player styles in Varied mode (4 each: 2 men + 2 women = 24 peds) to inspect every look.</summary>
+        /// <summary>Every player style in Varied mode (4 each: 2 men + 2 women) to inspect every look.</summary>
         public void ShowPlayerStyles()
         {
             Clear();

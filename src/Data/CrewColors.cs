@@ -49,32 +49,44 @@ namespace FrontsAndRivals.Data
         public const string DefaultPlayer = "white";
 
         /// <summary>Your crew's look, picked in Settings: every guard wears it in your colour.</summary>
-        public static readonly string[] Styles = { "Street", "Smart", "Biker", "Club", "Tactical", "Mixed" };
+        public static readonly string[] Styles = { "Street", "Smart", "Biker", "Club", "Tactical" };
+
+        /// <summary>The old "Mixed" style (up to 3.4) was a bit of these three; a save that has it reads as them ticked.</summary>
+        public const string OldMixed = "Mixed";
+        private static readonly string[] MixedWas = { "Street", "Smart", "Biker" };
         public const string DefaultStyle = "Street";
         /// <summary>A look's name as the player sees it (Styles holds the saved ids).</summary>
         public static string StyleLabel(string style) { return Lang.T("data.styles." + (Array.IndexOf(Styles, style) >= 0 ? style : DefaultStyle).ToLowerInvariant()); }
 
-        /// <summary>All the looks' names in the player's language, in Styles order (looked up when asked).</summary>
-        public static string[] StyleLabels()
+        public static string StyleKey(string style) { return "player_" + (Array.IndexOf(Styles, style) >= 0 ? style : DefaultStyle).ToLowerInvariant(); }
+
+        private static bool Ticked(IList<string> saved, string style)
         {
-            var l = new string[Styles.Length];
-            for (int i = 0; i < Styles.Length; i++) l[i] = StyleLabel(Styles[i]);
-            return l;
+            if (saved == null) return false;
+            foreach (string want in saved)
+            {
+                if (string.Equals(style, want, StringComparison.OrdinalIgnoreCase)) return true;
+                if (string.Equals(want, OldMixed, StringComparison.OrdinalIgnoreCase) && Array.IndexOf(MixedWas, style) >= 0) return true;
+            }
+            return false;
         }
 
-        public static string StyleKey(string style) { return "player_" + (Array.IndexOf(Styles, style) >= 0 ? style : DefaultStyle).ToLowerInvariant(); }
+        /// <summary>The styles your crew is wearing now: all the ticked ones on Varied; on Matching only the first, so
+        /// everyone really does match.</summary>
+        public static List<string> StylesInUse(IList<string> saved, string legacy, bool varied)
+        {
+            List<string> all = EffectiveStyles(saved, legacy);
+            if (!varied && all.Count > 1) all.RemoveRange(1, all.Count - 1);
+            return all;
+        }
 
         /// <summary>The active set of ticked styles (always at least one, in Styles order). Falls back to the legacy
         /// single CrewStyle on saves from before 3.5.</summary>
         public static List<string> EffectiveStyles(IList<string> saved, string legacy)
         {
             var outList = new List<string>();
-            if (saved != null)
-            {
-                foreach (string s in Styles)
-                    foreach (string want in saved)
-                        if (string.Equals(s, want, StringComparison.OrdinalIgnoreCase)) { outList.Add(s); break; }
-            }
+            foreach (string s in Styles) if (Ticked(saved, s)) outList.Add(s);
+            if (outList.Count == 0 && string.Equals(legacy, OldMixed, StringComparison.OrdinalIgnoreCase)) outList.AddRange(MixedWas);
             if (outList.Count == 0)
             {
                 string one = DefaultStyle;
@@ -108,14 +120,12 @@ namespace FrontsAndRivals.Data
             return list;
         }
 
-        private static uint Mix(int n) { return unchecked((uint)n * 2654435761u); }
-
         /// <summary>Picks one style from the ticked set deterministically from a seed.</summary>
         public static string PickStyleForSeed(int seed, IList<string> styles, string legacy)
         {
             List<string> pool = EffectiveStyles(styles, legacy);
             if (pool.Count == 1) return pool[0];
-            return pool[(int)(Mix(seed * 31 + 17) % (uint)pool.Count)];
+            return pool[(int)(OutfitRules.Scatter(unchecked(seed * 31 + 17)) % (uint)pool.Count)];
         }
 
         /// <summary>Front style override when Dress for the Front is on, or null for no override.
@@ -153,7 +163,7 @@ namespace FrontsAndRivals.Data
         /// <summary>Stable key describing the player's outfit settings (for live re-dress checks in Streamer and Escorts).</summary>
         public static string LookSignature(string colour, IList<string> styles, string legacy, bool varied, bool byRank, bool forFront)
         {
-            List<string> eff = EffectiveStyles(styles, legacy);
+            List<string> eff = StylesInUse(styles, legacy, varied); // a ticked style nobody wears changes nothing
             return (colour ?? DefaultPlayer) + "/" + string.Join(",", eff.ToArray())
                    + "/" + (varied ? "V" : "M") + (byRank ? "R" : "") + (forFront ? "F" : "");
         }

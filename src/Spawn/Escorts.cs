@@ -117,7 +117,6 @@ namespace FrontsAndRivals.Spawn
                     en.Ped.Weapons.RemoveAll();
                     en.Ped.Weapons.Give(Streamer.WeaponFor(g.Weapon), 500, true, true);
                     en.Weapon = g.Weapon;
-                    Voices.Say(en.Ped, Bark.Thanks);
                 }
                 // Left far behind (a fast car, a flight): they catch up instead of running across the map.
                 if (!me.IsInVehicle() && en.Ped.Position.DistanceTo(me.Position) > EscortRules.LeftBehindRange)
@@ -210,7 +209,6 @@ namespace FrontsAndRivals.Spawn
             b.Color = (BlipColor)CrewColors.Get(_empire() != null ? _empire().State.CrewColor ?? CrewColors.DefaultPlayer : CrewColors.DefaultPlayer).Blip; // your crew's colour
             b.Scale = 0.7f;
             b.Name = Lang.T("spawn.escorts.blip");
-            Voices.Say(ped, Bark.Greet);
             Log.Write("Escorts: " + g.FullName + " is with you");
         }
 

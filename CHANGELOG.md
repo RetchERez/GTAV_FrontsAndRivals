@@ -4,13 +4,14 @@
 
 Your crew's wardrobe & rides:
 
-- Two new crew styles: Club (blazers, fitted shirts, bomber and varsity looks) and Tactical (combat tops and vests, with your crew colour carried on a matching beanie or trucker cap)
-- Pick one or more styles under Office > Settings > Crew Styles instead of just one, and switch between Matching (one uniform) and Varied (each guard gets a different look from the style, still in your colour)
+- Two new crew styles: Club (short-sleeve and fitted shirts, cardigans, gilets and baseball jackets) and Tactical (black combat tops with a beanie or cap in your crew colour, which stays on in a fight)
+- Your crew has uniforms of its own now, one per style and each in all 19 colours: baseball jackets for Street, cardigans with a shirt and tie for Smart, fleece gilets for Biker, open-collar shirts for Club and combat gear for Tactical; they used to borrow the rival crews' uniforms, which made it hard to tell who was who
+- Pick one or more styles under Office > Settings > Crew Styles instead of just one, and switch between Matching (everyone in the same uniform) and Varied (each guard gets their own look from all the styles you ticked, still in your colour)
+- The old Mixed style is now simply Street, Smart and Biker ticked together on Varied, and saves that used it switch over on their own
 - Dress by Rank: Veterans wear Tactical and Lieutenants wear Club with gold chains, watches and shades; Dress for the Front: club guards wear Club, and auto shop, depot and factory guards wear Tactical (rank rules come first)
 - Promotions and front transfers re-dress spawned guards and bodyguards on the spot
 - Women's outfits now wear chains too, and crew hats cover all 19 crew colours
 - Crew rides follow your styles: hangout cars and Call in the Crew rides match the styles you ticked (Call in the Crew always sends 4-seat vehicles so your whole crew fits)
-- Natural GTA V ambient voices: guards, bodyguards, called-in crew and rival soldiers now speak using verified, gang-neutral Los Santos ambient voices matching their gender and style (greetings at your fronts, backup callouts, warnings and combat shouts)
 
 Rivals:
 
@@ -26,12 +27,13 @@ Front perks:
 Office & polish:
 
 - Tidier Settings menu: Difficulty, Attack Frequency, Rival Turf Moves, Live Defenses, Permanent Death and Front Perks now live under Settings > Gameplay
-- Send Crew Home: dismiss called-in backup back to their posts early from Office > Guards, plus Office notices when a rival crew loses its last front or when every front in Los Santos is yours
+- Send Crew Home: send called-in backup home early from Office > Guards; if they haven't reached you yet, you can still call them again that day
+- The Office tells you when a rival crew loses its last front or when every front in Los Santos is yours; pressing O or calling it during a mission now tells you it's closed instead of doing nothing, and it stays open during street events
 - Fixed a bug where guards without nicknames showed their surname twice on the Guards list, and sorted the Guards list cleanly (Bodyguards, Reserve, Posted, Injured)
 - Expanded Settings > How It Works with guides for Crew Styles & Rides, Front Perks, and Backup & Turncoats
 - Cleaned up internal HUD/menu code and cleared all compiler warnings
 
-Balance: checked with the balance simulator against 3.4 on every difficulty and play style; pace, income and win rates stay aligned while each crew feels distinct. All new text is in all 14 languages.
+Balance: checked with the balance simulator against 3.4 on Relaxed, Normal and Brutal with six play styles; fronts held, income and win rates stay within a few percent while each crew feels distinct. All new text is in all 14 languages.
 
 ## 3.4.0 (2026-11-30)
 

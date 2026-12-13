@@ -107,6 +107,10 @@ namespace FrontsAndRivals.Data
                     s.Turncoat.Shooting = v[0]; s.Turncoat.Strength = v[1]; s.Turncoat.Stamina = v[2]; s.Turncoat.Stealth = v[3];
                 }
             }
+            // The old Mixed style was Street, Smart and Biker looks shuffled: tick those three, on Varied, so it stays that way.
+            if (s.CrewStyles == null && s.CrewStyle == CrewColors.OldMixed) { s.CrewStyles = CrewColors.EffectiveStyles(null, s.CrewStyle); s.CrewVaried = true; }
+            else if (s.CrewStyles != null && s.CrewStyles.Contains(CrewColors.OldMixed)) { s.CrewStyles = CrewColors.EffectiveStyles(s.CrewStyles, s.CrewStyle); s.CrewVaried = true; }
+            if (s.CrewStyle == CrewColors.OldMixed) s.CrewStyle = CrewColors.DefaultStyle;
             // Saves from before "danger money" have FearUntilDay = 0 (fields load as 0); 0 can only mean unset.
             if (s.FearUntilDay == 0) s.FearUntilDay = -1;
             // (LastRaidDay starts at -1 in every save made since raids existed; it's set from the save itself, never guessed.)

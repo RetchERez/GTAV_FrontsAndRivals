@@ -127,6 +127,8 @@ namespace FrontsAndRivals.Data
         [DataMember(Name = "policeDelaySec")] public int PoliceDelaySec;
         [DataMember(Name = "driveBy")] public bool DriveBy;
 
+        /// <summary>Evens out the squad sizes: more men are each a little weaker, fewer are each tougher, so every crew stays
+        /// about as big a threat as in 3.4. Tuned with tools/BalanceSim.</summary>
         public double EffectiveStrengthFactor { get { return StrengthFactor > 0 ? StrengthFactor : 1.0; } }
         public double EffectiveHeavyShareFactor { get { return HeavyShareFactor > 0 ? HeavyShareFactor : 1.0; } }
         public int EffectiveLiveArmor { get { return LiveArmor > 0 ? LiveArmor : (int)(SoldierPower * 2); } }
@@ -159,10 +161,14 @@ namespace FrontsAndRivals.Data
 
         /// <summary>The gun for one soldier, from a stable number (the same soldier keeps the same gun every visit).
         /// Everyday guns at small fronts; more heavy ones at big fronts and when the crew holds a grudge. Pure, tested.</summary>
-        public string WeaponFor(int pick, int tier, int grudge)
+        public string WeaponFor(int pick, int tier, int grudge) { return WeaponFor(pick, tier, grudge, false); }
+
+        /// <param name="attacking">Hitting one of your fronts: the crew's own share of heavy guns. At their own fronts and
+        /// on the street every crew uses the plain share, the one the raid odds know.</param>
+        public string WeaponFor(int pick, int tier, int grudge, bool attacking)
         {
             uint h = Mix(pick);
-            bool heavy = HeavyWeapons != null && HeavyWeapons.Count > 0 && (h % 1000) / 1000.0 < EffectiveHeavyShare(tier, grudge);
+            bool heavy = HeavyWeapons != null && HeavyWeapons.Count > 0 && (h % 1000) / 1000.0 < (attacking ? EffectiveHeavyShare(tier, grudge) : HeavyShare(tier, grudge));
             List<string> from = heavy ? HeavyWeapons : Weapons;
             if (from == null || from.Count == 0) return "pistol";
             return from[(int)((h / 1000) % (uint)from.Count)];

@@ -11,9 +11,11 @@ namespace FrontsAndRivals.Rules
     public static class PerkRules
     {
         public const int CooldownMs = 5 * 60000; // 5 real minutes per front (not saved)
-        public const float DoorRange = 6f;       // on-foot health / ammo at the front's door
+        public const float DoorRange = 10f;      // on-foot health / ammo at the front's door
         public const float BayRange = 10f;       // stopped in the bay / driveway for wash or repair
-        public const float DirtyThreshold = 0.5f;
+        public const float DirtyThreshold = 3f;   // of GTA's 15: properly dirty, not dusty
+        public const double HurtShare = 0.15;    // of your health gone before they patch you up
+        public const double LowAmmoShare = 0.75; // below this much of a full load they top it up
 
         /// <summary>Which perk a front grants, decided from its id prefix (WorkerRules.Kind).</summary>
         public static PerkKind ForFront(string frontId)
@@ -63,20 +65,22 @@ namespace FrontsAndRivals.Rules
             return inVehicle && stopped && dirtLevel > DirtyThreshold;
         }
 
-        public static bool NeedsRepairOrWash(bool inVehicle, bool stopped, bool damaged, float bodyHealth, float engineHealth, float dirtLevel)
+        public static bool NeedsRepairOrWash(bool inVehicle, bool stopped, float bodyHealth, float engineHealth, float dirtLevel)
         {
-            return inVehicle && stopped && (damaged || bodyHealth < 999f || engineHealth < 999f || dirtLevel > DirtyThreshold);
+            return inVehicle && stopped && (bodyHealth < 950f || engineHealth < 950f || dirtLevel > DirtyThreshold);
         }
 
         public static bool NeedsHealth(bool onFoot, int health, int maxHealth)
         {
-            return onFoot && maxHealth > 0 && health > 0 && health < maxHealth;
+            // GTA counts health from 100 (dead) up, so your real health is what's above that.
+            int full = maxHealth > 100 ? maxHealth - 100 : maxHealth;
+            return onFoot && maxHealth > 0 && health > 0 && maxHealth - health >= full * HurtShare;
         }
 
         /// <summary>Top up the firearm in your hands; skips unarmed, melee, thrown explosives, jerry can and other non-firearms.</summary>
         public static bool NeedsAmmo(bool onFoot, bool firearm, int ammo, int maxAmmo)
         {
-            return onFoot && firearm && maxAmmo > 1 && ammo >= 0 && ammo < maxAmmo;
+            return onFoot && firearm && maxAmmo > 1 && ammo >= 0 && ammo < maxAmmo * LowAmmoShare;
         }
     }
 }

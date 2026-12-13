@@ -61,7 +61,7 @@ namespace FrontsAndRivals.Data
         [DataMember(Name = "heat", Order = 39)] public int Heat;
         /// <summary>Your crew's colour (Data.CrewColors key): your guards wear it, your fronts show it on the map.</summary>
         [DataMember(Name = "crewColor", Order = 40)] public string CrewColor;
-        /// <summary>Your crew's look (CrewColors.Styles): Street, Smart, Biker or Mixed.</summary>
+        /// <summary>Your crew's first ticked style (CrewColors.Styles); the full set is CrewStyles.</summary>
         [DataMember(Name = "crewStyle", Order = 41)] public string CrewStyle;
         /// <summary>The Office's Messages page, newest first, kept with the save so it survives a reload.</summary>
         [DataMember(Name = "messages", Order = 42)] public List<MessageEntry> Messages;
@@ -80,7 +80,7 @@ namespace FrontsAndRivals.Data
         [DataMember(Name = "crewStyles", Order = 50)] public List<string> CrewStyles;
         /// <summary>3.5: Veterans wear Tactical, Lieutenants wear Club with leader extras.</summary>
         [DataMember(Name = "dressByRank", Order = 51)] public bool DressByRank;
-        /// <summary>3.5: club guards wear Club, auto shop and car wash guards wear Tactical.</summary>
+        /// <summary>3.5: club guards wear Club; auto shop, depot and factory guards wear Tactical.</summary>
         [DataMember(Name = "dressForFront", Order = 52)] public bool DressForFront;
         /// <summary>3.5: a rival attacker who surrendered after a rout, queued for the next 06:00 Hire refresh (max one).</summary>
         [DataMember(Name = "turncoat", Order = 53)] public GuardState Turncoat;

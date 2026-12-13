@@ -70,8 +70,6 @@ namespace FrontsAndRivals.UI
 
         /// <summary>Call in the Crew: null when they're on the way, or a lang key saying why not. Set by Main.</summary>
         public Func<string> CallCrew;
-        /// <summary>True while a called-in crew is on the way or with you. Set by Main.</summary>
-        public Func<bool> CrewBusy;
         /// <summary>True while a called-in crew can be sent home early. Set by Main.</summary>
         public Func<bool> CrewOut;
         /// <summary>Sends the called-in crew home right away. Set by Main.</summary>

@@ -203,6 +203,7 @@ namespace FrontsAndRivals.UI
                     }
                     e.State.CrewStyles = next;
                     e.State.CrewStyle = next[0]; // keep legacy single-style field synced for older versions
+                    if (cb.Checked && next.Count > 1) e.State.CrewVaried = true; // a second style only shows on Varied
                     Changed(true);
                 });
                 _detail.Add(cb);

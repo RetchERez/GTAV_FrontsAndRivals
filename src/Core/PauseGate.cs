@@ -41,17 +41,25 @@ namespace FrontsAndRivals.Core
 
             if (Game.IsMissionActive) return PauseReason.Mission;
             if (Game.IsRandomEventActive) return PauseReason.RandomEvent;
-            if (Function.Call<bool>(Hash.IS_MINIGAME_IN_PROGRESS)) return PauseReason.Minigame;
-            if (Function.Call<bool>(Hash.IS_PLAYER_SWITCH_IN_PROGRESS)) return PauseReason.CharacterSwitch;
-            if (Function.Call<bool>(Hash.IS_CUTSCENE_ACTIVE)) return PauseReason.Cutscene;
-            if (Function.Call<bool>(Hash.IS_SCREEN_FADED_OUT)) return PauseReason.FadedOut;
+            PauseReason state = GameState();
+            if (state != PauseReason.None) return state;
 
             Player player = Game.Player;
-            if (!Function.Call<bool>(Hash.IS_PLAYER_PLAYING, player)) return PauseReason.PlayerNotPlaying;
             if (!IsProtagonist(player.Character)) return PauseReason.NotProtagonist;
             if (SideJobRunning()) return _runningScript == "director_mode" ? PauseReason.DirectorMode : PauseReason.SideJob;
             if (!player.CanControlCharacter) return PauseReason.NoControl;
 
+            return PauseReason.None;
+        }
+
+        /// <summary>What the game itself is busy with: a minigame, a switch, a cutscene, a fade, or you being dead or arrested.</summary>
+        private static PauseReason GameState()
+        {
+            if (Function.Call<bool>(Hash.IS_MINIGAME_IN_PROGRESS)) return PauseReason.Minigame;
+            if (Function.Call<bool>(Hash.IS_PLAYER_SWITCH_IN_PROGRESS)) return PauseReason.CharacterSwitch;
+            if (Function.Call<bool>(Hash.IS_CUTSCENE_ACTIVE)) return PauseReason.Cutscene;
+            if (Function.Call<bool>(Hash.IS_SCREEN_FADED_OUT)) return PauseReason.FadedOut;
+            if (!Function.Call<bool>(Hash.IS_PLAYER_PLAYING, Game.Player)) return PauseReason.PlayerNotPlaying;
             return PauseReason.None;
         }
 
@@ -88,6 +96,15 @@ namespace FrontsAndRivals.Core
                 }
             _runningScript = null;
             return false;
+        }
+
+        /// <summary>The Office stays shut while you're on a mission, a job, switching or not in control of your own
+        /// character. A street event or a moment without control isn't one of those: it stays open then.</summary>
+        public static bool ClosesOffice(PauseReason r)
+        {
+            if (r == PauseReason.RandomEvent) return GameState() != PauseReason.None; // the event can hide a death or a cutscene
+            return ClearsWorld(r) || r == PauseReason.Cutscene
+                || r == PauseReason.FadedOut || r == PauseReason.PlayerNotPlaying;
         }
 
         /// <summary>Reasons that must leave the world empty of mod entities: missions, jobs and activities never see

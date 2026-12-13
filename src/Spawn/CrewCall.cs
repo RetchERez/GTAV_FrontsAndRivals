@@ -62,14 +62,21 @@ namespace FrontsAndRivals.Spawn
                 && (me == null || !me.Exists() || (!_vehicle.IsOnScreen && _vehicle.Position.DistanceTo(me.Position) > 40f)))
             {
                 Log.Write("CrewCall: dismissed while still off-screen");
+                GiveBackDay();
                 Finish();
                 return true;
             }
-            if (_stage == Stage.WithYou && me != null && me.Exists())
-                Voices.SayNearest(_peds, me.Position, Bark.Ack);
+            if (_stage == Stage.Driving) GiveBackDay();
             Log.Write("CrewCall: dismissed by player");
             StartLeaving(me, Game.GameTime);
             return true;
+        }
+
+        /// <summary>They never got to you: today's call is still yours.</summary>
+        private void GiveBackDay()
+        {
+            Empire e = _empire();
+            if (e != null && e.State.LastCrewCallDay == e.State.Day) e.State.LastCrewCallDay = -1;
         }
 
         /// <summary>Starts a call. Returns null when the crew is on the way, or the reason they can't come (a lang key).</summary>
@@ -77,6 +84,7 @@ namespace FrontsAndRivals.Spawn
         {
             Empire e = _empire();
             if (e == null) return "office.crewCall.notNow";
+            if (_stage == Stage.Leaving) return "office.crewCall.dismiss.done"; // still walking off
             if (Busy) return "office.crewCall.already";
             Ped me = Game.Player.Character;
             List<GuardState> team = e.CrewCallTeam(front => NearFront(front, me));
@@ -95,7 +103,7 @@ namespace FrontsAndRivals.Spawn
                 _models.Add(m);
             }
             _carFallbackUsed = false;
-            _carName = CrewRides.PickCallCar(e.State.CrewStyles, e.State.CrewStyle, _rng.Next());
+            _carName = CrewRides.PickCallCar(Wardrobe.InUse(), null, _rng.Next());
             _car = new Model(_carName);
             if (!_car.IsValid || !_car.IsVehicle)
             {
@@ -261,7 +269,6 @@ namespace FrontsAndRivals.Spawn
                 if (group != null && group.Exists() && !group.Contains(p)) { group.Add(p, false); p.NeverLeavesGroup = true; }
                 else if (group == null || !group.Exists()) p.Task.FightAgainstHatedTargets(60f);
             }
-            Voices.SayNearest(_peds, me.Position, Bark.Rally, true);
             // The car stays where they left it, handed back to the game: drive it if you like, it's never deleted under you.
             if (_vehicle != null) { _registry.Release(_vehicle); _vehicle = null; }
             _stage = Stage.WithYou;
@@ -390,6 +397,10 @@ namespace FrontsAndRivals.Spawn
         }
 
         /// <summary>After Registry.DeleteAll (a mission, a switch): the peds are gone already.</summary>
-        public void Forget() { _bodies.Clear(); Reset(); }
+        public void Forget()
+        {
+            if (_stage == Stage.Driving) GiveBackDay(); // a mission or a street event got in the way
+            _bodies.Clear(); Reset();
+        }
     }
 }

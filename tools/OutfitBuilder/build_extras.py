@@ -117,7 +117,7 @@ def main():
     open_collar = {'m': [], 'f': []}
     for g, f in (('m', 'male_tops'), ('f', 'female_tops')):
         tops = load(folder, f)
-        suffixes = ('Revere Collar',) if g == 'm' else ('Revere Collar', 'Mini Dress', 'Sun Dress', 'Corset', 'Dotted Tank', 'Romper')
+        suffixes = ('Revere Collar',) if g == 'm' else ('Revere Collar', 'Dotted Tank')
         open_collar[g] = sorted(int(k) for k, tex in tops.items()
                                 if any((v.get('Localized') or '').endswith(suffixes) for v in tex.values()))
 
@@ -144,7 +144,6 @@ def main():
         'player_smart': [piece('hat', 0.3, trilby), piece('neck', 1.0, tie, only='shirt'), piece('glasses', 0.4, shades_smart)],
         'player_club': [piece('neck', 0.75, chain, tops=open_collar), piece('glasses', 0.4, shades_smart), piece('watch', 0.35, watch)],
         'player_tactical': [piece('hat', 1.0, hats_street), piece('glasses', 0.4, shades_biker)],
-        'player_mixed': [piece('hat', 0.35, hats_street), piece('glasses', 0.3, shades_smart), piece('neck', 0.6, chain, tops=open_collar)],
         # Bosses and lieutenants: a step up, so you can pick them out in a fight.
         'lead': [piece('neck', 1.0, gold_chain, tops=open_collar), piece('watch', 1.0, watch), piece('glasses', 1.0, shades_smart)],
     }
@@ -177,10 +176,12 @@ def main():
                                'Undercut Swept Back', 'Neat Bun', 'Short Bob', 'Afro']),
     }
     # Uniforms: each crew wears one outfit, the same item in the same named colour for everyone, with the same
-    # trousers and shoes; faces, hair, beards and the odd hat or shades make them individuals. Your crew wears the
-    # uniform of the style you pick when it comes in your colour (looks marked "uniform"), the nearest look otherwise.
+    # trousers and shoes; faces, hair, beards and the odd hat or shades make them individuals. Your crew has uniforms
+    # of its own (looks marked "uniform"), each in all 19 colours, and never wears a rival crew's.
     UNIFORM = {'CK': {'m': 384, 'f': 407}, 'IR': {'m': 424, 'f': 452}, 'VS': {'m': 140, 'f': 137}}
-    PLAYER_UNIFORM = {'player_street': 'CK', 'player_biker': 'IR', 'player_smart': 'VS'}
+    PLAYER_STYLES = {'player_street': 'CK', 'player_biker': 'IR', 'player_smart': 'VS'}
+    # Street a baseball jacket, Biker a fleece gilet over a tank, Smart a cardigan with a shirt and tie.
+    PLAYER_UNIFORM = {'player_street': {'m': 499, 'f': 538}, 'player_biker': {'m': 510, 'f': 550}, 'player_smart': {'m': 423, 'f': 451}}
     def top_of(look):
         return next((p['d'] for p in look['parts'] if p['c'] == 11), None)
     styles = data['styles']
@@ -210,11 +211,29 @@ def main():
         look['parts'] = parts
         look['legs'] = None   # the coloured trousers are part of the look
         if g == 'f': look['under'] = 'plain'  # the plain White Shirt: the White Blouse's collar flares out of this jacket
-    for pstyle, crew in PLAYER_UNIFORM.items():
+    styles.pop('player_mixed', None)   # ticking several styles does this now
+    data['femaleChance'].pop('player_mixed', None)
+    uni_cat = {'player_street': ('str_uni', 'street', 'street'), 'player_biker': ('bik_uni', 'biker', 'boots'), 'player_smart': ('smt_uni', 'suit', 'formal')}
+    for pstyle, crew in PLAYER_STYLES.items():
+        out = []
         for look in styles[pstyle]:
+            g = look['g']
+            if top_of(look) == UNIFORM[crew][g]: continue   # the rival's own uniform
             look.pop('uniform', None)
-        uni = [json.loads(json.dumps(l)) for l in styles[crew]]   # the same uniform, in your colour
-        styles[pstyle] = uni + [l for l in styles[pstyle] if top_of(l) not in (UNIFORM[crew]['m'], UNIFORM[crew]['f'])]
+            if top_of(look) == PLAYER_UNIFORM[pstyle][g]:
+                plain = json.loads(json.dumps(look))        # the same top on Varied keeps the mix of trousers and shoes
+                if plain['legs'] == uni_cat[pstyle][0]: plain['legs'], plain['shoes'] = uni_cat[pstyle][1:]
+                uni = json.loads(json.dumps(plain))
+                uni['uniform'] = True; uni['legs'] = uni['shoes'] = uni_cat[pstyle][0]
+                if not any(o.get('uniform') and o['g'] == g for o in out): out.append(uni)
+                continue
+            out.append(look)
+        styles[pstyle] = out
+        assert [o['g'] for o in out if o.get('uniform')] == ['m', 'f'] or sorted(o['g'] for o in out if o.get('uniform')) == ['f', 'm'], pstyle
+    for g in ('m', 'f'):
+        n = data['neutral'][g]
+        for key, legs_cat, shoes_cat in uni_cat.values():
+            n['legs'][key] = n['legs'][legs_cat][:1]; n['shoes'][key] = n['shoes'][shoes_cat][:1]
     # one pair of trousers and shoes per crew (the first of the style's own neutral lists)
     base = {'CK': 'street', 'IR': 'biker', 'VS': 'suit'}
     base_shoes = {'CK': 'street', 'IR': 'boots', 'VS': 'formal'}
@@ -261,7 +280,7 @@ def main():
     # Neutral legs and shoes for Club and Tactical.
     data['neutral']['m']['legs']['club'] = data['neutral']['m']['legs']['suit'] + data['neutral']['m']['legs']['street'][:2]
     data['neutral']['f']['legs']['club'] = piece_list(legs_f, 'Black Skinny', 'Black Leggings', 'Dark Slacks')
-    data['neutral']['f']['legs']['club_dress'] = piece_list(legs_f, 'Black Leggings')
+    data['neutral']['f']['legs'].pop('club_dress', None)
     data['neutral']['m']['legs']['tactical'] = piece_list(legs_m, 'Black Combat Pants', 'Charcoal Combat Pants', 'Gray Combat Pants', 'Black Cargo', 'Olive Cargo')
     data['neutral']['m']['legs']['tac_uni'] = piece_list(legs_m, 'Black Combat Pants')
     data['neutral']['f']['legs']['tactical'] = piece_list(legs_f, 'Black Combat Pants', 'Charcoal Combat Pants', 'Gray Combat Pants', 'Black Cargos', 'Olive Cargos')
@@ -271,32 +290,42 @@ def main():
     data['neutral']['f']['shoes']['tactical'] = piece_list(shoes_f, 'Black Tactical Boots', 'Charcoal Tactical Boots', 'Sage Tactical Boots')
     data['neutral']['f']['shoes']['tac_uni'] = piece_list(shoes_f, 'Black Tactical Boots')
 
-    # Club: 19 colours, both genders. Matching uniform = Revere Collar (405 m / 429 f).
+    # Club: 19 colours, both genders. Matching uniform = Revere Collar (405 m / 429 f). Clothes you can fight in: no
+    # dresses, and not the open baseball jacket (500/539) with nothing under it.
     club_looks = []
     for d, under, legs_cat, shoes_cat, uni in [
-        (405, 'none', 'club', 'formal', True),
+        (405, 'none', 'club_uni', 'club_uni', True),
+        (405, 'none', 'club', 'formal', False),
         (428, 'none', 'club', 'formal', False),
         (423, 'shirt', 'suit', 'formal', False),
         (499, 'none', 'street', 'street', False),
-        (500, 'none', 'street', 'street', False),
         (510, 'plain', 'street', 'street', False),
     ]:
         look = {'g': 'm', 'parts': [coloured_top(tops_m, d), torso_part(bt_m, d)], 'under': under, 'legs': legs_cat, 'shoes': shoes_cat}
         if uni: look['uniform'] = True
         club_looks.append(look)
     for d, under, legs_cat, shoes_cat, uni in [
-        (429, 'none', 'club', 'formal', True),
+        (429, 'none', 'club_uni', 'club_uni', True),
+        (429, 'none', 'club', 'formal', False),
         (458, 'none', 'club', 'formal', False),
-        (416, 'none', 'club_dress', 'formal', False),
-        (433, 'none', 'club_dress', 'formal', False),
-        (487, 'none', 'club', 'formal', False),
+        (451, 'shirt', 'club', 'formal', False),
+        (538, 'none', 'street', 'street', False),
         (575, 'none', 'club', 'formal', False),
-        (583, 'none', 'club_dress', 'formal', False),
     ]:
         look = {'g': 'f', 'parts': [coloured_top(tops_f, d), torso_part(bt_f, d)], 'under': under, 'legs': legs_cat, 'shoes': shoes_cat}
         if uni: look['uniform'] = True
         club_looks.append(look)
     styles['player_club'] = club_looks
+    for g in ('m', 'f'):
+        n = data['neutral'][g]
+        n['legs']['club_uni'] = n['legs']['club'][:1]; n['shoes']['club_uni'] = n['shoes']['formal'][:1]
+
+    # Street, Varied: a black hoodie with joggers in your colour (the Dead Kings wear theirs the other way round).
+    styles['player_street'] = [l for l in styles['player_street'] if not any(p['c'] == 4 for p in l['parts'])]
+    for g, tops, legs, bt, joggers in (('m', tops_m, legs_m, bt_m, 173), ('f', tops_f, legs_f, bt_f, 185)):
+        hoodie, d = fixed_top(tops, 'Black Pullover Hoodie')
+        jog = dict(coloured_top(legs, joggers), c=4)
+        styles['player_street'].append({'g': g, 'parts': [hoodie, torso_part(bt, d), jog], 'under': 'none', 'legs': None, 'shoes': 'street'})
 
     # Tactical: neutral combat gear with hatColour=True (guaranteed 19-colour beanie or trucker cap carries crew colour).
     tac_looks = []

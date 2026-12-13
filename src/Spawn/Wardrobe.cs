@@ -43,7 +43,7 @@ namespace FrontsAndRivals.Spawn
         public static string PlayerLookKey(GuardState g)
         {
             string key = PlayerLookKey();
-            return g == null ? key : CrewColors.GuardLookSignature(key, g.Rank, g.Front);
+            return g == null ? key : CrewColors.GuardLookSignature(key, PlayerDressByRank() ? g.Rank : -1, PlayerDressForFront() ? g.Front : null);
         }
 
         public static bool Enabled { get { return Data != null && Data.Styles != null; } }
@@ -122,15 +122,18 @@ namespace FrontsAndRivals.Spawn
             if (!Enabled || g == null) return null;
             bool female = g.Model != null && g.Model.StartsWith("a_f_", StringComparison.OrdinalIgnoreCase);
             bool lead;
-            string style = CrewColors.PickStyleForGuard(g.Id, g.Rank, g.Front, PlayerStyles(), PlayerStyle(), PlayerDressByRank(), PlayerDressForFront(), out lead);
+            string style = CrewColors.PickStyleForGuard(g.Id, g.Rank, g.Front, InUse(), null, PlayerDressByRank(), PlayerDressForFront(), out lead);
             return ChooseWithFallback(style, g.Id * 977 + 13, female, lead);
         }
+
+        /// <summary>The styles being worn now (Matching: just the first ticked one).</summary>
+        public static List<string> InUse() { return CrewColors.StylesInUse(PlayerStyles(), PlayerStyle(), PlayerVaried()); }
 
         /// <summary>One of your street-crew hangout members: picks from your ticked styles by seed.</summary>
         public static Dressing ForPlayerSeed(int seed)
         {
             if (!Enabled) return null;
-            string style = CrewColors.PickStyleForSeed(seed, PlayerStyles(), PlayerStyle());
+            string style = CrewColors.PickStyleForSeed(seed, InUse(), null);
             return ChooseWithFallback(style, seed, null, false);
         }
 
@@ -190,7 +193,9 @@ namespace FrontsAndRivals.Spawn
                         if (PropValid(ped, x.Index, x.Drawable, x.Texture))
                             Function.Call(Hash.SET_PED_PROP_INDEX, ped, x.Index, x.Drawable, x.Texture, true);
                     }
-                Voices.Assign(ped, d.Voice);
+                // Neutral gear carries your colour on the hat alone: it stays on when they're hit.
+                // NativeDB: SET_PED_CAN_LOSE_PROPS_ON_DAMAGE(ped, toggle, p2).
+                Function.Call(Hash.SET_PED_CAN_LOSE_PROPS_ON_DAMAGE, ped, !d.Look.HatColour, 0);
             }
             catch (Exception ex) { Log.Error("Wardrobe", ex); }
         }

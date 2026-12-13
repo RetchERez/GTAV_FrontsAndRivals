@@ -230,8 +230,7 @@ namespace FrontsAndRivals.Core
             _office = new OfficeMenu(_content, _config, () => _empire, () => _rng, EmpireChanged, SaveNow);
             _office.LanguageNow = LanguageChoice;
             _office.LanguageSet = UseLanguage;
-            _office.CallCrew = () => _crewCall.Call();
-            _office.CrewBusy = () => _crewCall.Busy;
+            _office.CallCrew = () => _gate == PauseReason.None ? _crewCall.Call() : "office.crewCall.notNow"; // they can't set off during a street event
             _office.CrewOut = () => _crewCall.CanDismiss;
             _office.DismissCrew = () => _crewCall.Dismiss();
             _office.StartOver = StartOver;
@@ -258,7 +257,7 @@ namespace FrontsAndRivals.Core
                 return true;
             };
 
-            try { _phone = PhoneHost.TryCreate(() => { if (_gate == PauseReason.None) _office.OpenOffice(); }); Log.Write("Phone contact \"The Office\" added"); }
+            try { _phone = PhoneHost.TryCreate(OpenOfficeOrSay); Log.Write("Phone contact \"The Office\" added"); }
             catch (Exception ex) { _phone = null; Log.Write("Phone contact unavailable (is iFruitAddon2 installed?): " + ex.GetType().Name + ": " + ex.Message); }
 
             Keys key;
@@ -302,8 +301,8 @@ namespace FrontsAndRivals.Core
                 _dev.AddAction("Map Colour Check", "Puts every candidate green, orange, blue and red map colour north of you, each named with its number, to pick the exact match for each crew.", mapColours.Show);
                 _dev.AddAction("Clear Map Colours", "Removes the map colour check.", mapColours.Clear);
                 var lineup = new WardrobeLineup(_registry);
-                _dev.AddAction("Wardrobe Lineup", "Every rival crew (CK, IR, VS) and every player style (Street, Smart, Biker, Club, Tactical, Mixed) in front of you. Stand somewhere open.", lineup.Show);
-                _dev.AddAction("Player Styles (Varied)", "All six player styles in Varied mode (two men, two women per style) in your crew colour.", lineup.ShowPlayerStyles);
+                _dev.AddAction("Wardrobe Lineup", "Every rival crew (CK, IR, VS) and every player style (Street, Smart, Biker, Club, Tactical) in front of you. Stand somewhere open.", lineup.Show);
+                _dev.AddAction("Player Styles (Varied)", "Every player style in Varied mode (two men, two women per style) in your crew colour.", lineup.ShowPlayerStyles);
                 _dev.AddAction("Clear Lineup", "Removes the wardrobe lineup.", lineup.Clear);
                 _dev.AddAction("Auto-Test", "Plays through taking a front, staffing it, a live defense, an attack while away, a raid, midnight and a save on its own, about 5 minutes, then puts your empire, cash, place and time back. Results in autotest-report.txt.", _autoTest.Start);
                 _dev.ExtraStatus = () => "streams in " + _streamer.StreamIns + " / out " + _streamer.StreamOuts
@@ -317,6 +316,7 @@ namespace FrontsAndRivals.Core
             if (_phone != null) _scheduler.Add("Phone", "the phone contact", 0, () => PhoneHost.Update(_phone), runWhilePaused: true);
             _scheduler.Add("Banners", "banners", 0, () => { _banners.Process(); _live.Draw(); }, runWhilePaused: true);
             _scheduler.Add("Prompts", "prompts", 0, PromptsTick);
+            _scheduler.Add("OfficeButton", "the controller's Office button", 0, OfficeButtonTick, runWhilePaused: true);
             _scheduler.Add("HoldBar", "attack timer", 0, () => _director.DrawHold());
             _scheduler.Add("Shot", "purchase shot", 0, () => { try { _shot.Update(_gate == PauseReason.None); } catch { _shot.End(); throw; } }, runWhilePaused: true); // a failure always hands the camera back
             _scheduler.Add("Waypoint", "map waypoint", 1000, WaypointTick);
@@ -344,13 +344,19 @@ namespace FrontsAndRivals.Core
 
         private long ActiveNow() { return _activeBase + _scheduler.ActiveMs; }
 
-        /// <summary>Every tick with the gate open: the claim prompt, and the controller's Office button.</summary>
+        /// <summary>Every tick with the gate open: the claim prompt and the tips.</summary>
         private void PromptsTick()
         {
             _director.UpdateFrame();
             Tips.Update();
             try { WatchFx.Frame(); } catch (Exception ex) { Log.Error("Shot watch", ex); }
-            if (!_config.OfficeButton) return;
+        }
+
+        /// <summary>The controller's Office button. Like the hotkey it works during street events too, but it stays quiet on
+        /// missions: RB and D-pad Left are the game's own buttons there, so a message would pop up by accident.</summary>
+        private void OfficeButtonTick()
+        {
+            if (!_config.OfficeButton || Game.IsPaused || PauseGate.ClosesOffice(_gate)) return;
             // Controller: RB + D-pad Left toggles the Office (the combo Menyoo uses). Back/View is left alone:
             // holding it opens the game's own Interaction Menu, and disabling the control doesn't stop that.
             // Only on a gamepad, so keyboard arrows and E never open it by accident. Either order works; holding
@@ -463,7 +469,7 @@ namespace FrontsAndRivals.Core
                 {
                     Log.Write("Pause gate: " + (_gateKnown ? _gate.ToString() : "start") + " -> " + gate
                               + (gate == PauseReason.SideJob && PauseGate.LastScript != null ? " (" + PauseGate.LastScript + ")" : ""));
-                    if (gate != PauseReason.None && _office != null && _office.IsOpen) _office.Close();
+                    if (PauseGate.ClosesOffice(gate) && _office != null && _office.IsOpen) _office.Close();
                     if (PauseGate.ClearsWorld(gate)) ClearWorld("gate " + gate);
                     // Franklin's first mission (Franklin and Lamar) just ended: the moment to introduce the mod.
                     if (_gate == PauseReason.Mission && gate == PauseReason.None && Game.Player.Character.Model == new Model(PedHash.Franklin)) _franklinDone = true;
@@ -714,7 +720,6 @@ namespace FrontsAndRivals.Core
                 if (_escorts != null) _escorts.Forget();
                 if (_crewCall != null) _crewCall.Forget();
                 if (_hangouts != null) _hangouts.Forget();
-                Voices.Clear();
                 if (n > 0) Log.Write("Cleared " + n + " mod entities (" + why + ")");
             }
             catch (Exception ex) { Log.Error("ClearWorld", ex); }
@@ -786,6 +791,13 @@ namespace FrontsAndRivals.Core
             }
         }
 
+        /// <summary>The hotkey and the phone: opens the Office, or says why it won't rather than doing nothing.</summary>
+        private void OpenOfficeOrSay()
+        {
+            if (PauseGate.ClosesOffice(_gate)) GTA.UI.Notification.Show(Lang.T("main.officeClosed"));
+            else _office.OpenOffice();
+        }
+
         private void OnKeyDown(object sender, KeyEventArgs e)
         {
             if (_shutDown) return;
@@ -794,7 +806,7 @@ namespace FrontsAndRivals.Core
                 if (_officeKey != Keys.None && e.KeyCode == _officeKey)
                 {
                     if (_office.IsOpen) _office.Close();
-                    else if (_gate == PauseReason.None && !Game.IsPaused) _office.OpenOffice();
+                    else if (!Game.IsPaused) OpenOfficeOrSay();
                 }
                 else if (_dev != null) _dev.OnKeyDown(e.KeyCode);
             }

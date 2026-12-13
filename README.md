@@ -47,8 +47,8 @@ Your empire is saved in `Documents\Fronts & Rivals`, outside the game folder, so
 
 ### New in 4.0
 
-- Two new crew styles (Club and Tactical), multi-style picking, Matching vs Varied outfits, Dress by Rank and Dress for the Front under Office > Settings > Crew Styles, with instant live re-dressing
-- Crew rides follow your styles for both hangouts and Call in the Crew (with 4-seat vehicles guaranteed for backup), and guards and rivals speak with natural Los Santos ambient voices matching their gender and style
+- Two new crew styles (Club and Tactical), uniforms of your own in all 19 colours, multi-style picking, Matching vs Varied outfits, Dress by Rank and Dress for the Front under Office > Settings > Crew Styles, with instant live re-dressing
+- Crew rides follow your styles for both hangouts and Call in the Crew (with 4-seat vehicles guaranteed for backup)
 - Per-crew fighting styles: Dead Kings bring larger, lighter squads with passenger drive-bys on approach; Hellfire MC hit fast and tight; Vinewood Elite bring smaller, heavier-armed, better-armoured squads and delay police response
 - Turncoats: routed attackers from a won live defense can turn up on tomorrow's Hire page at a discount; police raids can leave a rival front short-handed overnight
 - Front perks: free wash at Hands On, repair and wash at Atomic Auto, health at shops and diners, and firearm ammo at depots and factories when you aren't wanted (shown on each front's Office page)

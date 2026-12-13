@@ -18,32 +18,28 @@ namespace FrontsAndRivals.UI
             SetTitles(_list, Lang.T("office.guards.title"), Lang.T("office.guards.subtitle"));
             if (CallCrew != null && e.OwnedCount() > 0)
             {
+                // Call stays the first row while they're out, so pressing it twice never sends them home by mistake.
+                bool used = e.State.LastCrewCallDay == e.State.Day || (CrewOut != null && CrewOut());
+                NativeItem call = Row(Lang.T("office.crewCall.title"), Lang.T("office.crewCall.desc", "n", FrontsAndRivals.Spawn.EscortRules.CallSize),
+                    used ? Lang.T("office.crewCall.usedBadge") : Lang.T("office.crewCall.readyBadge"));
+                call.Activated += (s, a) => Safe("crew call", () =>
+                {
+                    string why = CallCrew();
+                    GTA.UI.Notification.Show(why == null ? Lang.T("office.crewCall.onTheWay") : Lang.T(why));
+                    if (why == null) { Sounds.Play(Cue.Purchase); Changed(true); }
+                });
+                AddListRow(call, null, false);
                 if (DismissCrew != null && CrewOut != null && CrewOut())
                 {
                     NativeItem dismiss = Row(Lang.T("office.crewCall.dismiss.title"), Lang.T("office.crewCall.dismiss.desc"), Lang.T("office.crewCall.dismiss.badge"));
                     dismiss.Activated += (s, a) => Safe("crew dismiss", () =>
                     {
-                        if (DismissCrew())
-                        {
-                            GTA.UI.Notification.Show(Lang.T("office.crewCall.dismiss.done"));
-                            Sounds.Play(Cue.Perk);
-                            Changed(true);
-                        }
+                        if (!DismissCrew()) { _rebuild = true; return; } // gone already: the row goes too
+                        GTA.UI.Notification.Show(Lang.T("office.crewCall.dismiss.done"));
+                        Sounds.Play(Cue.Perk);
+                        Changed(true);
                     });
                     AddListRow(dismiss, null, false);
-                }
-                else
-                {
-                    bool used = e.State.LastCrewCallDay == e.State.Day || (CrewBusy != null && CrewBusy());
-                    NativeItem call = Row(Lang.T("office.crewCall.title"), Lang.T("office.crewCall.desc", "n", FrontsAndRivals.Spawn.EscortRules.CallSize),
-                        used ? Lang.T("office.crewCall.usedBadge") : Lang.T("office.crewCall.readyBadge"));
-                    call.Activated += (s, a) => Safe("crew call", () =>
-                    {
-                        string why = CallCrew();
-                        GTA.UI.Notification.Show(why == null ? Lang.T("office.crewCall.onTheWay") : Lang.T(why));
-                        if (why == null) { Sounds.Play(Cue.Purchase); Changed(true); }
-                    });
-                    AddListRow(call, null, false);
                 }
             }
 
