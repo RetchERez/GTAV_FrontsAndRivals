@@ -81,7 +81,7 @@ namespace FrontsAndRivals.Attacks
         private readonly HashSet<Ped> _fleeing = new HashSet<Ped>(); // broke and ran: out of the fight, getting away
         private readonly HashSet<Ped> _drivingBy = new HashSet<Ped>();        // passengers shooting from the car
         private readonly Dictionary<Ped, WeaponHash> _guns = new Dictionary<Ped, WeaponHash>(); // the gun each of them was given
-        private readonly HashSet<Vehicle> _unloaded = new HashSet<Vehicle>(); // cars told to empty: no more shooting from them
+        private readonly Dictionary<Vehicle, int> _unloaded = new Dictionary<Vehicle, int>(); // cars told to empty, and when: no more shooting from them
         private int _lastMorale;
         private bool _routed;
 
@@ -338,7 +338,7 @@ namespace FrontsAndRivals.Attacks
                 allOut = false;
                 float dist = v.Position.DistanceTo(_door);
                 bool arrived = dist < ArriveRange;
-                if (!arrived && _driveBy && _crew.DriveBy && dist < DriveByFrom && !_unloaded.Contains(v))
+                if (!arrived && _driveBy && _crew.DriveBy && dist < DriveByFrom && !_unloaded.ContainsKey(v))
                     StartPassengerDriveBy(v);
                 bool slow = v.Speed < 1.5f;
                 int since;
@@ -401,7 +401,10 @@ namespace FrontsAndRivals.Attacks
 
         private void Unload(Vehicle v)
         {
-            _unloaded.Add(v);
+            // Told once, and again only if they're still sitting there: repeating it twice a second can restart the climb out.
+            int told;
+            if (_unloaded.TryGetValue(v, out told) && Game.GameTime - told < 4000) return;
+            _unloaded[v] = Game.GameTime;
             int firing = 0, riding = 0;
             foreach (Ped p in _attackers)
             {

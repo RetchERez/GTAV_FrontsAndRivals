@@ -176,6 +176,12 @@ namespace FrontsAndRivals.Rules
             return (int)Math.Max(2, Math.Min(12, Math.Round(m)));
         }
 
+        /// <summary>Extra attackers for how much you own (if empire pressure is on) and how hot the streets are.</summary>
+        public static int SquadBonus(EmpireState s, bool pressure)
+        {
+            return (pressure ? PressureSquadBonus(HeldCount(s)) : 0) + Heat.SquadBonus(s.Heat);
+        }
+
         /// <summary>Plans a complete attack, or returns null if nobody can attack anything right now.</summary>
         /// <param name="squadBonus">Extra attackers from empire-size pressure (PressureSquadBonus).</param>
         public static AttackState Plan(EmpireState s, ContentDb content, Empire empire, Random rng, int holdBaseMinutes, int hour, long nowMs,

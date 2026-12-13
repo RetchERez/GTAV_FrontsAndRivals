@@ -5,30 +5,30 @@
 Your crew's wardrobe & rides:
 
 - Two new crew styles: Club (short-sleeve and fitted shirts, cardigans, gilets and baseball jackets) and Tactical (black combat tops with a beanie or cap in your crew colour, which stays on in a fight)
-- Your crew has uniforms of its own now, one per style and each in all 19 colours: baseball jackets for Street, cardigans with a shirt and tie for Smart, fleece gilets for Biker, open-collar shirts for Club and combat gear for Tactical; they used to borrow the rival crews' uniforms, which made it hard to tell who was who
+- Your crew has uniforms of its own now, one per style and each in all 19 colours: baseball jackets for Street, cardigans over a shirt for Smart (with a tie in the colours it comes in), fleece gilets for Biker, open-collar shirts for Club and combat gear for Tactical; they used to borrow the rival crews' uniforms, which made it hard to tell who was who
 - Pick one or more styles under Office > Settings > Crew Styles instead of just one, and switch between Matching (everyone in the same uniform) and Varied (each guard gets their own look from all the styles you ticked, still in your colour)
 - The old Mixed style is now simply Street, Smart and Biker ticked together on Varied, and saves that used it switch over on their own
 - Dress by Rank: Veterans wear Tactical and Lieutenants wear Club with gold chains, watches and shades; Dress for the Front: club guards wear Club, and auto shop, depot and factory guards wear Tactical (rank rules come first)
-- Promotions and front transfers re-dress spawned guards and bodyguards on the spot, and a new colour or style also changes your street crew, your called-in crew and their cars
-- Women's outfits now wear chains too, and crew hats cover all 19 crew colours
-- Crew rides follow your styles: hangout cars and Call in the Crew rides match the styles you ticked (Call in the Crew always sends 4-seat vehicles so your whole crew fits)
+- With Dress by Rank or Dress for the Front on, promotions and transfers re-dress spawned guards and bodyguards on the spot; a new colour or style also changes your street crew, your called-in crew and their cars
+- Women's outfits now wear chains too, and beanies and caps come in all 19 crew colours
+- Crew rides follow your styles: hangout cars and Call in the Crew rides match the styles your crew is wearing (Call in the Crew always sends 4-seat vehicles so your whole crew fits)
 
 Rivals:
 
 - Per-crew fighting styles: Dead Kings bring bigger, lighter-armed squads and fire passenger drive-bys on approach (disable with `DriveBy=false` in the INI); Hellfire MC arrive faster in tighter biker formations with lighter armour; Vinewood Elite send smaller, heavier-armed, better-armoured squads and hold off police response longer
 - Turncoats: when attackers break and run in a live defense you win, one of them sometimes turns up on tomorrow's Hire page at a 30% discount (and adds +3 anger to their old crew)
-- Police raids on rival fronts: some nights the LSPD hits a rival front, leaving it short-handed until midnight (reported in the midnight report)
+- Police raids on rival fronts: some nights the LSPD hits a rival front, leaving it short-handed until the next midnight (reported in the midnight report)
 
 Front perks:
 
-- Owned fronts give small free perks when you aren't wanted (5-minute cooldown per front; toggle under Settings > Gameplay or `FrontPerks=false` in the INI): free car wash at Hands On, free repair and wash at Atomic Auto, free health at shops, markets, liquor stores and diners, and free firearm ammo top-up at depots and factories
-- Each front's Office page now shows its perk
+- Owned fronts give small free perks when you aren't wanted (5-minute cooldown per front; toggle under Settings > Gameplay or `FrontPerks=false` in the INI): free car wash at Hands On, free repair and wash at Atomic Service Center, free health at shops, markets, liquor stores and diners, and free firearm ammo top-up at depots and factories
+- A front with a perk shows it on its Office page
 
 Office & polish:
 
 - Tidier Settings menu: Difficulty, Attack Frequency, Rival Turf Moves, Live Defenses, Permanent Death and Front Perks now live under Settings > Gameplay
 - Send Crew Home: send called-in backup home early from Office > Guards; if they haven't reached you yet, you can still call them again that day
-- The Office tells you when a rival crew loses its last front or when every front in Los Santos is yours; pressing O or calling it during a mission now tells you it's closed instead of doing nothing, and it stays open during street events
+- The Office tells you when you take a rival crew's last front or when every front in Los Santos is yours; pressing O or calling it during a mission now tells you it's closed instead of doing nothing, and it stays open during street events
 - Fixed a bug where guards without nicknames showed their surname twice on the Guards list, and sorted the Guards list cleanly (Bodyguards, Reserve, Posted, Injured)
 - Expanded Settings > How It Works with guides for Crew Styles & Rides, Front Perks, and Backup & Turncoats
 - Cleaned up internal HUD/menu code and cleared all compiler warnings

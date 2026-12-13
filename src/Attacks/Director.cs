@@ -156,7 +156,7 @@ namespace FrontsAndRivals.Attacks
         private void Plan(Empire e, int hour, long now, bool force)
         {
             EmpireState s = e.State;
-            int bonus = (_config.EmpirePressure ? Rules.Attacks.PressureSquadBonus(Rules.Attacks.HeldCount(s)) : 0) + Rules.Heat.SquadBonus(s.Heat);
+            int bonus = Rules.Attacks.SquadBonus(s, _config.EmpirePressure);
             AttackState a = Rules.Attacks.Plan(s, _content, e, _rng(), _config.HoldMinutes, hour, now, bonus);
             if (a == null) { if (force) DevNotice("No crew can attack right now (do you own a front?)."); return; }
             s.Attack = a;

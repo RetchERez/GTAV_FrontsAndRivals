@@ -31,6 +31,7 @@ namespace FrontsAndRivals.Spawn
         private bool _carRequested, _carFallbackUsed;
         private string _carName;
         private readonly Dictionary<Ped, string> _look = new Dictionary<Ped, string>(); // the crew settings each was dressed for
+        private readonly Dictionary<Ped, int> _gear = new Dictionary<Ped, int>();      // the gun and vest each has on them
         private readonly List<Model> _models = new List<Model>();
         private Model _car;
         private Vehicle _vehicle;
@@ -143,6 +144,7 @@ namespace FrontsAndRivals.Spawn
             ClearBodies(me, false);
             if (_stage == Stage.Idle) return;
             int now = Game.GameTime;
+            KeepUp();
             Redress();
             switch (_stage)
             {
@@ -150,6 +152,33 @@ namespace FrontsAndRivals.Spawn
                 case Stage.Driving: UpdateDriving(me, now); break;
                 case Stage.WithYou: UpdateWithYou(me, now); break;
                 case Stage.Leaving: UpdateLeaving(me, now); break;
+            }
+        }
+
+        private static int Gear(GuardState g) { return g.Weapon * 2 + (g.Vest ? 1 : 0); }
+
+        /// <summary>Changes made in the Office while they're out: a guard you fire leaves, and a new gun or vest is theirs at once.</summary>
+        private void KeepUp()
+        {
+            Empire e = _empire();
+            if (e == null || _stage == Stage.Loading) return;
+            for (int i = Math.Min(_peds.Count, _with.Count) - 1; i >= 0; i--)
+            {
+                Ped p = _peds[i];
+                GuardState g = _with[i];
+                if (p == null || !p.Exists() || p.IsDead) continue;
+                if (!e.State.Guards.Contains(g))
+                {
+                    if (p.AttachedBlip != null && p.AttachedBlip.Exists()) p.AttachedBlip.Delete();
+                    _registry.Despawn(p); // like a fired bodyguard
+                    _peds.RemoveAt(i); _with.RemoveAt(i);
+                    continue;
+                }
+                int gear = Gear(g), had;
+                if (!_gear.TryGetValue(p, out had) || had == gear) continue;
+                _gear[p] = gear;
+                if (gear / 2 != had / 2) { p.Weapons.RemoveAll(); p.Weapons.Give(Streamer.WeaponFor(g.Weapon), 500, true, true); }
+                if (g.Vest && had % 2 == 0) p.Armor = DefenseRating.VestArmor;
             }
         }
 
@@ -240,6 +269,7 @@ namespace FrontsAndRivals.Spawn
                 _peds.Add(ped);
                 _with.Add(g);
                 _look[ped] = Wardrobe.PlayerLookKey(g);
+                _gear[ped] = Gear(g);
             }
             foreach (Model m in _models) m.MarkAsNoLongerNeeded();
             _car.MarkAsNoLongerNeeded();
@@ -406,7 +436,7 @@ namespace FrontsAndRivals.Spawn
 
         private void Reset()
         {
-            _peds.Clear(); _team.Clear(); _with.Clear(); _look.Clear();
+            _peds.Clear(); _team.Clear(); _with.Clear(); _look.Clear(); _gear.Clear();
             Empire e = _empire();
             if (e != null) foreach (int id in _out) e.CalledOut.Remove(id); // back at their posts
             _out.Clear();

@@ -312,11 +312,11 @@ namespace FrontsAndRivals.Core
 
             // Each system at its own rate (design doc: Background systems).
             _scheduler.Add("Notifier", "notifications", 0, () => _notifier.Update(), runWhilePaused: true);
+            _scheduler.Add("OfficeButton", "the controller's Office button", 0, OfficeButtonTick, runWhilePaused: true); // before the menu reads the same D-pad press
             _scheduler.Add("Office", "the Office menu", 0, () => _office.Process(), runWhilePaused: true);
             if (_phone != null) _scheduler.Add("Phone", "the phone contact", 0, () => PhoneHost.Update(_phone), runWhilePaused: true);
             _scheduler.Add("Banners", "banners", 0, () => { _banners.Process(); _live.Draw(); }, runWhilePaused: true);
             _scheduler.Add("Prompts", "prompts", 0, PromptsTick);
-            _scheduler.Add("OfficeButton", "the controller's Office button", 0, OfficeButtonTick, runWhilePaused: true);
             _scheduler.Add("HoldBar", "attack timer", 0, () => _director.DrawHold());
             _scheduler.Add("Shot", "purchase shot", 0, () => { try { _shot.Update(_gate == PauseReason.None); } catch { _shot.End(); throw; } }, runWhilePaused: true); // a failure always hands the camera back
             _scheduler.Add("Waypoint", "map waypoint", 1000, WaypointTick);
@@ -469,13 +469,15 @@ namespace FrontsAndRivals.Core
                 {
                     Log.Write("Pause gate: " + (_gateKnown ? _gate.ToString() : "start") + " -> " + gate
                               + (gate == PauseReason.SideJob && PauseGate.LastScript != null ? " (" + PauseGate.LastScript + ")" : ""));
-                    if (PauseGate.ClosesOffice(gate) && _office != null && _office.IsOpen) _office.Close();
                     if (PauseGate.ClearsWorld(gate)) ClearWorld("gate " + gate);
                     // Franklin's first mission (Franklin and Lamar) just ended: the moment to introduce the mod.
                     if (_gate == PauseReason.Mission && gate == PauseReason.None && Game.Player.Character.Model == new Model(PedHash.Franklin)) _franklinDone = true;
                     _gate = gate;
                     _gateKnown = true;
                 }
+
+                // Every tick, not just when the reason changes: you can die, or a cutscene can start, in the middle of a street event.
+                if (_office != null && _office.IsOpen && PauseGate.ClosesOffice(gate)) _office.Close();
 
                 bool open = gate == PauseReason.None;
                 _notifier.Hold = !open;

@@ -7,25 +7,25 @@ More styles and matching rides for your crew, distinct fighting styles for every
 - Two new styles under Office > Settings > Crew Styles: Club (short-sleeve and fitted shirts, cardigans, gilets and baseball jackets) and Tactical (black combat tops with a beanie or cap in your crew colour)
 - Your crew has uniforms of its own now, one per style and each in all 19 colours, instead of borrowing the rival crews' uniforms
 - Pick one or more styles at once, switch between Matching and Varied, or turn on Dress by Rank (Veterans in Tactical, Lieutenants in Club with gold extras) and Dress for the Front (Club at clubs, Tactical at the auto shop, depots and factories)
-- Promotions and front transfers re-dress spawned guards and bodyguards on the spot
-- Women's outfits now wear chains too, and crew hats cover all 19 crew colours
-- Hangout cars and Call in the Crew rides match your ticked styles, with 4-seat vehicles guaranteed when calling in backup
+- With Dress by Rank or Dress for the Front on, promotions and transfers re-dress spawned guards and bodyguards on the spot
+- Women's outfits now wear chains too, and beanies and caps come in all 19 crew colours
+- Hangout cars and Call in the Crew rides match the styles your crew is wearing, with 4-seat vehicles guaranteed when calling in backup
 
 ## Rival crews
 
 - Each crew fights its own way: Dead Kings send larger, lighter-armed squads and fire passenger drive-bys on approach (turn off with `DriveBy=false` in the INI); Hellfire MC arrive faster in tighter biker formations with lighter armour; Vinewood Elite send smaller, heavier-armed, better-armoured squads and hold off police response longer
 - Turncoats: when attackers break and run in a live defense you win, one sometimes turns up on tomorrow's Hire page at 30% off (adding +3 anger to their old crew)
-- Police raids: some nights the LSPD hits a rival front, leaving it short-handed until midnight
+- Police raids: some nights the LSPD hits a rival front, leaving it short-handed until the next midnight
 
 ## Front perks
 
-- Owned fronts give small free perks when you aren't wanted (5-minute cooldown per front; toggle under Settings > Gameplay or `FrontPerks=false` in the INI): car wash at Hands On, repair and wash at Atomic Auto, health at shops, markets, liquor stores and diners, and firearm ammo top-up at depots and factories
-- Every front's Office page now shows its perk
+- Owned fronts give small free perks when you aren't wanted (5-minute cooldown per front; toggle under Settings > Gameplay or `FrontPerks=false` in the INI): car wash at Hands On, repair and wash at Atomic Service Center, health at shops, markets, liquor stores and diners, and firearm ammo top-up at depots and factories
+- A front with a perk shows it on its Office page
 
 ## Office & polish
 
 - Tidier Settings menu: difficulty, frequencies, live defenses, permanent death and front perks now sit under Settings > Gameplay
-- Send Crew Home lets you send called-in backup home early from Office > Guards, and the Office tells you when a rival crew is cleared off its last front, when every front in Los Santos is yours, or that it's closed if you try it during a mission
+- Send Crew Home lets you send called-in backup home early from Office > Guards, and the Office tells you when you take a rival crew's last front, when every front in Los Santos is yours, or that it's closed if you press O or call it during a mission
 - Fixed a bug where guards without nicknames showed their surname twice on the Guards list, and sorted guards cleanly (Bodyguards, Reserve, Posted, Injured)
 - Expanded Settings > How It Works with guides for Crew Styles & Rides, Front Perks, and Backup & Turncoats
 

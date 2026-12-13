@@ -229,6 +229,12 @@ namespace FrontsAndRivals.UI
                     if (_focus >= 2) { BuildDetail(); Restore(_detail, d); }
                 });
             }
+            // RB + D-pad Left closes the Office, so with RB held the D-pad leaves the highlighted setting alone.
+            if (_open && _config.OfficeButton)
+            {
+                bool rb = Game.LastInputMethod == InputMethod.GamePad && Game.IsControlPressed(GTA.Control.FrontendRb);
+                foreach (NativeMenu m in _panels) if (m.Visible) m.AcceptsInput = !rb;
+            }
             Pool.Process();
         }
 
@@ -255,12 +261,13 @@ namespace FrontsAndRivals.UI
         {
             if (defense <= 0) return Lang.T("office.defense.none");
             double worst = 1.0;
+            int bonus = Rules.Attacks.SquadBonus(e.State, _config.EmpirePressure);
             foreach (CrewDef crew in _content.Crews)
             {
                 CrewState cs = Nemesis.Crew(e.State, crew.Id);
                 int grudge = cs != null ? cs.Grudge : 0;
                 int manpower = cs != null ? cs.Manpower : 10;
-                int squad = crew.AdjustSquad(Resolver.SquadSize(def.Tier, grudge, manpower), manpower);
+                int squad = crew.AdjustSquad(Resolver.SquadSize(def.Tier, grudge, manpower, bonus), manpower);
                 double attack = Resolver.AttackStrength(squad, crew.SoldierPower * crew.ManStrength(squad), 10, false, grudge)
                     * crew.EffectiveStrengthFactor * Difficulty.Strength(e.State.Difficulty);
                 worst = Math.Min(worst, Resolver.WinChance(defense, attack));

@@ -105,10 +105,11 @@ WHAT'S IN 4.0
    response
  - Turncoats: routed attackers from a won live defense can turn up on
    tomorrow's Hire page at a discount; police raids can leave a rival front
-   short-handed overnight
- - Front perks: free wash at Hands On, repair and wash at Atomic Auto, health
-   at shops and diners, and firearm ammo at depots and factories when you
-   aren't wanted (shown on each front's Office page)
+   short-handed until the next midnight
+ - Front perks: free wash at Hands On, repair and wash at Atomic Service
+   Center, health at shops and diners, and firearm ammo at depots and
+   factories when you aren't wanted (a front with a perk shows it on its
+   Office page)
  - Cleaner Office Settings (Gameplay submenu), sorted Guards list, updated How
    It Works guides, and bug fixes
 

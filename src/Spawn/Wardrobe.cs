@@ -174,6 +174,7 @@ namespace FrontsAndRivals.Spawn
         public static void Apply(Ped ped, Dressing d, bool attack)
         {
             if (ped == null || d == null || !ped.Exists()) return;
+            if (ped.Model.Hash != ModelOf(d).Hash) return; // these clothes only fit their own character model
             try
             {
                 if (!Whole(ped, d.Look, d.Colour))

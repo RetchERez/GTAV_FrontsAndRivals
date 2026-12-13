@@ -50,8 +50,8 @@ Your empire is saved in `Documents\Fronts & Rivals`, outside the game folder, so
 - Two new crew styles (Club and Tactical), uniforms of your own in all 19 colours, multi-style picking, Matching vs Varied outfits, Dress by Rank and Dress for the Front under Office > Settings > Crew Styles, with instant live re-dressing
 - Crew rides follow your styles for both hangouts and Call in the Crew (with 4-seat vehicles guaranteed for backup)
 - Per-crew fighting styles: Dead Kings bring larger, lighter squads with passenger drive-bys on approach; Hellfire MC hit fast and tight; Vinewood Elite bring smaller, heavier-armed, better-armoured squads and delay police response
-- Turncoats: routed attackers from a won live defense can turn up on tomorrow's Hire page at a discount; police raids can leave a rival front short-handed overnight
-- Front perks: free wash at Hands On, repair and wash at Atomic Auto, health at shops and diners, and firearm ammo at depots and factories when you aren't wanted (shown on each front's Office page)
+- Turncoats: routed attackers from a won live defense can turn up on tomorrow's Hire page at a discount; police raids can leave a rival front short-handed until the next midnight
+- Front perks: free wash at Hands On, repair and wash at Atomic Service Center, health at shops and diners, and firearm ammo at depots and factories when you aren't wanted (a front with a perk shows it on its Office page)
 - Cleaner Office Settings (Gameplay submenu), sorted Guards list, updated How It Works guides, and bug fixes
 
 ### New in 3.4
