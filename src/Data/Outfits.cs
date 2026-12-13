@@ -30,7 +30,7 @@ namespace FrontsAndRivals.Data
     {
         [DataMember(Name = "g")] public string Gender;         // "m" or "f"
         [DataMember(Name = "parts")] public List<OutfitPart> Parts;
-        [DataMember(Name = "under")] public string Under;      // none / plain / shirt
+        [DataMember(Name = "under")] public string Under;      // none / plain / shirt / suit
         [DataMember(Name = "legs")] public string Legs;        // street / biker / suit, or null when the trousers are coloured
         [DataMember(Name = "shoes")] public string Shoes;      // street / boots / formal
         [DataMember(Name = "uniform")] public bool Uniform;    // the crew's uniform: worn whenever it comes in the colour

@@ -186,6 +186,9 @@ namespace FrontsAndRivals.Spawn
                     if (_warned.Add("look " + was)) Log.Write("Wardrobe: look " + was + " isn't whole in this game version, " + (other != null ? "using " + PartsKey(other) : "using default clothes"));
                     if (other == null) { Function.Call(Hash.SET_PED_DEFAULT_COMPONENT_VARIATION, ped); return; }
                     d.Look = other;
+                    OutfitNeutral n; // and what goes under that one
+                    OutfitPiece u;
+                    if (Data.Neutral != null && Data.Neutral.TryGetValue(other.Gender, out n) && n.Under != null && n.Under.TryGetValue(other.Under ?? "none", out u)) d.Under = u;
                 }
                 Function.Call(Hash.SET_PED_DEFAULT_COMPONENT_VARIATION, ped);
                 Function.Call(Hash.SET_PED_HEAD_BLEND_DATA, ped, d.Mother, d.Father, 0, d.Mother, d.Father, 0, d.ShapeMix, d.SkinMix, 0f, false);

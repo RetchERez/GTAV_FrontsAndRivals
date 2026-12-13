@@ -80,6 +80,39 @@ def fixed(data, *names):
     return out
 
 
+# What the Full Test's pictures showed in the game (2026-12-12): the clothes data gives the best arms for a top, but not
+# what fits under it. (gender, top) -> (under-layer, arms or None to keep them)
+SEEN_IN_GAME = {
+    ('m', 510): ('none', 112),    # fleece gilet: the data's arms are hands only, the biker gilet's are whole
+    ('f', 550): ('none', 132),
+    ('m', 424): ('none', None),   # a tank pokes through the belt
+    ('m', 244): ('none', None),   # ...and out at the waist
+    ('m', 428): ('plain', None),  # worn open: with nothing under it the chest is a black hole
+    ('m', 508): ('plain', None),
+    ('f', 458): ('plain', None),  # worn open: needs a shirt
+    ('f', 548): ('plain', None),
+    ('f', 451): ('plain', None),  # the blouse pokes through the cardigan and stops at the ribs
+    ('f', 137): ('suit', None),   # the only white shirt that stays inside the double-breasted jacket
+}
+
+
+def seen_in_game(data):
+    data['neutral']['f']['under']['suit'] = {'d': 216, 't': 0}
+    for looks in data['styles'].values():
+        for look in looks:
+            top = [p['d'] for p in look['parts'] if p['c'] == 11]
+            fix = SEEN_IN_GAME.get((look['g'], top[0])) if top else None
+            if not fix: continue
+            look['under'] = fix[0]
+            if fix[1] is not None:
+                for p in look['parts']:
+                    if p['c'] == 3: p['d'], p['t0'] = fix[1], 0
+    # No chain over the buttoned shirt the open collar is worn with now.
+    for pieces in data['extras'].values():
+        for piece in pieces:
+            if piece.get('tops'): piece['tops']['f'] = [t for t in piece['tops']['f'] if t not in (458, 459)]
+
+
 def main():
     folder = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), 'cache')
     os.makedirs(folder, exist_ok=True)
@@ -356,6 +389,7 @@ def main():
         'm': hair_ids(hair_m, ['Buzzcut', 'Shorter Cut', 'Short Brushed', 'Caesar', 'Short Side Part', 'Military Buzzcut', 'Cornrows']),
         'f': hair_ids(hair_f, ['Short', 'Pixie', 'Tight Bun', 'Pinched Cornrows', 'Short Bob']),
     }
+    seen_in_game(data)
     io.open(path, 'w', encoding='utf-8', newline='').write(json.dumps(data, indent=1, ensure_ascii=False) + '\n')
     for style, pieces in extras.items():
         print(style, [(p['slot'], {g: [(x['d'], len(x.get('t', {})) or 'fixed') for x in p[g]] for g in ('m', 'f')}) for p in pieces])

@@ -103,7 +103,7 @@ namespace FrontsAndRivals.Dev
 
         private void StartFull()
         {
-            _stages.Clear(); _notes.Clear(); _nextPicture = null;
+            _stages.Clear(); _notes.Clear(); EndShot();
             _stageNo = -1; _pictures = 0; _peakPeds = _peakVehicles = 0; _pictureTrouble = null;
             _errorsBefore = Log.Errors;
             _before = Signature(_h.Empire().State);
@@ -146,6 +146,7 @@ namespace FrontsAndRivals.Dev
                 catch (Exception ex) { Log.Error("Full Test " + st.Title, ex); Result(false, st.Title + ": " + ex.GetType().Name + " (see log)"); over = true; }
                 if (!over && InStage > st.Seconds * 1000) { Result(false, st.Title + ": didn't happen within " + st.Seconds + " seconds"); over = true; }
                 if (!over) return false;
+                if (_nextPicture != null) { st.Done = () => true; return false; } // the picture first
                 Undo();
             }
             _stageNo++;
@@ -381,8 +382,8 @@ namespace FrontsAndRivals.Dev
 
         // ---------------------------------------------------------------- outfits
 
-        /// <summary>Every outfit, four to a picture in daylight, then the women's blazer with each shirt that could go under
-        /// it. Clothes poking through each other can only be seen, not tested.</summary>
+        /// <summary>Every outfit, four to a picture in daylight, then the ones worn open with another shirt that could go under
+        /// them. Clothes poking through each other can only be seen, not tested.</summary>
         private void AddOutfits()
         {
             if (!Wardrobe.Enabled) return;
@@ -400,12 +401,13 @@ namespace FrontsAndRivals.Dev
                         }
                     if (d != null) people.Add(new KeyValuePair<string, Dressing>(style.Key.Replace("player_", "") + " " + look.Gender + Top(look), d));
                 }
-            foreach (int under in new[] { 38, 39, 24, 34, 40, 41, 64, 65, 66, 67, 101, 216, 217, 9, 23, 25 })
+            foreach (string open in new[] { "f451", "f458", "f548", "m428", "m508" })
             {
-                Dressing d = OutfitRules.Choose(Wardrobe.Data, Owners.Velvet, CrewColors.ForCrew(Owners.Velvet), 77, true);
-                if (d == null) break;
-                d.Under = new OutfitPiece { Drawable = under, Texture = 0 };
-                people.Add(new KeyValuePair<string, Dressing>("blazer " + under, d));
+                Dressing d = people.Where(p => p.Key.EndsWith(" " + open)).Select(p => p.Value).FirstOrDefault();
+                if (d == null) continue;
+                var other = new Dressing { Female = d.Female, Look = d.Look, Colour = d.Colour, Hair = d.Hair, HairTint = d.HairTint, Mother = d.Mother, Father = d.Father,
+                    ShapeMix = d.ShapeMix, SkinMix = d.SkinMix, Legs = d.Legs, Shoes = d.Shoes, Under = new OutfitPiece { Drawable = d.Female ? 216 : 10, Texture = 0 } };
+                people.Add(new KeyValuePair<string, Dressing>("try " + open + " with " + other.Under.Drawable, other));
             }
 
             const int Row = 4;
@@ -428,6 +430,7 @@ namespace FrontsAndRivals.Dev
                 });
             }, () =>
             {
+                Game.Player.WantedLevel = 0; // the runway is off limits: no stars for standing on it
                 if (InStage < 4000) return false;
                 Ped me = Game.Player.Character;
                 if (row.Count > 0)
@@ -471,15 +474,28 @@ namespace FrontsAndRivals.Dev
         }
 
         private string _nextPicture;
+        private Camera _shot;
+        private int _shotAt;
 
-        /// <summary>Turns to someone, a little to the side so you aren't in the way, and takes the picture half a second
-        /// later, once the camera is there.</summary>
+        /// <summary>A picture of someone from the front, taken a second later so the camera is there. The test waits for it.</summary>
         private void PictureOf(Ped who, string name)
         {
+            if (!_full) return;
             if (who == null || !who.Exists()) { Picture(name); return; }
-            Face(who.Position);
-            GameplayCamera.RelativeHeading = 14f;
+            EndShot();
+            _shot = GTA.World.CreateCamera(who.Position + who.ForwardVector * 3.2f + new Vector3(0f, 0f, 0.4f), Vector3.Zero, 45f);
+            if (_shot != null) { _shot.PointAt(who); GTA.World.RenderingCamera = _shot; }
+            _shotAt = Game.GameTime + 1000;
             _nextPicture = name;
+        }
+
+        private void EndShot()
+        {
+            _nextPicture = null;
+            if (_shot == null) return;
+            GTA.World.RenderingCamera = null;
+            _shot.Delete();
+            _shot = null;
         }
 
         // ---------------------------------------------------------------- front perks
@@ -689,13 +705,14 @@ namespace FrontsAndRivals.Dev
                 return true;
             });
 
-            Add("A rival front warns you, then fights", 90, () => StandAt(_rival, 9f), () =>
+            bool warned = false;
+            Add("A rival front warns you, then fights", 90, () => { warned = false; StandAt(_rival, 9f); }, () =>
             {
                 List<Ped> crew = CrewPeds(Door(_rival), 60f, null);
                 if (crew.Count == 0) return false;
                 if (_mark == 0) { _mark = Game.GameTime; Face(crew[0].Position); return false; }
                 int t = Game.GameTime - _mark;
-                if (t >= 2000 && t < 2600) Picture("a rival front's warning");
+                if (t >= 2000 && !warned) { warned = true; Picture("a rival front's warning"); }
                 if (!AnyoneFightingYou(crew)) return false;
                 Result(t > 1500, t > 1500 ? "Rival guards: they fought once you'd ignored them for " + t / 1000 + " seconds" : "Rival guards: they attacked at once, without a warning");
                 Picture("a rival front fighting back");

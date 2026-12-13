@@ -119,8 +119,14 @@ namespace FrontsAndRivals.Dev
         /// <summary>Every 0.5 s from the Streamer job.</summary>
         public void Update()
         {
-            if (!Running) return;
-            if (_nextPicture != null) { string p = _nextPicture; _nextPicture = null; Picture(p); }
+            if (!Running) { EndShot(); return; }
+            if (_nextPicture != null)
+            {
+                if (Game.GameTime < _shotAt) return;
+                string p = _nextPicture;
+                EndShot();
+                Picture(p);
+            }
             try { Tick(); if (Running) Progress(); }
             catch (Exception ex)
             {

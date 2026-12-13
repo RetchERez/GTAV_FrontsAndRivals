@@ -95,7 +95,7 @@
       "t0": 0
      }
     ],
-    "under": "plain",
+    "under": "none",
     "legs": "ir",
     "shoes": "ir",
     "uniform": true
@@ -194,7 +194,7 @@
       }
      }
     ],
-    "under": "plain",
+    "under": "suit",
     "legs": null,
     "shoes": "vs",
     "uniform": true
@@ -309,11 +309,11 @@
      },
      {
       "c": 3,
-      "d": 4,
+      "d": 112,
       "t0": 0
      }
     ],
-    "under": "plain",
+    "under": "none",
     "legs": "street",
     "shoes": "street"
    },
@@ -347,11 +347,11 @@
      },
      {
       "c": 3,
-      "d": 3,
+      "d": 132,
       "t0": 0
      }
     ],
-    "under": "plain",
+    "under": "none",
     "legs": "street",
     "shoes": "street"
    },
@@ -515,7 +515,7 @@
       "t0": 0
      }
     ],
-    "under": "none",
+    "under": "plain",
     "legs": "suit",
     "shoes": "formal"
    },
@@ -591,7 +591,7 @@
       "t0": 0
      }
     ],
-    "under": "none",
+    "under": "plain",
     "legs": "suit",
     "shoes": "formal"
    },
@@ -668,7 +668,7 @@
       "t0": 0
      }
     ],
-    "under": "shirt",
+    "under": "plain",
     "legs": "smt_uni",
     "shoes": "smt_uni",
     "uniform": true
@@ -816,7 +816,7 @@
       "t0": 0
      }
     ],
-    "under": "none",
+    "under": "plain",
     "legs": "biker",
     "shoes": "boots"
    },
@@ -845,7 +845,7 @@
       "t0": 0
      }
     ],
-    "under": "none",
+    "under": "plain",
     "legs": "biker",
     "shoes": "boots"
    },
@@ -879,11 +879,11 @@
      },
      {
       "c": 3,
-      "d": 4,
+      "d": 112,
       "t0": 0
      }
     ],
-    "under": "plain",
+    "under": "none",
     "legs": "bik_uni",
     "shoes": "bik_uni",
     "uniform": true
@@ -918,11 +918,11 @@
      },
      {
       "c": 3,
-      "d": 3,
+      "d": 132,
       "t0": 0
      }
     ],
-    "under": "plain",
+    "under": "none",
     "legs": "bik_uni",
     "shoes": "bik_uni",
     "uniform": true
@@ -1040,7 +1040,7 @@
       "t0": 0
      }
     ],
-    "under": "none",
+    "under": "plain",
     "legs": "club",
     "shoes": "formal"
    },
@@ -1150,11 +1150,11 @@
      },
      {
       "c": 3,
-      "d": 4,
+      "d": 112,
       "t0": 0
      }
     ],
-    "under": "plain",
+    "under": "none",
     "legs": "street",
     "shoes": "street"
    },
@@ -1269,7 +1269,7 @@
       "t0": 0
      }
     ],
-    "under": "none",
+    "under": "plain",
     "legs": "club",
     "shoes": "formal"
    },
@@ -1307,7 +1307,7 @@
       "t0": 0
      }
     ],
-    "under": "shirt",
+    "under": "plain",
     "legs": "club",
     "shoes": "formal"
    },
@@ -1519,7 +1519,7 @@
       "t0": 0
      }
     ],
-    "under": "plain",
+    "under": "none",
     "legs": "tactical",
     "shoes": "tactical",
     "hatColour": true
@@ -2155,6 +2155,10 @@
     "shirt": {
      "d": 24,
      "t": 0
+    },
+    "suit": {
+     "d": 216,
+     "t": 0
     }
    }
   }
@@ -2351,8 +2355,6 @@
      "f": [
       429,
       430,
-      458,
-      459,
       476,
       477,
       575,
@@ -2749,8 +2751,6 @@
      "f": [
       429,
       430,
-      458,
-      459,
       476,
       477,
       575,
@@ -2945,8 +2945,6 @@
      "f": [
       429,
       430,
-      458,
-      459,
       476,
       477,
       575,
@@ -3240,8 +3238,6 @@
      "f": [
       429,
       430,
-      458,
-      459,
       476,
       477,
       575,

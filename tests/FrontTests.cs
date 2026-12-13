@@ -495,7 +495,14 @@ static class FrontTests
                 && PerkRules.NeedsRepairOrWash(true, true, 800f, 1000f, 0f) && !PerkRules.NeedsRepairOrWash(true, true, 990f, 1000f, 0f)
                 && PerkRules.NeedsHealth(true, 150, 200) && !PerkRules.NeedsHealth(true, 200, 200));
         }
-        T.True("Vinewood Elite all wear the black long suit, the men with a shirt and tie, the women in a plain white shirt", Enumerable.Range(0, 200).All(i => { var x = OutfitRules.Choose(od, "VS", "blue", i); return x.Look.Uniform && x.Look.Under == (x.Female ? "plain" : "shirt"); }));
+        T.True("Vinewood Elite all wear the black long suit, the men with a shirt and tie, the women in a plain white shirt", Enumerable.Range(0, 200).All(i => { var x = OutfitRules.Choose(od, "VS", "blue", i); return x.Look.Uniform && x.Look.Under == (x.Female ? "suit" : "shirt"); }));
+        {
+            Func<OutfitLook, int, int> part = (l, c) => l.Parts.Where(p => p.Component == c).Select(p => p.Drawable).FirstOrDefault();
+            var all = od.Styles.Values.SelectMany(x => x).ToList();
+            T.True("Every under-layer an outfit asks for exists", all.All(l => od.Neutral[l.Gender].Under.ContainsKey(l.Under ?? "none")));
+            T.True("The sleeveless gilets have whole arms, not just hands", all.Where(l => part(l, 11) == (l.Gender == "m" ? 510 : 550)).All(l => part(l, 3) == (l.Gender == "m" ? 112 : 132)));
+            T.True("Tops worn open always have a shirt under them", all.Where(l => (l.Gender == "m" ? new[] { 428, 508 } : new[] { 458, 548, 451 }).Contains(part(l, 11))).All(l => l.Under == "plain"));
+        }
         T.True("Matching always matches: one uniform per gender for every style in every colour, down to the trousers and shoes",
             CrewColors.Styles.All(st => CrewColors.All.All(c => new[] { false, true }.All(f => Enumerable.Range(0, 40).Select(i => OutfitRules.Choose(od, CrewColors.StyleKey(st), c.Key, i, f, false, false))
                 .Select(x => x.Look.Uniform + "/" + Clothes(x)).Distinct().Count() == 1 && OutfitRules.Choose(od, CrewColors.StyleKey(st), c.Key, 1, f, false, false).Look.Uniform))));
