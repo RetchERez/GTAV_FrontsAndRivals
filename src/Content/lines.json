@@ -21,13 +21,13 @@
     "You got lucky at the {front}. Luck runs out. - {leader}"
   ],
   "heldClean": [
-    "{crew} came for the {front}, took one look at {guard} and the others, and backed off.",
+    "{crew} came for the {front}, saw {guard} and the others, and backed off.",
     "{crew} sized up the {front} and thought better of it. Nobody got hurt on their side.",
     "{crew} rolled up on the {front}, saw who was waiting and drove off again."
   ],
   "held": [
     "{guard} and the others held the {front}. {crew} lost {lostPeople}.",
-    "{crew} hit the {front} and went home lighter. {guard} says it's quiet again.",
+    "{crew} hit the {front} and lost people. {guard} says it's quiet again.",
     "The {front} is still ours, and {crew} lost {lostPeople} trying."
   ],
   "lost": [
@@ -36,7 +36,7 @@
     "The {front} is gone. {leader} has their own people on the door."
   ],
   "damaged": [
-    "{crew} trashed the {front}, but it's still ours. No take tonight while it gets cleaned up."
+    "{crew} trashed the {front}, but it's still ours. It won't make any money tonight."
   ],
   "guardDied": [
     "{guard} didn't make it out of the {front}.",
@@ -86,7 +86,7 @@
     "Shots in {area} last night. The {front} belongs to {crew} now."
   ],
   "brokerIntro": [
-    "Fronts & Rivals: the {crew} run the {front} in {area}. Take out the soldiers watching it and it's your first front. Press {officeKeys} to open the Office."
+    "{crew} run the {front} in {area}. Take out the soldiers to own it. {officeKeys}: Office."
   ],
   "brokerTip": [
     "{crew} hold the {front} in {area}. Take out their guards and it's yours."

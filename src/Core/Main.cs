@@ -925,7 +925,7 @@ namespace FrontsAndRivals.Core
                     CrewDef tc = _content.Crew(_empire.OwnerOf(tip));
                     // One line in the midnight report rather than a text of its own: midnight already brings the most news.
                     if (tf != null && tc != null && showStreet)
-                        report.Add(Lang.T(new[] { "main.tipOff.line1", "main.tipOff.line2", "main.tipOff.line3" }[_rng.Next(3)], "crew", tc.Tagged, "front", Paint.Front(tf), "area", Paint.Place(tf.Area)));
+                        report.Insert(0, Lang.T(new[] { "main.tipOff.line1", "main.tipOff.line2", "main.tipOff.line3" }[_rng.Next(3)], "crew", tc.Tagged, "front", Paint.Front(tf), "area", Paint.Place(tf.Area)));
                     Log.Write("Tip-off: " + tip + " is short-handed today");
                 }
                 string cops = Economy.PickCopsRaid(_state, _content, _rng);
@@ -934,9 +934,10 @@ namespace FrontsAndRivals.Core
                     FrontDef cf = _content.Front(cops);
                     CrewDef cc = _content.Crew(_empire.OwnerOf(cops));
                     if (cf != null && cc != null && showStreet)
-                        report.Add(Lang.T(new[] { "main.copsRaid.line1", "main.copsRaid.line2" }[_rng.Next(2)], "crew", cc.Tagged, "front", Paint.Front(cf), "area", Paint.Place(cf.Area)));
+                        report.Insert(0, Lang.T(new[] { "main.copsRaid.line1", "main.copsRaid.line2" }[_rng.Next(2)], "crew", cc.Tagged, "front", Paint.Front(cf), "area", Paint.Place(cf.Area)));
                     Log.Write("Cops raid: police hit " + cops + ", short-handed today");
                 }
+                int must = 1; // what the pop-up never leaves out: the money, and who quit. Then tips, then the rest if it fits.
                 var promoted = new System.Collections.Generic.List<string>();
                 foreach (GuardState up in _empire.DayOnDuty())
                 {
@@ -949,15 +950,15 @@ namespace FrontsAndRivals.Core
                     Log.Write("Midnight: " + q.FullName + " quit over unpaid wages");
                     quit.Add(Paint.Guard(q.ShortName));
                 }
-                if (promoted.Count > 0) report.Add(Lang.T("main.midnight.promoted", "list", string.Join(Lang.T("list.sep"), promoted.ToArray())));
+                if (promoted.Count > 0) report.Add(Lang.T("main.midnight.promoted", "list", NotifyQueue.Names(promoted, Lang.T("list.sep"))));
                 if (quit.Count > 0)
                 {
-                    string q = Lang.T("main.midnight.quit", "list", string.Join(Lang.T("list.sep"), quit.ToArray()));
-                    if (_notifier.Allows(NoteKind.Midnight)) report.Add(q); else _notifier.Send(NoteKind.Staff, Lang.T("main.office"), Lang.T("main.subject.unpaid"), q); // never missed
+                    string q = Lang.T("main.midnight.quit", "list", NotifyQueue.Names(quit, Lang.T("list.sep")));
+                    if (_notifier.Allows(NoteKind.Midnight)) { report.Insert(0, q); must++; } else _notifier.Send(NoteKind.Staff, Lang.T("main.office"), Lang.T("main.subject.unpaid"), q); // never missed
                 }
                 if (pay.Income == 0 && pay.Wages == 0)
                 {
-                    if (report.Count > 0) _notifier.Send(NoteKind.Midnight, Lang.T("main.office"), Lang.T("main.subject.midnight"), string.Join(" ", report.ToArray()));
+                    if (report.Count > 0) _notifier.Send(NoteKind.Midnight, Lang.T("main.office"), Lang.T("main.subject.midnight"), NotifyQueue.Fit(report, must, NotifyQueue.ReportWidth, Lang.T("main.midnight.more")), string.Join(" ", report.ToArray()));
                     continue;
                 }
                 // Never below zero: only Loyal guards are left waiting for their money if it doesn't cover them.
@@ -966,7 +967,7 @@ namespace FrontsAndRivals.Core
                 Log.Write("Midnight day " + _state.Day + ": income " + pay.Income + ", wages " + pay.Wages + ", net " + pay.Net);
                 if (pay.Net > 0) Sounds.Play(Cue.MidnightTake);
                 report.Insert(0, Lang.T("main.midnight.pay", "income", Paint.Cash("$" + pay.Income.ToString("N0")), "wages", Paint.Cash("$" + pay.Wages.ToString("N0")), "net", Paint.Cash((pay.Net < 0 ? "-$" : "$") + Math.Abs(pay.Net).ToString("N0"))));
-                _notifier.Send(NoteKind.Midnight, Lang.T("main.office"), Lang.T("main.subject.midnight"), string.Join(" ", report.ToArray()));
+                _notifier.Send(NoteKind.Midnight, Lang.T("main.office"), Lang.T("main.subject.midnight"), NotifyQueue.Fit(report, must, NotifyQueue.ReportWidth, Lang.T("main.midnight.more")), string.Join(" ", report.ToArray()));
                 changed = true;
             }
             if (nights > 0) EmpireChanged(); // quitters leave their posts

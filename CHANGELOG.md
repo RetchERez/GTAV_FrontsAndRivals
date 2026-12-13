@@ -35,7 +35,8 @@ Office & polish:
 - The Office makes room for other mods that share the same one-menu-at-a-time rule; attackers running from a lost fight no longer take a car that a mission or another mod is using
 - Every tip, timer and number in the Office was checked against what the game really does, and the wrong ones fixed: a front is yours the moment its last soldier drops, new recruits wait until the next morning, and income and wages now include the INI's multipliers
 - Names in messages wear their gang's colour: the people, the crew and the front each in the colour of whoever they belong to, with money in green and place names in bold
-- A crew's type and its leaders' characters are now translated in every language, and long messages are never cut short in any alphabet
+- A crew's type and its leaders' characters are now translated in every language, and messages are never cut off in any alphabet
+- Messages, tips and the attack alert are shorter in every language, and the midnight report shows what matters most with the rest under Messages
 - Tough guards get hurt half as often on raids too, as their trait says, and guard deaths and injuries are kept on the Messages page
 - Cleaned up internal HUD/menu code and cleared all compiler warnings
 

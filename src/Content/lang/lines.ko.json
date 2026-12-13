@@ -21,13 +21,13 @@
     "{front}에선 운이 좋았지. 운은 떨어지게 돼 있어. - {leader}"
   ],
   "heldClean": [
-    "{crew} 놈들이 {front}에 왔다가 {guard}랑 애들 보고는 그냥 물러났어.",
+    "{crew} 놈들이 {front}에 왔다가 {guard} 일행을 보고 물러났어.",
     "{crew} 놈들이 {front}을(를) 훑어보더니 생각을 바꿨어. 그쪽은 다친 놈 하나 없어.",
     "{crew} 놈들이 {front}에 몰려왔다가 누가 기다리는지 보고 그냥 차 돌렸어."
   ],
   "held": [
     "{guard}랑 애들이 {front}을(를) 지켜냈어. {crew} 쪽 손실: {lostPeople}.",
-    "{crew} 놈들이 {front}을(를) 쳤다가 머릿수만 줄어서 돌아갔어. {guard} 말로는 다시 조용하대.",
+    "{crew} 놈들이 {front}을(를) 쳤다가 사람만 잃었어. {guard} 말로는 다시 조용하대.",
     "{front}은(는) 아직 우리 거야. {crew} 놈들은 그러다 {lostPeople} 잃었고."
   ],
   "lost": [
@@ -36,7 +36,7 @@
     "{front}은(는) 끝났어. {leader}이(가) 자기 애들을 문 앞에 세웠어."
   ],
   "damaged": [
-    "{crew} 놈들이 {front}을(를) 박살 냈는데, 아직 우리 거야. 치우는 동안 오늘 밤 수입은 없어."
+    "{crew} 놈들이 {front}을(를) 박살 냈지만 아직 우리 거야. 오늘 밤 수입은 없어."
   ],
   "guardDied": [
     "{guard}, {front}에서 살아 나오지 못했어.",
@@ -86,7 +86,7 @@
     "어젯밤 {area}에서 총소리 났어. 이제 {front}은(는) {crew} 거야."
   ],
   "brokerIntro": [
-    "Fronts & Rivals: {area}의 {front}는 {crew} 거야. 지키는 놈들 처치하면 네 첫 거점이 돼. {officeKeys}을(를) 누르면 사무실이 열려."
+    "{area}의 {front}은(는) {crew} 거야. 조직원을 쓸어버리면 네 거야. {officeKeys}: 사무실."
   ],
   "brokerTip": [
     "{area}의 {front}은(는) {crew} 거야. 경비를 쓸어버리면 네 거야."

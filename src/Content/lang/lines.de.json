@@ -1,6 +1,6 @@
 {
   "brokerIntro": [
-    "Fronts & Rivals: Die {crew} betreiben die {front} in {area}. Schalt die Soldaten aus, die sie bewachen, und sie ist deine erste Front. Drück {officeKeys}, um das Büro zu öffnen."
+    "{crew} halten die Front {front} in {area}. Erledige die Soldaten, und sie ist deine. {officeKeys}: Büro."
   ],
   "brokerTip": [
     "{crew} halten die Front {front} in {area}. Erledige ihre Wachen, dann gehört sie dir."
@@ -12,7 +12,7 @@
     "{crew} haben bei dem Angriff ihre Soldaten verheizt. Ihre Front {front} ist gerade dünn besetzt."
   ],
   "damaged": [
-    "{crew} haben die Front {front} verwüstet, aber sie gehört noch uns. Heute Nacht keine Einnahmen, solange aufgeräumt wird."
+    "{crew} haben die Front {front} verwüstet, aber sie gehört noch uns. Heute Nacht keine Einnahmen."
   ],
   "frontTaken": [
     "Die Front {front} gehört dir. Stell Wachen hin, bevor {crew} sie sich zurückholen."
@@ -27,12 +27,12 @@
   ],
   "held": [
     "{guard} und die anderen haben die Front {front} gehalten. {crew} haben {lostPeople} verloren.",
-    "{crew} haben die Front {front} angegriffen und sind leichter heimgefahren. {guard} sagt, es ist wieder ruhig.",
+    "{crew} haben die Front {front} angegriffen und Leute verloren. {guard} sagt, es ist wieder ruhig.",
     "Die Front {front} gehört immer noch uns, und {crew} haben dabei {lostPeople} verloren."
   ],
   "heldClean": [
-    "{crew} kamen für die Front {front}, sahen {guard} und die anderen und zogen wieder ab.",
-    "{crew} haben sich die Front {front} angesehen und es sich anders überlegt. Bei ihnen wurde keiner verletzt.",
+    "{crew} wollten die Front {front}, sahen {guard} und die anderen und zogen wieder ab.",
+    "{crew} haben sich die Front {front} angesehen und es sich anders überlegt. Keiner verletzt.",
     "{crew} sind bei der Front {front} vorgefahren, haben gesehen, wer wartet, und sind wieder weg."
   ],
   "lastWarning": [

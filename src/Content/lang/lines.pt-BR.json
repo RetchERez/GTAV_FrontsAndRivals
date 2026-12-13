@@ -21,13 +21,13 @@
     "Você teve sorte no {front}. Sorte acaba. - {leader}"
   ],
   "heldClean": [
-    "{crew} vieram pro {front}, deram uma olhada em {guard} e nos outros, e recuaram.",
+    "{crew} foram atrás do {front}, viram {guard} e os outros, e recuaram.",
     "{crew} mediram o {front} e pensaram melhor. Ninguém do lado deles se machucou.",
     "{crew} encostaram no {front}, viram quem estava esperando e meteram o pé."
   ],
   "held": [
     "{guard} e os outros seguraram o {front}. Baixas de {crew}: {lostPeople}.",
-    "{crew} atacaram o {front} e voltaram mais leves. {guard} diz que está tudo quieto de novo.",
+    "{crew} atacaram o {front} e perderam gente. {guard} diz que está tudo quieto de novo.",
     "O {front} continua nosso. Baixas de {crew} na tentativa: {lostPeople}."
   ],
   "lost": [
@@ -36,7 +36,7 @@
     "Já era o {front}. {leader} botou o pessoal dele na porta."
   ],
   "damaged": [
-    "{crew} destruíram o {front}, mas ele ainda é nosso. Sem grana hoje enquanto arrumam a bagunça."
+    "{crew} destruíram o {front}, mas ele ainda é nosso. Hoje à noite não rende nada."
   ],
   "guardDied": [
     "{guard} não saiu vivo do {front}.",
@@ -86,7 +86,7 @@
     "Teve tiroteio em {area} ontem à noite. O {front} agora é de {crew}."
   ],
   "brokerIntro": [
-    "Fronts & Rivals: os {crew} controlam o {front} em {area}. Apague os soldados que vigiam e é sua primeira fachada. Aperte {officeKeys} pra abrir o Escritório."
+    "{crew} controlam o {front} em {area}. Elimine os soldados e é seu. {officeKeys} abre o Escritório."
   ],
   "brokerTip": [
     "{crew} controlam o {front} em {area}. Elimine os guardas e é seu."

@@ -1,7 +1,7 @@
 {
   "warning": [
     "Si dice che la banda {crew} voglia l'attività {front}. Stanotte.",
-    "Occhio. Le macchine della banda {crew} continuano a girare intorno all'attività {front}. Sta per succedere qualcosa.",
+    "Occhio. Le macchine della banda {crew} girano intorno all'attività {front}. Qualcosa bolle in pentola.",
     "Qualcuno della banda {crew} va in giro a chiedere quanta gente tieni all'attività {front}.",
     "Mio cugino dice che la banda {crew} si sta armando. Il bersaglio è l'attività {front}.",
     "La banda {crew} fa la grossa sull'attività {front}. Aspettati visite."
@@ -21,13 +21,13 @@
     "All'attività {front} ti è andata bene. La fortuna finisce. - {leader}"
   ],
   "heldClean": [
-    "La banda {crew} è venuta per l'attività {front}, ha dato un'occhiata a {guard} e agli altri, e ha fatto marcia indietro.",
+    "La banda {crew} puntava all'attività {front}, ha visto {guard} e gli altri e si è ritirata.",
     "La banda {crew} ha studiato l'attività {front} e ci ha ripensato. Nessun ferito dalla loro parte.",
     "La banda {crew} si è presentata all'attività {front}, ha visto chi l'aspettava e se n'è andata."
   ],
   "held": [
     "{guard} e gli altri hanno tenuto l'attività {front}. La banda {crew} ha perso {lostPeople}.",
-    "La banda {crew} ha attaccato l'attività {front} ed è tornata a casa con qualcuno in meno. {guard} dice che è tutto tranquillo.",
+    "La banda {crew} ha attaccato l'attività {front} e ha perso uomini. {guard} dice che ora è calmo.",
     "L'attività {front} è ancora nostra, e la banda {crew} ci ha rimesso {lostPeople}."
   ],
   "lost": [
@@ -36,7 +36,7 @@
     "L'attività {front} non è più nostra. {leader} ha messo la sua gente alla porta."
   ],
   "damaged": [
-    "La banda {crew} ha distrutto l'attività {front}, ma è ancora nostra. Niente incasso stanotte mentre si sistema."
+    "La banda {crew} ha devastato l'attività {front}, ma è ancora nostra. Stanotte niente incasso."
   ],
   "guardDied": [
     "Per {guard} non c'è stato niente da fare all'attività {front}.",
@@ -86,7 +86,7 @@
     "Spari a {area} ieri notte. Ora l'attività {front} è della banda {crew}."
   ],
   "brokerIntro": [
-    "Fronts & Rivals: i {crew} gestiscono l'{front} a {area}. Elimina i soldati che lo sorvegliano ed è la tua prima copertura. Premi {officeKeys} per aprire l'Ufficio."
+    "La banda {crew} ha l'attività {front}, zona {area}. Elimina i soldati ed è tua. {officeKeys}: Ufficio."
   ],
   "brokerTip": [
     "La banda {crew} controlla l'attività {front}, zona {area}. Elimina le guardie ed è tua."

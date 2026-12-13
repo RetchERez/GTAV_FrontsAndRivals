@@ -184,7 +184,6 @@ namespace FrontsAndRivals.Attacks
             string text = leader != null
                 ? Lang.Plural("attack.alert.led", minutes, "crew", crew.Tagged, "front", Paint.Front(front), "leader", Paint.Of(a.Crew, leader.DisplayName))
                 : Lang.Plural("attack.alert.unled", minutes, "crew", crew.Tagged, "front", Paint.Front(front));
-            if (live) text += " " + Lang.T("attack.alert.fight") + (s.RouteOff || s.HideBlips ? "" : " " + Lang.T("attack.alert.route"));
             _notifierPost(NoteKind.AttackWarning, Lang.T("attack.office"), Lang.T("attack.alert.subject", "front", Paint.Front(front)), text);
             if (leader != null && leader.LeaderTrait == LeaderTrait.Showboat)
                 _notifierPost(NoteKind.Taunt, Paint.Of(a.Crew, leader.DisplayName), crew.Tagged, _content.Lines.Pick(_rng(), "taunt", tokens));
@@ -518,7 +517,7 @@ namespace FrontsAndRivals.Attacks
             var lost = new List<string>();
             foreach (GuardState g in o.Dead) lost.Add(Lang.T("attack.raid.guardDead", "guard", Paint.Guard(g.ShortName)));
             foreach (GuardState g in o.Injured) lost.Add(Lang.T("attack.raid.guardHurt", "guard", Paint.Guard(g.ShortName)));
-            string cost = lost.Count == 0 ? Lang.T("attack.raid.everyoneBack") : Lang.T("attack.raid.casualties", "list", string.Join(Lang.T("list.sep"), lost.ToArray()));
+            string cost = lost.Count == 0 ? Lang.T("attack.raid.everyoneBack") : Lang.T("attack.raid.casualties", "list", NotifyQueue.Names(lost, Lang.T("list.sep")));
             if (o.Won)
             {
                 Sounds.Play(Cue.FrontTaken);

@@ -128,6 +128,42 @@ namespace FrontsAndRivals.Core
 
         public void Clear() { _queue.Clear(); }
 
+        /// <summary>How long a pop-up may get, as it looks on screen: about one of the game's 99-character text slots for a
+        /// normal message, a bit over one and a half for the midnight report.</summary>
+        public const int NormalWidth = 99, ReportWidth = 160;
+
+        /// <summary>How wide a text looks: no colour codes, a controller icon as two letters, Asian letters double.</summary>
+        public static int Width(string text)
+        {
+            text = System.Text.RegularExpressions.Regex.Replace(System.Text.RegularExpressions.Regex.Replace(text ?? "", "~[A-Z_]{2,}~", "##"), "~[a-z]~", "");
+            int n = 0;
+            foreach (char ch in text) n += ch >= 0x2E80 ? 2 : 1;
+            return n;
+        }
+
+        /// <summary>A report that stays short: the first sentences always, then as many as fit. If any had to go, it ends with
+        /// the line that says where the rest is.</summary>
+        public static string Fit(System.Collections.Generic.IList<string> sentences, int always, int width, string more)
+        {
+            var kept = new System.Collections.Generic.List<string>();
+            int used = 0;
+            bool cut = false;
+            for (int i = 0; i < sentences.Count; i++)
+            {
+                int w = Width(sentences[i]) + 1;
+                if (i < always || used + w <= width) { kept.Add(sentences[i]); used += w; } else cut = true;
+            }
+            if (cut) kept.Add(more);
+            return string.Join(" ", kept.ToArray());
+        }
+
+        /// <summary>Two names, then "+3" for the rest.</summary>
+        public static string Names(System.Collections.Generic.IList<string> names, string separator)
+        {
+            if (names.Count <= 3) return string.Join(separator, System.Linq.Enumerable.ToArray(names));
+            return string.Join(separator, new[] { names[0], names[1] }) + " +" + (names.Count - 2);
+        }
+
         /// <summary>The most the game takes in one piece, in UTF-8 bytes (a Russian letter is 2, a Chinese or Japanese one 3),
         /// and the most pieces in one text.</summary>
         public const int PieceBytes = 99, MostPieces = 10;

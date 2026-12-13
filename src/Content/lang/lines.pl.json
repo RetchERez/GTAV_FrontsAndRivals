@@ -21,13 +21,13 @@
     "Miałeś farta w lokalu {front}. Szczęście się kończy. - {leader}"
   ],
   "heldClean": [
-    "Ekipa {crew} przyszła po lokal {front}, ale na drzwiach stali {guard} i reszta. Odpuścili.",
+    "Ekipa {crew} przyszła po lokal {front}, zobaczyła, że pilnuje go {guard}, i odpuściła.",
     "Ekipa {crew} obczaiła lokal {front} i zmieniła zdanie. Nikt u nich nie oberwał.",
     "Ekipa {crew} podjechała pod lokal {front}, zobaczyła, kto czeka, i odjechała."
   ],
   "held": [
     "{guard} i reszta obronili lokal {front}. Ekipa {crew} straciła {lostPeople}.",
-    "Ekipa {crew} uderzyła na lokal {front} i wróciła uszczuplona. {guard} mówi, że znowu jest spokój.",
+    "Ekipa {crew} uderzyła na lokal {front} i straciła ludzi. {guard} mówi, że znowu jest spokój.",
     "Lokal {front} wciąż jest nasz, a ekipa {crew} straciła przy tym {lostPeople}."
   ],
   "lost": [
@@ -36,7 +36,7 @@
     "Lokal {front} przepadł. {leader} postawił na drzwiach swoich ludzi."
   ],
   "damaged": [
-    "Ekipa {crew} zdemolowała lokal {front}, ale wciąż jest nasz. Dziś bez utargu, trwa sprzątanie."
+    "Ekipa {crew} zdemolowała lokal {front}, ale wciąż jest nasz. Dziś w nocy nie zarobi."
   ],
   "guardDied": [
     "{guard} nie żyje. To było w lokalu {front}.",
@@ -86,7 +86,7 @@
     "Wczoraj w nocy strzelanina w dzielnicy {area}. Lokal {front} należy teraz do ekipy {crew}."
   ],
   "brokerIntro": [
-    "Fronts & Rivals: ekipa {crew} trzyma lokal {front} w dzielnicy {area}. Załatw żołnierzy, którzy go pilnują, a będzie to twój pierwszy lokal. Wciśnij {officeKeys}, by otworzyć Biuro."
+    "Ekipa {crew} trzyma lokal {front} ({area}). Załatw żołnierzy, a będzie twój. {officeKeys} otwiera Biuro."
   ],
   "brokerTip": [
     "Ekipa {crew} trzyma lokal {front} w dzielnicy {area}. Załatw ich strażników, a będzie twój."

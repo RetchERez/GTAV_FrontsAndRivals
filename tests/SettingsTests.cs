@@ -66,6 +66,11 @@ static class SettingsTests
         var pieces = NotifyQueue.Pieces(longText, 99, 10);
         T.True("Long alerts are sent whole, in pieces of 99 characters or less", string.Concat(pieces) == longText && pieces.TrueForAll(x => x.Length <= 99) && pieces.Count >= 2);
         T.True("...never split inside a colour code", pieces.TrueForAll(x => (x.Length - x.Replace("~", "").Length) % 2 == 0));
+        var night = new[] { "Fronts brought in ~g~$12,500~s~, wages ~g~$2,500~s~, net ~g~$10,000~s~.", new string('a', 70), new string('b', 60), "Short one." };
+        string fit = NotifyQueue.Fit(night, 1, NotifyQueue.ReportWidth, "More.");
+        T.True("The midnight report stays short and says where the rest is", fit.StartsWith(night[0] + " " + night[1]) && !fit.Contains("bbb") && fit.EndsWith("Short one. More.") && NotifyQueue.Width(fit) <= 170);
+        T.Equal("A quiet night is sent whole", NotifyQueue.Fit(new[] { "One.", "Two." }, 1, 160, "More."), "One. Two.");
+        T.Equal("Long lists of names end in a number", NotifyQueue.Names(new[] { "A", "B", "C", "D", "E" }, ", ") + "|" + NotifyQueue.Names(new[] { "A", "B", "C" }, ", "), "A, B +3|A, B, C");
         T.True("A short alert is one piece", NotifyQueue.Pieces("Waypoint set.", 99, 10).Count == 1);
         string ru = "~r~Dead Kings~s~ держат точку ~r~Car Wash~s~, а ваши люди продержатся ещё минуты четыре. Нажми ~INPUT_FRONTEND_ACCEPT~, чтобы открыть Офис и нанять новых бойцов за ~g~$1,500~s~ каждого.";
         string ja = string.Concat(System.Linq.Enumerable.Repeat("フロントを守るガードが~g~$1,500~s~で雇える。", 12));

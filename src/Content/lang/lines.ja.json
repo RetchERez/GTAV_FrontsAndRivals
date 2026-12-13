@@ -1,6 +1,6 @@
 {
   "brokerIntro": [
-    "Fronts & Rivals：{area}の{front}は{crew}が仕切ってる。見張りのソルジャーを片付ければ、お前の最初のフロントだ。{officeKeys}でオフィスを開け。"
+    "{area}の{front}は{crew}のものだ。ソルジャーを片付ければ奪える。{officeKeys}でオフィス。"
   ],
   "brokerTip": [
     "{area}の{front}は{crew}が押さえてる。ガードを片付けりゃ、お前のもんだ。"
@@ -12,7 +12,7 @@
     "{crew}はさっきの襲撃でソルジャーを使い潰した。今、連中の{front}は手薄だぞ。"
   ],
   "damaged": [
-    "{crew}に{front}を荒らされたが、まだウチのもんだ。片付くまで今夜の売上はなし。"
+    "{crew}に{front}を荒らされたが、まだウチのもんだ。今夜の売上はなし。"
   ],
   "frontTaken": [
     "{front}はお前のもんだ。{crew}が取り返しに来る前にガードを置いとけ。"
@@ -27,11 +27,11 @@
   ],
   "held": [
     "{guard}たちが{front}を守り切った。{crew}の犠牲は{lostPeople}だ。",
-    "{crew}は{front}を襲って、人数減らして帰ってった。{guard}の話じゃもう静かだってよ。",
+    "{crew}が{front}を襲って人を失った。{guard}の話じゃもう静かだ。",
     "{front}はまだウチのもんだ。仕掛けてきた{crew}の犠牲は{lostPeople}。"
   ],
   "heldClean": [
-    "{crew}が{front}に来たけど、{guard}たちを見てすぐ引き返した。",
+    "{crew}が{front}に来たが、{guard}たちを見て引き返した。",
     "{crew}は{front}の様子を見て、考え直したらしい。連中に死人はなし。",
     "{crew}が{front}に乗りつけたけど、待ってる顔ぶれを見てまた走り去った。"
   ],

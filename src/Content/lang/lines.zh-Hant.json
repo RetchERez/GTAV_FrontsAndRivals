@@ -1,6 +1,6 @@
 {
   "brokerIntro": [
-    "Fronts & Rivals：{crew}控制著{area}的{front}。幹掉看著它的那幾個打手，它就是你的第一個據點。按{officeKeys}開啟辦公室。"
+    "{crew}佔著{area}的{front}。清掉打手，它就是你的了。{officeKeys}開啟辦公室。"
   ],
   "brokerTip": [
     "{crew}佔著{area}的{front}。清掉他們的守衛，它就是你的了。"
@@ -12,7 +12,7 @@
     "{crew}那一波把打手都耗光了。他們的{front}現在空得很。"
   ],
   "damaged": [
-    "{crew}把{front}砸得稀巴爛，不過還在我們手裡。今晚收拾店面，沒進帳。"
+    "{crew}把{front}砸了，不過還在我們手裡。今晚沒有進帳。"
   ],
   "frontTaken": [
     "{front}歸你了。趕在{crew}回來搶之前派人守著。"
@@ -27,11 +27,11 @@
   ],
   "held": [
     "{guard}和兄弟們守住了{front}。{crew}折了{lostPeople}。",
-    "{crew}來打{front}，結果灰頭土臉地回去了。{guard}說那邊又安靜了。",
+    "{crew}打了{front}，還折了人手。{guard}說那邊又安靜了。",
     "{front}還在我們手裡，{crew}為了它折了{lostPeople}。"
   ],
   "heldClean": [
-    "{crew}衝著{front}來，看了一眼{guard}他們，就退回去了。",
+    "{crew}來打{front}，看見{guard}他們就退了。",
     "{crew}把{front}打量了一番，還是孬了。他們那邊一個都沒傷著。",
     "{crew}開到{front}門口，一看誰在等著，又開走了。"
   ],

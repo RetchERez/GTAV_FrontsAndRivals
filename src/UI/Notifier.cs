@@ -82,9 +82,10 @@ namespace FrontsAndRivals.UI
             return true;
         }
 
-        public void Send(NoteKind kind, string sender, string subject, string message)
+        /// <param name="full">The whole text for the Office's Messages page, when the pop-up is a shorter one.</param>
+        public void Send(NoteKind kind, string sender, string subject, string message, string full = null)
         {
-            Remember(sender, subject, message);
+            Remember(sender, subject, full ?? message);
             if (string.IsNullOrEmpty(message)) return;
             // Flavour (gossip, taunts): two pop-ups a game day at most; the rest are still on the Messages page.
             string today = GTA.World.CurrentDate.ToString("yyyy-MM-dd");

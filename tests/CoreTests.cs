@@ -90,12 +90,29 @@ static class CoreTests
             T.True(code + ".json is one of the 14 languages", Lang.Codes.Contains(code));
         }
 
+        // Pop-ups and help boxes stay short in every language, with ordinary long names filled in. Save and install errors may run longer.
+        var fills = new object[] { "front", "Cold Storage", "crew", "Vinewood Elite", "rival", "Vinewood Elite", "area", "Mirror Park", "leader", "Marcus \"Two-Step\" Delgado", "guard", "Mateo \"Smoke\"",
+            "guard_new", "Marcus \"Two-Step\" Delgado", "name", "Mateo \"Smoke\"", "cash", "$12,500", "income", "$12,500", "wages", "$2,500", "net", "$10,000", "n", "4", "list", "Mateo \"Smoke\", Nadia \"Brick\"",
+            "lostPeople", "3 of their people", "cost", "", "keys", "F7", "officeKeys", "F7", "scar", "put me down at the Cold Storage" };
+        var popup = new System.Text.RegularExpressions.Regex(@"^(attack|main|perk|spawn|ui\.tips|world\.heat|world\.nemesis\.(calmed|furious|vendetta))\b(?!.*(banner|\.job\.|\.log\.|\.save\.|startOver|noLemon|installedTwice))");
+        foreach (string code in Lang.Codes)
+        {
+            int most = code == "en" ? 100 : 120;
+            var tooLong = new System.Collections.Generic.List<string>();
+            foreach (var kv in Lang.Read(System.IO.Path.Combine(langDir, code + ".json")))
+                if (popup.IsMatch(kv.Key) && NotifyQueue.Width(Lang.Fill(kv.Value, fills)) > most) tooLong.Add(kv.Key + " " + NotifyQueue.Width(Lang.Fill(kv.Value, fills)));
+            string linesPath = code == "en" ? System.IO.Path.Combine(root, "src", "Content", "lines.json") : System.IO.Path.Combine(langDir, "lines." + code + ".json");
+            foreach (System.Text.RegularExpressions.Match m in new System.Text.RegularExpressions.Regex("\"((?:[^\"\\\\]|\\\\.)*)\"").Matches(System.IO.File.ReadAllText(linesPath)))
+                if (NotifyQueue.Width(Lang.Fill(m.Groups[1].Value.Replace("\\\"", "\""), fills)) > most) tooLong.Add(m.Groups[1].Value);
+            T.True(code + ": every pop-up fits in " + most + " characters" + (tooLong.Count > 0 ? ": " + string.Join("; ", tooLong) : ""), tooLong.Count == 0);
+        }
+
         // The code: every Lang.T / Lang.Plural with a written key must find it in English.
         var keyRx = new System.Text.RegularExpressions.Regex(@"Lang\.(T|Plural)\(""([a-zA-Z0-9_.]+)""");
         var missing = new System.Collections.Generic.List<string>();
         var leftovers = new System.Collections.Generic.List<string>();
         // Display calls that must never get a sentence written in the code.
-        var shown = new System.Text.RegularExpressions.Regex(@"(Notification\.Show|ShowHelpText|ShowSubtitle|Notifier\.Post|new NativeItem|new NativeListItem<[^>]+>|new NativeCheckboxItem|new NativeSubmenuItem|FightHud\.Draw|Banners\.\w+)\(\s*""[^""]*[A-Za-z]{2}");
+        var shown = new System.Text.RegularExpressions.Regex(@"(OnScreen\.\w+|Notification\.Show|ShowHelpText|ShowSubtitle|Notifier\.Post|new NativeItem|new NativeListItem<[^>]+>|new NativeCheckboxItem|new NativeSubmenuItem|FightHud\.Draw|Banners\.\w+)\(\s*""[^""]*[A-Za-z]{2}");
         foreach (string f in System.IO.Directory.GetFiles(System.IO.Path.Combine(root, "src"), "*.cs", System.IO.SearchOption.AllDirectories))
         {
             string rel = f.Substring(root.Length + 1).Replace('\\', '/');

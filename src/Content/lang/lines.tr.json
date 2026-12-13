@@ -21,13 +21,13 @@
     "{front} işletmesinde şansın yaver gitti. Şans biter. - {leader}"
   ],
   "heldClean": [
-    "{crew} çetesi {front} işletmesine geldi, {guard} ve diğerlerine bir baktı, geri çekildi.",
+    "{crew} çetesi {front} için geldi, {guard} ve diğerlerini görünce geri çekildi.",
     "{crew} çetesi {front} işletmesini süzdü ve vazgeçti. Onların tarafında kimse yaralanmadı.",
     "{crew} çetesi {front} önüne dayandı, kimin beklediğini gördü ve gaza basıp gitti."
   ],
   "held": [
     "{guard} ve diğerleri {front} işletmesini tuttu. {crew} çetesinin kaybı: {lostPeople}.",
-    "{crew} çetesi {front} işletmesine saldırdı ve eksilerek döndü. {guard} ortalığın yine sakin olduğunu söylüyor.",
+    "{crew} çetesi {front} işletmesine saldırıp adam kaybetti. {guard} ortalık yine sakin diyor.",
     "{front} hâlâ bizim. {crew} çetesinin bu uğurdaki kaybı: {lostPeople}."
   ],
   "lost": [
@@ -36,7 +36,7 @@
     "{front} elden gitti. Kapıda artık {leader} kendi adamlarını tutuyor."
   ],
   "damaged": [
-    "{crew} çetesi {front} işletmesini darmadağın etti, ama hâlâ bizim. Toparlanana kadar bu gece kazanç yok."
+    "{crew} çetesi {front} işletmesini dağıttı, ama hâlâ bizim. Bu gece para kazandırmaz."
   ],
   "guardDied": [
     "{guard}, {front} işletmesinden sağ çıkamadı.",
@@ -86,7 +86,7 @@
     "Dün gece {area} bölgesinde silahlar patladı. {front} artık {crew} çetesinin."
   ],
   "brokerIntro": [
-    "Fronts & Rivals: {area}'deki {front}, {crew} çetesinin elinde. Orayı bekleyen askerleri indir, ilk işletmen olsun. Ofis'i açmak için {officeKeys} kullan."
+    "{area} bölgesindeki {front}, {crew} çetesinde. Askerlerini temizle, senin olsun. {officeKeys} Ofis'i açar."
   ],
   "brokerTip": [
     "{crew} çetesi {area} bölgesindeki {front} işletmesini tutuyor. Korumalarını temizle, senin olsun."

@@ -21,13 +21,13 @@
     "T'as eu de la chance à {front}. La chance, ça tourne. - {leader}"
   ],
   "heldClean": [
-    "Le gang {crew} est venu pour {front}, a vu {guard} et les autres, et a reculé.",
+    "{crew} sont venus pour {front}, ont vu {guard} et les autres, et ont reculé.",
     "Le gang {crew} a jaugé {front} et a changé d'avis. Personne de blessé chez eux.",
     "Le gang {crew} s'est pointé à {front}, a vu qui attendait et a redémarré."
   ],
   "held": [
     "{guard} et les autres ont tenu {front}. Le gang {crew} a perdu {lostPeople}.",
-    "Le gang {crew} a attaqué {front} et est reparti plus léger. {guard} dit que c'est calme maintenant.",
+    "{crew} ont attaqué {front} et perdu du monde. {guard} dit que c'est calme maintenant.",
     "{front} est toujours à nous, et le gang {crew} a perdu {lostPeople} en essayant."
   ],
   "lost": [
@@ -36,7 +36,7 @@
     "{front}, c'est fini. {leader} a mis ses propres gars à la porte."
   ],
   "damaged": [
-    "Le gang {crew} a saccagé {front}, mais elle est toujours à nous. Pas de recette ce soir, le temps de nettoyer."
+    "{crew} ont saccagé {front}, mais elle est toujours à nous. Pas de recette ce soir."
   ],
   "guardDied": [
     "{guard} n'est pas ressorti vivant de {front}.",
@@ -86,7 +86,7 @@
     "Des coups de feu à {area} la nuit dernière. {front} appartient au gang {crew} maintenant."
   ],
   "brokerIntro": [
-    "Fronts & Rivals : les {crew} tiennent le {front} à {area}. Élimine les soldats qui le surveillent et ce sera ta première façade. Appuie sur {officeKeys} pour ouvrir le Bureau."
+    "{crew} tiennent {front}, à {area}. Élimine les soldats et c'est à toi. {officeKeys} ouvre le Bureau."
   ],
   "brokerTip": [
     "Le gang {crew} tient {front}, à {area}. Élimine ses gardes et elle est à toi."
