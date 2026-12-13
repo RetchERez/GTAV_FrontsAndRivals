@@ -57,7 +57,8 @@ namespace FrontsAndRivals.Core
         {
             if (Function.Call<bool>(Hash.IS_MINIGAME_IN_PROGRESS)) return PauseReason.Minigame;
             if (Function.Call<bool>(Hash.IS_PLAYER_SWITCH_IN_PROGRESS)) return PauseReason.CharacterSwitch;
-            if (Function.Call<bool>(Hash.IS_CUTSCENE_ACTIVE)) return PauseReason.Cutscene;
+            // Not IS_CUTSCENE_ACTIVE: that stayed on for 26 s of ordinary driving (2026-12-13), it seems while the game only had one ready.
+            if (Function.Call<bool>(Hash.IS_CUTSCENE_PLAYING)) return PauseReason.Cutscene;
             if (Function.Call<bool>(Hash.IS_SCREEN_FADED_OUT)) return PauseReason.FadedOut;
             if (!Function.Call<bool>(Hash.IS_PLAYER_PLAYING, Game.Player)) return PauseReason.PlayerNotPlaying;
             return PauseReason.None;
