@@ -10,6 +10,7 @@
     <Compile Include="../src/World/Rules.cs" />
     <Compile Include="../src/Core/Log.cs" />
     <Compile Include="../src/Core/FailureWindow.cs" />
+    <Compile Include="../src/Core/SharedMenu.cs" />
     <Compile Include="../src/Core/Scheduler.cs" />
     <Compile Include="../src/Core/Rng.cs" />
     <Compile Include="../src/Core/Config.cs" />

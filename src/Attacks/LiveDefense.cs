@@ -699,7 +699,7 @@ namespace FrontsAndRivals.Attacks
         }
 
         /// <summary>Their own convoy cars first, then any drivable car within 40 m; one with a seat left; never yours, a
-        /// police car or a wreck.</summary>
+        /// police car, a wreck, or a car a mission or another mod is using.</summary>
         private Vehicle NearestFreeCar(Ped p, List<Vehicle> own, Dictionary<int, int> seats, Vehicle mine)
         {
             Vehicle best = null;
@@ -710,6 +710,7 @@ namespace FrontsAndRivals.Attacks
             {
                 if (v == null || !v.Exists() || v.IsDead || !v.IsDriveable || v == mine) continue;
                 if (Function.Call<bool>(Hash.IS_VEHICLE_SIREN_ON, v) || v.ClassType == VehicleClass.Emergency) continue;
+                if (!own.Contains(v) && Function.Call<bool>(Hash.IS_ENTITY_A_MISSION_ENTITY, v)) continue;
                 int taken;
                 seats.TryGetValue(v.Handle, out taken);
                 if (taken >= v.PassengerCapacity + 1) continue;

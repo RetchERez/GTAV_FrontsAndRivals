@@ -860,6 +860,17 @@ static class FrontTests
 
     static void LayLowTests()
     {
+        T.Section("One mod menu at a time (shared value)");
+        SharedMenu.Opened();
+        T.True("The Office opens: it has the turn", (string)System.AppDomain.CurrentDomain.GetData(SharedMenu.Key) == "FrontsAndRivals" && !SharedMenu.TakenOver);
+        System.AppDomain.CurrentDomain.SetData(SharedMenu.Key, "AnotherMod");
+        T.True("Another menu opens on top: the Office makes room", SharedMenu.TakenOver);
+        SharedMenu.Closed();
+        T.True("...and leaves the other menu's name alone", (string)System.AppDomain.CurrentDomain.GetData(SharedMenu.Key) == "AnotherMod");
+        SharedMenu.Opened();
+        SharedMenu.Closed();
+        T.True("Closed: nobody has the turn", System.AppDomain.CurrentDomain.GetData(SharedMenu.Key) == null && !SharedMenu.TakenOver);
+
         T.Section("Laying low (wanted near a front)");
         var t = new LayLowTimer();
         T.True("No stars: visible", !t.Update(0, false, true, false));

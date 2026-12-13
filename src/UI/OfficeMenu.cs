@@ -132,6 +132,7 @@ namespace FrontsAndRivals.UI
             if (_empire() == null) { GTA.UI.Notification.Show(Lang.T("office.stillLoading")); return; }
             if (_open) return;
             _open = true;
+            SharedMenu.Opened();
             Tips.Show(Tip.Office);
             _section = Section.Overview;
             Safe("open", () =>
@@ -168,6 +169,7 @@ namespace FrontsAndRivals.UI
         private void CloseAll()
         {
             _open = false;
+            SharedMenu.Closed();
             _closingAll = true;
             foreach (NativeMenu m in _panels) m.Visible = false;
             _closingAll = false;
@@ -201,6 +203,7 @@ namespace FrontsAndRivals.UI
         /// <summary>Every tick, also while paused, so the menu never freezes.</summary>
         public void Process()
         {
+            if (_open && SharedMenu.TakenOver) CloseAll(); // another mod's menu opened on top: one at a time
             if (_open && _rebuild)
             {
                 _rebuild = false;
