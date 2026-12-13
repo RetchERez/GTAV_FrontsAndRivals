@@ -13,7 +13,8 @@ namespace FrontsAndRivals.Core
         /// Always-on controllers and launchers (blip_controller, launcher_golf, controller_taxi...) are never here,
         /// or the mod would never run; nor are the "ambient" heist-prep watchers, hunting's ambient script or the pier
         /// rides, which can run in plain free roam. Nor is the strip club's script: it runs whenever you're near the Vanilla Unicorn
-        /// (Brewer's Drop Liquor is next door), and Amanda's tennis scene runs at Michael's house.</summary>
+        /// (Brewer's Drop Liquor is next door), and Amanda's tennis scene runs at Michael's house;
+        /// golf_ai_foursome is the other golfers on the course, there whenever you pass it.</summary>
         public static readonly string[] Blocking = Build();
 
         private static string[] Build()
@@ -52,7 +53,7 @@ namespace FrontsAndRivals.Core
                 "pm_defend", "pm_delivery", "pm_gang_attack", "pm_plane_promotion", "pm_recover_stolen",
                 "rampage1", "rampage2", "rampage3", "rampage4", "rampage5" });
             // Minigames and activities
-            list.AddRange(new[] { "golf", "golf_ai_foursome", "golf_ai_foursome_putting", "tennis", "darts", "yoga",
+            list.AddRange(new[] { "golf", "tennis", "darts", "yoga",
                 "triathlonsp", "offroad_races", "country_race", "stunt_plane_races", "pilot_school", "range_modern",
                 "bj", "friendactivity" });
             // Director Mode (its script only runs while you're in it)

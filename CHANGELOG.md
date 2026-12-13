@@ -38,6 +38,7 @@ Office & polish:
 - A crew's type and its leaders' characters are now translated in every language, and messages are never cut off in any alphabet
 - Messages, tips and the attack alert are shorter in every language, and the midnight report shows what matters most with the rest under Messages
 - An attack alert arrives right away instead of waiting its turn, and never after the attack is already over
+- The mod no longer pauses for a moment when you pass the golf course
 - The next-step line at the top of the Office is bold instead of yellow, so it can be read while selected
 - Tough guards get hurt half as often on raids too, as their trait says, and guard deaths and injuries are kept on the Messages page
 - Cleaned up internal HUD/menu code and cleared all compiler warnings
