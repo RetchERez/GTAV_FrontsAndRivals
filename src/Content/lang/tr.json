@@ -26,8 +26,6 @@
   "attack.hold.frontFallback": "İŞLETME",
   "attack.hold.title": "{front} dayanıyor",
   "attack.lastMove.hitting": "{front} işletmene saldırıyor",
-  "attack.live.barAttackers": "SALDIRGANLAR",
-  "attack.live.barFront": "İŞLETME",
   "attack.live.breaking": "{crew} çetesi dağılıyor. Kaçıyorlar.",
   "attack.live.coming": "~r~{crew}~s~ çetesi {front} işletmesine geliyor.",
   "attack.live.hud": "SALDIRGAN {count}      İŞLETME %{pct}",

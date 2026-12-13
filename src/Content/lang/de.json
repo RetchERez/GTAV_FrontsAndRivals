@@ -29,8 +29,6 @@
   "attack.hold.frontFallback": "FRONT",
   "attack.hold.title": "{front} hält",
   "attack.lastMove.hitting": "Greift deine Front {front} an",
-  "attack.live.barAttackers": "ANGREIFER",
-  "attack.live.barFront": "FRONT",
   "attack.live.breaking": "{crew} brechen ein. Sie hauen ab.",
   "attack.live.coming": "~r~{crew}~s~ kommen für die Front {front}.",
   "attack.live.hud": "ANGREIFER {count}      FRONT {pct}%",

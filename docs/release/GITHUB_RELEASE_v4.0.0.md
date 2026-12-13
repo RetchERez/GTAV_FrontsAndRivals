@@ -29,7 +29,7 @@ More styles and matching rides for your crew, distinct fighting styles for every
 - Fixed a bug where guards without nicknames showed their surname twice on the Guards list, and sorted guards cleanly (Bodyguards, Reserve, Posted, Injured)
 - Expanded Settings > How It Works with guides for Crew Styles & Rides, Front Perks, and Backup & Turncoats
 
-Balance checked with the balance simulator against 3.4 on Relaxed, Normal and Brutal with six play styles: fronts held, income and defense win rates stay within a few percent while each crew feels distinct. All new text is in all 14 languages.
+Balance checked with the balance simulator against 3.4 on Relaxed, Normal and Brutal with six play styles: defense win rates stay within 4 points and nightly income within 9% while each crew feels distinct. All new text is in all 14 languages.
 
 ## Download
 

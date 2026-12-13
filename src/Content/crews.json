@@ -7,7 +7,7 @@
       "soldierPower": 12,
       "aggression": 2.0,
       "squadOffset": 1,
-      "strengthFactor": 0.72,
+      "strengthFactor": 1.0,
       "heavyShareFactor": 0.6,
       "liveArmor": 24,
       "liveAccuracy": 32,

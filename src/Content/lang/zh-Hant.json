@@ -26,8 +26,6 @@
   "attack.hold.frontFallback": "據點",
   "attack.hold.title": "{front}防守",
   "attack.lastMove.hitting": "正在襲擊你的{front}",
-  "attack.live.barAttackers": "進攻方",
-  "attack.live.barFront": "據點",
   "attack.live.breaking": "{crew}撐不住了，正在逃跑。",
   "attack.live.coming": "~r~{crew}~s~衝著{front}來了。",
   "attack.live.hud": "進攻方 {count}      據點 {pct}%",

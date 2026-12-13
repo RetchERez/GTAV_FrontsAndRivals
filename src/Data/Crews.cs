@@ -127,9 +127,12 @@ namespace FrontsAndRivals.Data
         [DataMember(Name = "policeDelaySec")] public int PoliceDelaySec;
         [DataMember(Name = "driveBy")] public bool DriveBy;
 
-        /// <summary>Evens out the squad sizes: more men are each a little weaker, fewer are each tougher, so every crew stays
+        /// <summary>Fewer men (Vinewood Elite) are each tougher, so every crew stays
         /// about as big a threat as in 3.4. Tuned with tools/BalanceSim.</summary>
         public double EffectiveStrengthFactor { get { return StrengthFactor > 0 ? StrengthFactor : 1.0; } }
+        /// <summary>What one man of a bigger-than-usual squad (Dead Kings) is worth: the extra man is paid for by all of
+        /// them, so it matters a lot in a squad of three and hardly at all in a squad of nine.</summary>
+        public double ManStrength(int squad) { return SquadOffset > 0 && squad > 0 ? Math.Max(1, squad - SquadOffset) / (double)squad : 1.0; }
         public double EffectiveHeavyShareFactor { get { return HeavyShareFactor > 0 ? HeavyShareFactor : 1.0; } }
         public int EffectiveLiveArmor { get { return LiveArmor > 0 ? LiveArmor : (int)(SoldierPower * 2); } }
         public int EffectiveLiveAccuracy { get { return LiveAccuracy > 0 ? LiveAccuracy : 20 + (int)SoldierPower; } }

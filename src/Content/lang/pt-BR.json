@@ -29,8 +29,6 @@
   "attack.hold.frontFallback": "FACHADA",
   "attack.hold.title": "{front} resiste",
   "attack.lastMove.hitting": "Atacando seu {front}",
-  "attack.live.barAttackers": "ATACANTES",
-  "attack.live.barFront": "FACHADA",
   "attack.live.breaking": "{crew} estão recuando. Estão fugindo.",
   "attack.live.coming": "~r~{crew}~s~ estão vindo atrás do {front}.",
   "attack.live.hud": "ATACANTES {count}      FACHADA {pct}%",

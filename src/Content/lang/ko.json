@@ -26,8 +26,6 @@
   "attack.hold.frontFallback": "거점",
   "attack.hold.title": "{front} 방어",
   "attack.lastMove.hitting": "당신의 {front} 공격 중",
-  "attack.live.barAttackers": "공격자",
-  "attack.live.barFront": "거점",
   "attack.live.breaking": "{crew} 조직이 무너지고 있어요. 도망치는 중이에요.",
   "attack.live.coming": "~r~{crew}~s~ 조직이 {front}을(를) 노리고 오고 있어요.",
   "attack.live.hud": "공격자 {count}      거점 {pct}%",

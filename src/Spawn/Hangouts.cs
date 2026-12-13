@@ -28,6 +28,9 @@ namespace FrontsAndRivals.Spawn
             public readonly List<Model> Models = new List<Model>();
             public readonly List<Dressing> Dress = new List<Dressing>();
             public readonly List<Ped> Peds = new List<Ped>();
+            public string Look;            // your crew settings they were dressed for (yours only)
+            public readonly Dictionary<Ped, Dressing> Wearing = new Dictionary<Ped, Dressing>();
+            public readonly Dictionary<Ped, int> Seeds = new Dictionary<Ped, int>();
             public readonly HashSet<int> Counted = new HashSet<int>();
             public Vehicle Car;
             public bool Spawned, Alerted;
@@ -117,6 +120,7 @@ namespace FrontsAndRivals.Spawn
                         foreach (Ped cop in g.Cops) if (Alive(cop)) { cop.Task.LeaveVehicle(g.CopCar, false); Ped target = FirstAlive(g) ?? FirstAlive(g.Rival); if (target != null) cop.Task.FightAgainst(target); }
                 }
                 catch (Exception ex) { Log.Error("Street crime", ex); g.Crime = StreetCrime.None; g.PoliceAt = 0; }
+                if (g.Mine) Redress(g);
                 if (g.Mine) TendMine(g, me); else Tend(g, e, me);
                 }
                 catch (Exception ex)
@@ -193,6 +197,7 @@ namespace FrontsAndRivals.Spawn
                 var g = new Group { Crew = owner, Kind = kind, Spot = spot, Heading = (float)(_rng.NextDouble() * 360.0), Size = size, Seed = _rng.Next(), RequestedAt = Game.GameTime, Crime = crime };
                 if (crime == StreetCrime.Chase) { CopModel.Request(); CopCarModel.Request(); }
                 g.CarModel = carModel;
+                if (mine) g.Look = Wardrobe.PlayerLookKey();
                 for (int k = 0; k < size; k++)
                 {
                     Dressing d = mine ? PlayerDressing(g.Seed + k * 131) : Wardrobe.ForCrew(owner, g.Seed + k * 131);
@@ -343,6 +348,25 @@ namespace FrontsAndRivals.Spawn
             return rides != null && rides.Count > 0 ? rides[_rng.Next(rides.Count)] : null;
         }
 
+        /// <summary>A new crew colour, style or look in the Office: your people out on the street change on the spot, like your
+        /// guards. Each keeps their own face and gender.</summary>
+        private static void Redress(Group g)
+        {
+            string look = Wardrobe.PlayerLookKey();
+            if (!Wardrobe.Enabled || g.Look == look) return;
+            g.Look = look;
+            foreach (Ped p in g.Peds)
+            {
+                Dressing was;
+                if (!Alive(p) || !g.Wearing.TryGetValue(p, out was) || was == null) continue;
+                Dressing d = Wardrobe.ForPlayerSeed(g.Seeds[p], was.Female);
+                if (d == null) continue;
+                Wardrobe.Apply(p, d);
+                g.Wearing[p] = d;
+            }
+            if (g.Car != null && g.Car.Exists()) Wardrobe.PaintYours(g.Car);
+        }
+
         private static Dressing PlayerDressing(int seed)
         {
             return Wardrobe.ForPlayerSeed(seed);
@@ -389,7 +413,7 @@ namespace FrontsAndRivals.Spawn
                 if (ped == null) continue;
                 ped.RelationshipGroup = g.Mine ? Factions.Guards : Factions.CrewGroup(g.Crew);
                 _registry.Track(ped);
-                if (k < g.Dress.Count) Wardrobe.Apply(ped, g.Dress[k]);
+                if (k < g.Dress.Count) { Wardrobe.Apply(ped, g.Dress[k]); g.Wearing[ped] = g.Dress[k]; g.Seeds[ped] = g.Seed + k * 131; }
                 string gun = crew != null ? crew.WeaponFor(g.Seed + k * 17, 0, grudge) : (k % 2 == 0 ? "pistol" : "microsmg");
                 ped.Weapons.Give(Streamer.CrewWeapon(gun), 250, false, true);
                 ped.Accuracy = CrewDef.FrontAccuracy(0);

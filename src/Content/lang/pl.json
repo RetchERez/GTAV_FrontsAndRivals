@@ -35,8 +35,6 @@
   "attack.hold.frontFallback": "LOKAL",
   "attack.hold.title": "Obrona: {front}",
   "attack.lastMove.hitting": "Atakuje twój lokal {front}",
-  "attack.live.barAttackers": "NAPASTNICY",
-  "attack.live.barFront": "LOKAL",
   "attack.live.breaking": "Ekipa {crew} się sypie. Uciekają.",
   "attack.live.coming": "Ekipa ~r~{crew}~s~ idzie po lokal {front}.",
   "attack.live.hud": "NAPASTNICY {count}      LOKAL {pct}%",

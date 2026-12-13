@@ -29,8 +29,6 @@
   "attack.hold.frontFallback": "COPERTURA",
   "attack.hold.title": "{front} resiste",
   "attack.lastMove.hitting": "Attacca la tua attività {front}",
-  "attack.live.barAttackers": "ASSALITORI",
-  "attack.live.barFront": "COPERTURA",
   "attack.live.breaking": "La banda {crew} sta cedendo. Stanno scappando.",
   "attack.live.coming": "La banda ~r~{crew}~s~ sta arrivando per l'attività {front}.",
   "attack.live.hud": "ASSALITORI {count}      COPERTURA {pct}%",

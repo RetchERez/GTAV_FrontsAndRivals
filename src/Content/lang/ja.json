@@ -26,8 +26,6 @@
   "attack.hold.frontFallback": "フロント",
   "attack.hold.title": "{front} 防衛中",
   "attack.lastMove.hitting": "{front}を襲撃中",
-  "attack.live.barAttackers": "襲撃者",
-  "attack.live.barFront": "フロント",
   "attack.live.breaking": "{crew}が崩れた。逃げていくぞ。",
   "attack.live.coming": "~r~{crew}~s~が{front}に向かってる。",
   "attack.live.hud": "襲撃者 {count}      フロント {pct}%",

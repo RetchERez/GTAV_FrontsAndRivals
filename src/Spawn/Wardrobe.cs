@@ -130,11 +130,14 @@ namespace FrontsAndRivals.Spawn
         public static List<string> InUse() { return CrewColors.StylesInUse(PlayerStyles(), PlayerStyle(), PlayerVaried()); }
 
         /// <summary>One of your street-crew hangout members: picks from your ticked styles by seed.</summary>
-        public static Dressing ForPlayerSeed(int seed)
+        public static Dressing ForPlayerSeed(int seed) { return ForPlayerSeed(seed, null); }
+
+        /// <param name="female">Someone already out there keeps their gender (the clothes only fit their own model); null picks one.</param>
+        public static Dressing ForPlayerSeed(int seed, bool? female)
         {
             if (!Enabled) return null;
             string style = CrewColors.PickStyleForSeed(seed, InUse(), null);
-            return ChooseWithFallback(style, seed, null, false);
+            return ChooseWithFallback(style, seed, female, false);
         }
 
         private static Dressing ChooseWithFallback(string style, int seed, bool? female, bool lead)
@@ -151,6 +154,14 @@ namespace FrontsAndRivals.Spawn
                 if (d != null) return d;
             }
             return style != CrewColors.DefaultStyle ? OutfitRules.Choose(Data, CrewColors.StyleKey(CrewColors.DefaultStyle), colour, seed, female, lead, varied) : null;
+        }
+
+        /// <summary>Paints a car in your crew's colour, with a darker shade of it as the second colour.</summary>
+        public static void PaintYours(Vehicle v)
+        {
+            CrewColor paint = CrewColors.Get(PlayerColour());
+            v.Mods.CustomPrimaryColor = System.Drawing.Color.FromArgb(paint.R, paint.G, paint.B);
+            v.Mods.CustomSecondaryColor = System.Drawing.Color.FromArgb(paint.R / 3, paint.G / 3, paint.B / 3);
         }
 
         public static string ModelName(Dressing d) { return d.Female ? Female : Male; }

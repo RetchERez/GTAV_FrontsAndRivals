@@ -9,7 +9,7 @@ Your crew's wardrobe & rides:
 - Pick one or more styles under Office > Settings > Crew Styles instead of just one, and switch between Matching (everyone in the same uniform) and Varied (each guard gets their own look from all the styles you ticked, still in your colour)
 - The old Mixed style is now simply Street, Smart and Biker ticked together on Varied, and saves that used it switch over on their own
 - Dress by Rank: Veterans wear Tactical and Lieutenants wear Club with gold chains, watches and shades; Dress for the Front: club guards wear Club, and auto shop, depot and factory guards wear Tactical (rank rules come first)
-- Promotions and front transfers re-dress spawned guards and bodyguards on the spot
+- Promotions and front transfers re-dress spawned guards and bodyguards on the spot, and a new colour or style also changes your street crew, your called-in crew and their cars
 - Women's outfits now wear chains too, and crew hats cover all 19 crew colours
 - Crew rides follow your styles: hangout cars and Call in the Crew rides match the styles you ticked (Call in the Crew always sends 4-seat vehicles so your whole crew fits)
 
@@ -33,7 +33,7 @@ Office & polish:
 - Expanded Settings > How It Works with guides for Crew Styles & Rides, Front Perks, and Backup & Turncoats
 - Cleaned up internal HUD/menu code and cleared all compiler warnings
 
-Balance: checked with the balance simulator against 3.4 on Relaxed, Normal and Brutal with six play styles; fronts held, income and win rates stay within a few percent while each crew feels distinct. All new text is in all 14 languages.
+Balance: checked with the balance simulator against 3.4 on Relaxed, Normal and Brutal with six play styles; win rates stay within 4 points and nightly income within 9% while each crew feels distinct. All new text is in all 14 languages.
 
 ## 3.4.0 (2026-11-30)
 

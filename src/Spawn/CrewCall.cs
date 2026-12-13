@@ -30,6 +30,7 @@ namespace FrontsAndRivals.Spawn
         private readonly List<int> _out = new List<int>();               // guard ids marked Empire.CalledOut
         private bool _carRequested, _carFallbackUsed;
         private string _carName;
+        private readonly Dictionary<Ped, string> _look = new Dictionary<Ped, string>(); // the crew settings each was dressed for
         private readonly List<Model> _models = new List<Model>();
         private Model _car;
         private Vehicle _vehicle;
@@ -142,6 +143,7 @@ namespace FrontsAndRivals.Spawn
             ClearBodies(me, false);
             if (_stage == Stage.Idle) return;
             int now = Game.GameTime;
+            Redress();
             switch (_stage)
             {
                 case Stage.Loading: UpdateLoading(me, now); break;
@@ -149,6 +151,25 @@ namespace FrontsAndRivals.Spawn
                 case Stage.WithYou: UpdateWithYou(me, now); break;
                 case Stage.Leaving: UpdateLeaving(me, now); break;
             }
+        }
+
+        /// <summary>A new crew colour, style or rank while they're out: they change on the spot, like your posted guards.</summary>
+        private void Redress()
+        {
+            if (!Wardrobe.Enabled || _stage == Stage.Loading) return;
+            bool changed = false;
+            for (int i = 0; i < _peds.Count && i < _with.Count; i++)
+            {
+                Ped p = _peds[i];
+                if (p == null || !p.Exists() || p.IsDead) continue;
+                string look = Wardrobe.PlayerLookKey(_with[i]), was;
+                if (_look.TryGetValue(p, out was) && was == look) continue;
+                _look[p] = look;
+                changed = true;
+                Wardrobe.Apply(p, Wardrobe.ForGuard(_with[i]));
+                if (p.AttachedBlip != null && p.AttachedBlip.Exists()) p.AttachedBlip.Color = (BlipColor)CrewColors.Get(Wardrobe.PlayerColour()).Blip;
+            }
+            if (changed && _vehicle != null && _vehicle.Exists()) Wardrobe.PaintYours(_vehicle);
         }
 
         private void UpdateLoading(Ped me, int now)
@@ -192,8 +213,7 @@ namespace FrontsAndRivals.Spawn
             }
             _registry.Track(_vehicle, Markers.MakePlate(0, Markers.OwnerPlayer));
             CrewColor paint = CrewColors.Get(Wardrobe.PlayerColour());
-            _vehicle.Mods.CustomPrimaryColor = System.Drawing.Color.FromArgb(paint.R, paint.G, paint.B);
-            _vehicle.Mods.CustomSecondaryColor = System.Drawing.Color.FromArgb(paint.R / 3, paint.G / 3, paint.B / 3);
+            Wardrobe.PaintYours(_vehicle);
             _vehicle.PlaceOnGround();
 
             int limit = Math.Min(_team.Count, Math.Min(_models.Count, Math.Max(1, seats)));
@@ -219,6 +239,7 @@ namespace FrontsAndRivals.Spawn
                 b.Name = Lang.T("spawn.crewCall.blip");
                 _peds.Add(ped);
                 _with.Add(g);
+                _look[ped] = Wardrobe.PlayerLookKey(g);
             }
             foreach (Model m in _models) m.MarkAsNoLongerNeeded();
             _car.MarkAsNoLongerNeeded();
@@ -385,7 +406,7 @@ namespace FrontsAndRivals.Spawn
 
         private void Reset()
         {
-            _peds.Clear(); _team.Clear(); _with.Clear();
+            _peds.Clear(); _team.Clear(); _with.Clear(); _look.Clear();
             Empire e = _empire();
             if (e != null) foreach (int id in _out) e.CalledOut.Remove(id); // back at their posts
             _out.Clear();

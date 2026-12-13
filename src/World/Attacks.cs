@@ -189,7 +189,7 @@ namespace FrontsAndRivals.Rules
 
             // Estimate strength against a mid-tier front to score targets, then size the real squad for the chosen one.
             int estSquad = def.AdjustSquad(Resolver.SquadSize(1, crew.Grudge, crew.Manpower, squadBonus), crew.Manpower);
-            double estA = Resolver.AttackStrength(estSquad, def.SoldierPower, Nemesis.LeaderBonus(leader), leader.LeaderTrait == LeaderTrait.Ruthless, crew.Grudge)
+            double estA = Resolver.AttackStrength(estSquad, def.SoldierPower * def.ManStrength(estSquad), Nemesis.LeaderBonus(leader), leader.LeaderTrait == LeaderTrait.Ruthless, crew.Grudge)
                           * def.EffectiveStrengthFactor;
             FrontState target = PickFront(s, content, empire, crew, leader, estA, hour, nowMs, rng);
             if (target == null) return null;
@@ -197,7 +197,7 @@ namespace FrontsAndRivals.Rules
 
             int squad = def.AdjustSquad(Resolver.SquadSize(fd.Tier, crew.Grudge, crew.Manpower, squadBonus), crew.Manpower);
             if (squad < 1) return null;
-            double a = Resolver.AttackStrength(squad, def.SoldierPower, Nemesis.LeaderBonus(leader), leader.LeaderTrait == LeaderTrait.Ruthless, crew.Grudge)
+            double a = Resolver.AttackStrength(squad, def.SoldierPower * def.ManStrength(squad), Nemesis.LeaderBonus(leader), leader.LeaderTrait == LeaderTrait.Ruthless, crew.Grudge)
                        * def.EffectiveStrengthFactor * Difficulty.Strength(s.Difficulty);
             int minutes = HoldMinutes(holdBaseMinutes, empire.Defense(target.Id, hour), a, target.Cameras, crew.Id);
 

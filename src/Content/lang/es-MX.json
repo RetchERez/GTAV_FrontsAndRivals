@@ -29,8 +29,6 @@
   "attack.hold.frontFallback": "NEGOCIO",
   "attack.hold.title": "{front} aguanta",
   "attack.lastMove.hitting": "Atacando tu {front}",
-  "attack.live.barAttackers": "ATACANTES",
-  "attack.live.barFront": "NEGOCIO",
   "attack.live.breaking": "{crew} se vienen abajo. Están huyendo.",
   "attack.live.coming": "~r~{crew}~s~ vienen por el {front}.",
   "attack.live.hud": "ATACANTES {count}      NEGOCIO {pct}%",

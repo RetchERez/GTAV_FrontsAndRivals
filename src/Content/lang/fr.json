@@ -29,8 +29,6 @@
   "attack.hold.frontFallback": "FAÇADE",
   "attack.hold.title": "{front} tient",
   "attack.lastMove.hitting": "Attaque ta façade {front}",
-  "attack.live.barAttackers": "ASSAILLANTS",
-  "attack.live.barFront": "FAÇADE",
   "attack.live.breaking": "Le gang {crew} craque. Ils prennent la fuite.",
   "attack.live.coming": "Le gang ~r~{crew}~s~ arrive pour prendre {front}.",
   "attack.live.hud": "ASSAILLANTS {count}      FAÇADE {pct} %",

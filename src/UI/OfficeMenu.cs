@@ -261,7 +261,7 @@ namespace FrontsAndRivals.UI
                 int grudge = cs != null ? cs.Grudge : 0;
                 int manpower = cs != null ? cs.Manpower : 10;
                 int squad = crew.AdjustSquad(Resolver.SquadSize(def.Tier, grudge, manpower), manpower);
-                double attack = Resolver.AttackStrength(squad, crew.SoldierPower, 10, false, grudge)
+                double attack = Resolver.AttackStrength(squad, crew.SoldierPower * crew.ManStrength(squad), 10, false, grudge)
                     * crew.EffectiveStrengthFactor * Difficulty.Strength(e.State.Difficulty);
                 worst = Math.Min(worst, Resolver.WinChance(defense, attack));
             }

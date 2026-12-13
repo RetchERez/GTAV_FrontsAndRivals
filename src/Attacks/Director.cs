@@ -246,8 +246,9 @@ namespace FrontsAndRivals.Attacks
                 if (r.AttackersLeft <= 0) { FinishLiveResolved(e, a, front, true, r, hour, now); return; }
                 CrewDef crew = _content.Crew(a.Crew);
                 CrewMember leader = Nemesis.Crew(s, a.Crew).Member(a.Leader);
+                double man = crew.ManStrength(a.Squad); // from the squad that came, not what's left of it
                 a.Squad = r.AttackersLeft;
-                a.Strength = Resolver.AttackStrength(a.Squad, crew.SoldierPower, r.LeaderKilled ? 0 : Nemesis.LeaderBonus(leader),
+                a.Strength = Resolver.AttackStrength(a.Squad, crew.SoldierPower * man, r.LeaderKilled ? 0 : Nemesis.LeaderBonus(leader),
                     leader != null && leader.LeaderTrait == LeaderTrait.Ruthless, Nemesis.Crew(s, a.Crew).Grudge)
                     * crew.EffectiveStrengthFactor * Difficulty.Strength(s.Difficulty);
                 if (r.LeaderKilled && leader != null && leader.Alive)
