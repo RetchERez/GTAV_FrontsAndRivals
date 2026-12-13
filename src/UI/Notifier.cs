@@ -98,12 +98,14 @@ namespace FrontsAndRivals.UI
         /// <summary>Plain feed message right now, with a stock contact picture. Use for replies to the player's own actions.</summary>
         public static void Post(string picture, string sender, string subject, string message)
         {
-            // Long texts go in 99-character pieces (the most the game takes in one piece) under a label made of up to
-            // 10 pieces, so nothing is ever cut off.
-            Function.Call(Hash.BEGIN_TEXT_COMMAND_THEFEED_POST, "CELL_EMAIL_BCON");
-            foreach (string piece in NotifyQueue.Pieces(message ?? "", 99, 10)) Function.Call(Hash.ADD_TEXT_COMPONENT_SUBSTRING_PLAYER_NAME, piece);
-            // NativeDB: txdName, textureName, flash, iconType, sender, subject
-            Function.Call<int>(Hash.END_TEXT_COMMAND_THEFEED_POST_MESSAGETEXT, picture, picture, false, 1, sender, subject);
+            // The game takes a text in pieces of 99 bytes, ten at most. A longer one goes on in a second message.
+            foreach (string part in NotifyQueue.Parts(message ?? "", NotifyQueue.PieceBytes, NotifyQueue.MostPieces))
+            {
+                Function.Call(Hash.BEGIN_TEXT_COMMAND_THEFEED_POST, "CELL_EMAIL_BCON");
+                OnScreen.Add(part);
+                // NativeDB: txdName, textureName, flash, iconType, sender, subject
+                Function.Call<int>(Hash.END_TEXT_COMMAND_THEFEED_POST_MESSAGETEXT, picture, picture, false, 1, sender, subject);
+            }
         }
 
         /// <summary>A guard's death or injury with their real face. Respects the notification settings.</summary>

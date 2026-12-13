@@ -143,7 +143,7 @@ namespace FrontsAndRivals.UI
             waypoint.Activated += (s, a) => Safe("waypoint", () =>
             {
                 GTA.World.WaypointPosition = new Vector3(def.Door.X, def.Door.Y, def.Door.Z);
-                GTA.UI.Notification.Show(Lang.T("office.front.waypoint.set", "front", def.Name));
+                OnScreen.Feed(Lang.T("office.front.waypoint.set", "front", Paint.FrontFull(def)));
             });
             waypoint.Enabled = def.Door.IsSet;
             _detail.Add(waypoint);
@@ -193,7 +193,7 @@ namespace FrontsAndRivals.UI
                 back.Activated += (s, a) => Safe("call back", () =>
                 {
                     e.CancelRaid();
-                    GTA.UI.Notification.Show(Lang.T("office.raid.calledOff", "front", def.ShortName));
+                    OnScreen.Feed(Lang.T("office.raid.calledOff", "front", Paint.Front(def)));
                     Changed(true);
                 });
                 _detail.Add(back);
@@ -214,7 +214,7 @@ namespace FrontsAndRivals.UI
             {
                 if (StartRaid == null || !StartRaid(def)) return;
                 Sounds.Play(Cue.Purchase);
-                GTA.UI.Notification.Show(Lang.T("office.raid.sent", "front", def.ShortName));
+                OnScreen.Feed(Lang.T("office.raid.sent", "front", Paint.Front(def)));
                 Changed(true);
             });
             _detail.Add(raid);
@@ -232,7 +232,7 @@ namespace FrontsAndRivals.UI
             fill.Activated += (s, a) => Safe("fill", () =>
             {
                 int n = e.FillPosts(def.Id);
-                if (n > 0) { Sounds.Play(Cue.Purchase); GTA.UI.Notification.Show(Lang.Plural("office.fill.done", n, "front", def.ShortName)); }
+                if (n > 0) { Sounds.Play(Cue.Purchase); OnScreen.Feed(Lang.Plural("office.fill.done", n, "front", Paint.Front(def))); }
                 Changed(true);
             });
             _detail.Add(fill);
@@ -246,11 +246,11 @@ namespace FrontsAndRivals.UI
             {
                 int total = e.ArmFrontPrice(def.Id);
                 if (total <= 0) return;
-                if (Game.Player.Money < total) { GTA.UI.Notification.Show(Lang.T("office.arm.needCash", "cash", Money(total), "front", def.ShortName)); return; }
+                if (Game.Player.Money < total) { OnScreen.Feed(Lang.T("office.arm.needCash", "cash", Paint.Cash(Money(total)), "front", Paint.Front(def))); return; }
                 Game.Player.Money -= total;
                 int n = e.ArmFront(def.Id);
                 Sounds.Play(Cue.Purchase);
-                GTA.UI.Notification.Show(Lang.Plural("office.arm.done", n, "front", def.ShortName, "cash", Money(total)));
+                OnScreen.Feed(Lang.Plural("office.arm.done", n, "front", Paint.Front(def), "cash", Paint.Cash(Money(total))));
                 Changed(true);
             });
             _detail.Add(arm);
@@ -263,11 +263,11 @@ namespace FrontsAndRivals.UI
             {
                 int total = e.VestFrontPrice(def.Id);
                 if (total <= 0) return;
-                if (Game.Player.Money < total) { GTA.UI.Notification.Show(Lang.T("office.vest.needCash", "cash", Money(total), "front", def.ShortName)); return; }
+                if (Game.Player.Money < total) { OnScreen.Feed(Lang.T("office.vest.needCash", "cash", Paint.Cash(Money(total)), "front", Paint.Front(def))); return; }
                 Game.Player.Money -= total;
                 int n = e.VestFront(def.Id);
                 Sounds.Play(Cue.Purchase);
-                GTA.UI.Notification.Show(Lang.Plural("office.vest.done", n, "front", def.ShortName));
+                OnScreen.Feed(Lang.Plural("office.vest.done", n, "front", Paint.Front(def)));
                 Changed(true);
             });
             _detail.Add(vest);
@@ -316,7 +316,7 @@ namespace FrontsAndRivals.UI
             NativeItem row = Row(UpgradeLabel(name), Lang.T("office.upgrade.permanent", "effect", effect), Money(price));
             row.Activated += (s, a) => Safe("upgrade", () =>
             {
-                if (Game.Player.Money < price) { GTA.UI.Notification.Show(Lang.T("office.upgrade.needCash", "cash", Money(price), "upgrade", Lang.Lower(UpgradeLabel(name)))); return; }
+                if (Game.Player.Money < price) { OnScreen.Feed(Lang.T("office.upgrade.needCash", "cash", Paint.Cash(Money(price)), "upgrade", Lang.Lower(UpgradeLabel(name)))); return; }
                 Game.Player.Money -= price;
                 Sounds.Play(Cue.Purchase);
                 install();

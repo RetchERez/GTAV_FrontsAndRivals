@@ -86,7 +86,7 @@
     "어젯밤 {area}에서 총소리 났어. 이제 {front}은(는) {crew} 거야."
   ],
   "brokerIntro": [
-    "Fronts & Rivals: Strawberry의 Hands On Car Wash는 Dead Kings 거야. 지키는 놈들 처치하면 네 첫 거점이 돼. {officeKeys}을(를) 누르면 사무실이 열려."
+    "Fronts & Rivals: {area}의 {front}는 {crew} 거야. 지키는 놈들 처치하면 네 첫 거점이 돼. {officeKeys}을(를) 누르면 사무실이 열려."
   ],
   "brokerTip": [
     "{area}의 {front}은(는) {crew} 거야. 경비를 쓸어버리면 네 거야."

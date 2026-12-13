@@ -86,7 +86,7 @@
     "Прошлой ночью стрельба, район {area}. Точка {front} теперь за {crew}."
   ],
   "brokerIntro": [
-    "Fronts & Rivals: Dead Kings держат Hands On Car Wash в Strawberry. Убери бойцов на охране, и это твоя первая точка. Нажми {officeKeys}, чтобы открыть Офис."
+    "Fronts & Rivals: {crew} держат {front} в {area}. Убери бойцов на охране, и это твоя первая точка. Нажми {officeKeys}, чтобы открыть Офис."
   ],
   "brokerTip": [
     "{crew} держат точку {front}, район {area}. Перебей охрану, и она твоя."

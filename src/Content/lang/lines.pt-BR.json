@@ -86,7 +86,7 @@
     "Teve tiroteio em {area} ontem à noite. O {front} agora é de {crew}."
   ],
   "brokerIntro": [
-    "Fronts & Rivals: os Dead Kings controlam o Hands On Car Wash em Strawberry. Apague os soldados que vigiam e é sua primeira fachada. Aperte {officeKeys} pra abrir o Escritório."
+    "Fronts & Rivals: os {crew} controlam o {front} em {area}. Apague os soldados que vigiam e é sua primeira fachada. Aperte {officeKeys} pra abrir o Escritório."
   ],
   "brokerTip": [
     "{crew} controlam o {front} em {area}. Elimine os guardas e é seu."

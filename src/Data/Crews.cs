@@ -30,6 +30,8 @@ namespace FrontsAndRivals.Data
         /// help boxes, subtitles and the Office. Not for map blips or banner titles, which show codes as plain text.</summary>
         public string Tagged { get { return FrontsAndRivals.Data.CrewColors.Get(FrontsAndRivals.Data.CrewColors.ForCrew(Id)).Text + Name + "~s~"; } }
         [DataMember(Name = "style")] public string Style;
+        /// <summary>What kind of crew they are, in the player's language ("Bikers").</summary>
+        public string StyleLabel { get { string key = "data.crewStyle." + Id; return Lang.Has(key) ? Lang.T(key) : Style ?? ""; } }
         [DataMember(Name = "soldierPower")] public double SoldierPower;
         [DataMember(Name = "aggression")] public double Aggression;
         [DataMember(Name = "home")] public Spot Home;

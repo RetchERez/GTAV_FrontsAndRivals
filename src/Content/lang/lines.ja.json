@@ -1,6 +1,6 @@
 {
   "brokerIntro": [
-    "Fronts & Rivals：StrawberryのHands On Car WashはDead Kingsが仕切ってる。見張りのソルジャーを片付ければ、お前の最初のフロントだ。{officeKeys}でオフィスを開け。"
+    "Fronts & Rivals：{area}の{front}は{crew}が仕切ってる。見張りのソルジャーを片付ければ、お前の最初のフロントだ。{officeKeys}でオフィスを開け。"
   ],
   "brokerTip": [
     "{area}の{front}は{crew}が押さえてる。ガードを片付けりゃ、お前のもんだ。"

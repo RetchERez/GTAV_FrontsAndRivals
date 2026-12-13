@@ -82,7 +82,7 @@ namespace FrontsAndRivals.UI
             List<MessageEntry> log = Messages != null ? Messages() : null;
             if (log == null || log.Count == 0) { AddListRow(Row(Lang.T("office.messages.none.title"), Lang.T("office.messages.none.desc"), ""), null, false); return; }
             foreach (MessageEntry m in log)
-                AddListRow(Info(m.Subject, Lang.T("office.messages.from", "sender", m.Sender, "message", m.Message), Lang.T("office.messages.when", "day", m.Day + 1, "time", m.When)), null, false);
+                AddListRow(Info(Paint.Plain(m.Subject), Lang.T("office.messages.from", "sender", m.Sender, "message", m.Message), Lang.T("office.messages.when", "day", m.Day + 1, "time", m.When)), null, false);
         }
 
         private void ListSettings(Empire e)
@@ -122,7 +122,7 @@ namespace FrontsAndRivals.UI
             color.ItemChanged += (s, a) => Safe("setting", () =>
             {
                 e.State.CrewColor = CrewColors.All[color.SelectedIndex].Key;
-                if (CrewColors.TakenByRival(e.State.CrewColor)) GTA.UI.Notification.Show(Lang.T("office.settings.colour.taken", "colour", Lang.Lower(CrewColors.All[color.SelectedIndex].Name)));
+                if (CrewColors.TakenByRival(e.State.CrewColor)) OnScreen.Feed(Lang.T("office.settings.colour.taken", "colour", Lang.Lower(CrewColors.All[color.SelectedIndex].Name)));
                 Changed(true);
             });
             AddListRow(color, null, false);
@@ -144,7 +144,7 @@ namespace FrontsAndRivals.UI
                     int keep = _sections.SelectedIndex;
                     BuildSections(); // the Office title and section names in the new language right away
                     if (keep >= 0 && keep < _sections.Items.Count) _sections.SelectedIndex = keep;
-                    GTA.UI.Notification.Show(Lang.T("office.settings.language.changed", "language", names[lang.SelectedIndex]));
+                    OnScreen.Feed(Lang.T("office.settings.language.changed", "language", names[lang.SelectedIndex]));
                     Changed(false);
                 });
                 AddListRow(lang, null, false);
@@ -161,7 +161,7 @@ namespace FrontsAndRivals.UI
             AddListRow(Row(Lang.T("office.help.title"), Lang.T("office.settings.help.desc"), ""), HowItWorks, true);
 
             NativeItem tips = Row(Lang.T("office.settings.tips.title"), Lang.T("office.settings.tips.desc"), "");
-            tips.Activated += (s, a) => Safe("tips", () => { Tips.Reset(); Changed(false); GTA.UI.Notification.Show(Lang.T("office.settings.tips.done")); });
+            tips.Activated += (s, a) => Safe("tips", () => { Tips.Reset(); Changed(false); OnScreen.Feed(Lang.T("office.settings.tips.done")); });
             AddListRow(tips, null, false);
 
             if (ResetCity != null)
@@ -197,7 +197,7 @@ namespace FrontsAndRivals.UI
                     List<string> next = CrewColors.ToggleStyle(e.State.CrewStyles, e.State.CrewStyle, id, cb.Checked, out changed);
                     if (!changed && !cb.Checked)
                     {
-                        GTA.UI.Notification.Show(Lang.T("office.settings.styles.needOne"));
+                        OnScreen.Feed(Lang.T("office.settings.styles.needOne"));
                         _rebuild = true;
                         return;
                     }
@@ -303,7 +303,7 @@ namespace FrontsAndRivals.UI
             yes.Activated += (s, a) => Safe("confirm", () =>
             {
                 CloseAll();
-                if (fronts) { if (ResetCity != null) ResetCity(); GTA.UI.Notification.Show(Lang.T("office.confirm.resetFronts.done")); }
+                if (fronts) { if (ResetCity != null) ResetCity(); OnScreen.Feed(Lang.T("office.confirm.resetFronts.done")); }
                 else if (StartOver != null) StartOver();
             });
             _detail.Add(no);

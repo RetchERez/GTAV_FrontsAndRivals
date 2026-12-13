@@ -1,6 +1,6 @@
 {
   "brokerIntro": [
-    "Fronts & Rivals: Die Dead Kings betreiben die Hands On Car Wash in Strawberry. Schalt die Soldaten aus, die sie bewachen, und sie ist deine erste Front. Drück {officeKeys}, um das Büro zu öffnen."
+    "Fronts & Rivals: Die {crew} betreiben die {front} in {area}. Schalt die Soldaten aus, die sie bewachen, und sie ist deine erste Front. Drück {officeKeys}, um das Büro zu öffnen."
   ],
   "brokerTip": [
     "{crew} halten die Front {front} in {area}. Erledige ihre Wachen, dann gehört sie dir."

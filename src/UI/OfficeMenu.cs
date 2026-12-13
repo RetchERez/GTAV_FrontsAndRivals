@@ -129,7 +129,7 @@ namespace FrontsAndRivals.UI
         /// <summary>Opens the Office (phone contact, hotkey).</summary>
         public void OpenOffice()
         {
-            if (_empire() == null) { GTA.UI.Notification.Show(Lang.T("office.stillLoading")); return; }
+            if (_empire() == null) { OnScreen.Feed(Lang.T("office.stillLoading")); return; }
             if (_open) return;
             _open = true;
             SharedMenu.Opened();

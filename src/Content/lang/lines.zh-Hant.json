@@ -1,6 +1,6 @@
 {
   "brokerIntro": [
-    "Fronts & Rivals：Dead Kings控制著Strawberry的Hands On Car Wash。幹掉看著它的那幾個打手，它就是你的第一個據點。按{officeKeys}開啟辦公室。"
+    "Fronts & Rivals：{crew}控制著{area}的{front}。幹掉看著它的那幾個打手，它就是你的第一個據點。按{officeKeys}開啟辦公室。"
   ],
   "brokerTip": [
     "{crew}佔著{area}的{front}。清掉他們的守衛，它就是你的了。"

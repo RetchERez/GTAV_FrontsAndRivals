@@ -24,6 +24,9 @@ namespace FrontsAndRivals.Rules
             public Dictionary<string, string> Tokens = new Dictionary<string, string>();
         }
 
+        /// <summary>A leader's character in the player's language.</summary>
+        public static string TraitLabel(LeaderTrait t) { return Lang.T("world.nemesis.trait." + t.ToString().ToLowerInvariant()); }
+
         public static LeaderTrait ParseTrait(string t)
         {
             LeaderTrait r;

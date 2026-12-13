@@ -86,7 +86,7 @@
     "Wczoraj w nocy strzelanina w dzielnicy {area}. Lokal {front} należy teraz do ekipy {crew}."
   ],
   "brokerIntro": [
-    "Fronts & Rivals: ekipa Dead Kings trzyma lokal Hands On Car Wash w dzielnicy Strawberry. Załatw żołnierzy, którzy go pilnują, a będzie to twój pierwszy lokal. Wciśnij {officeKeys}, by otworzyć Biuro."
+    "Fronts & Rivals: ekipa {crew} trzyma lokal {front} w dzielnicy {area}. Załatw żołnierzy, którzy go pilnują, a będzie to twój pierwszy lokal. Wciśnij {officeKeys}, by otworzyć Biuro."
   ],
   "brokerTip": [
     "Ekipa {crew} trzyma lokal {front} w dzielnicy {area}. Załatw ich strażników, a będzie twój."

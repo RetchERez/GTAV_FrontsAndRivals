@@ -82,7 +82,7 @@ namespace FrontsAndRivals.Spawn
 
             // Below a bodyguard threshold after losing fronts: the extra ones head back to their posts.
             foreach (GuardState back in e.TrimEscorts())
-                GTA.UI.Notification.Show(Lang.Plural("spawn.escorts.sentBack", EscortRules.Slots(e.OwnedCount()) == 0 ? EscortRules.FirstAt : EscortRules.SecondAt, "guard", back.ShortName));
+                FrontsAndRivals.UI.OnScreen.Feed(Lang.Plural("spawn.escorts.sentBack", EscortRules.Slots(e.OwnedCount()) == 0 ? EscortRules.FirstAt : EscortRules.SecondAt, "guard", FrontsAndRivals.Data.Paint.Guard(back.ShortName)));
 
             // Bodyguards who were sent back, fired or hurt elsewhere leave.
             for (int i = _out.Count - 1; i >= 0; i--)

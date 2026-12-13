@@ -61,7 +61,7 @@ namespace FrontsAndRivals.UI
         public static void Update()
         {
             if (_queue.Count == 0 || GTA.Game.GameTime < _busyUntil || GTA.UI.Screen.IsHelpTextDisplayed) return;
-            GTA.UI.Screen.ShowHelpText(_queue.Dequeue(), ShowMs, true, false);
+            FrontsAndRivals.UI.OnScreen.Help(_queue.Dequeue(), ShowMs);
             _busyUntil = GTA.Game.GameTime + ShowMs + 500;
         }
 

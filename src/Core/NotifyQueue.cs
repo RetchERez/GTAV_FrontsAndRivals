@@ -128,26 +128,58 @@ namespace FrontsAndRivals.Core
 
         public void Clear() { _queue.Clear(); }
 
-        /// <summary>Splits text into pieces of at most max characters, breaking at spaces and never inside a ~x~ code.</summary>
+        /// <summary>The most the game takes in one piece, in UTF-8 bytes (a Russian letter is 2, a Chinese or Japanese one 3),
+        /// and the most pieces in one text.</summary>
+        public const int PieceBytes = 99, MostPieces = 10;
+
+        /// <summary>Splits text into pieces of at most max bytes, breaking at spaces when it can and never inside a letter or
+        /// a ~x~ code.</summary>
         public static System.Collections.Generic.List<string> Pieces(string text, int max, int most)
         {
             var list = new System.Collections.Generic.List<string>();
             int at = 0;
             while (at < text.Length && list.Count < most)
             {
-                int len = Math.Min(max, text.Length - at);
-                if (at + len < text.Length)
+                int end = at, bytes = 0, safe = at, space = at; // safe: the last place to cut; space: the last one after a space
+                while (end < text.Length)
                 {
-                    int cut = text.LastIndexOf(' ', at + len - 1, len);
-                    if (cut > at + max / 2) len = cut - at + 1;
-                    int open = text.LastIndexOf('~', at + len - 1, len);
-                    if (open >= at && text.Substring(at, open - at + 1).Split('~').Length % 2 == 0) len = open - at; // inside a code: stop before it
+                    int step = text[end] == '~' ? CodeLength(text, end) : char.IsSurrogatePair(text, end) ? 2 : 1;
+                    int size = System.Text.Encoding.UTF8.GetByteCount(text.Substring(end, step));
+                    if (bytes + size > max) break;
+                    bytes += size; end += step; safe = end;
+                    if (text[end - 1] == ' ') space = end;
                 }
-                if (len <= 0) len = Math.Min(max, text.Length - at);
-                list.Add(text.Substring(at, len));
-                at += len;
+                int cut = end >= text.Length ? text.Length : space > at + (safe - at) / 2 ? space : safe;
+                if (cut <= at) cut = at + 1;
+                list.Add(text.Substring(at, cut - at));
+                at = cut;
             }
             return list;
+        }
+
+        /// <summary>The length of the ~code~ starting here, or 1 for a lone tilde.</summary>
+        private static int CodeLength(string text, int at)
+        {
+            int close = text.IndexOf('~', at + 1);
+            return close < 0 || close - at > 40 || text.IndexOf(' ', at, close - at) >= 0 ? 1 : close - at + 1;
+        }
+
+        /// <summary>A text too long for one message, as several: cut between words, the colour carried over.</summary>
+        public static System.Collections.Generic.List<string> Parts(string text, int max, int most)
+        {
+            var parts = new System.Collections.Generic.List<string>();
+            var pieces = Pieces(text, max, int.MaxValue);
+            if (pieces.Count <= most) { parts.Add(text); return parts; }
+            int each = most - 2; // room for the carried colour and for the pieces falling differently
+            string carry = "";
+            for (int i = 0; i < pieces.Count; i += each)
+            {
+                string part = carry + string.Concat(pieces.GetRange(i, Math.Min(each, pieces.Count - i)));
+                parts.Add(part);
+                carry = "";
+                foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(part, "~[a-z]~")) if (m.Value != "~n~" && m.Value != "~h~") carry = m.Value == "~s~" ? "" : m.Value;
+            }
+            return parts;
         }
 
     }

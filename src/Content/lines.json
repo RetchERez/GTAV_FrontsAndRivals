@@ -86,7 +86,7 @@
     "Shots in {area} last night. The {front} belongs to {crew} now."
   ],
   "brokerIntro": [
-    "Fronts & Rivals: the Dead Kings run the Hands On Car Wash in Strawberry. Take out the soldiers watching it and it's your first front. Press {officeKeys} to open the Office."
+    "Fronts & Rivals: the {crew} run the {front} in {area}. Take out the soldiers watching it and it's your first front. Press {officeKeys} to open the Office."
   ],
   "brokerTip": [
     "{crew} hold the {front} in {area}. Take out their guards and it's yours."

@@ -25,7 +25,7 @@ namespace FrontsAndRivals.UI
                 call.Activated += (s, a) => Safe("crew call", () =>
                 {
                     string why = CallCrew();
-                    GTA.UI.Notification.Show(why == null ? Lang.T("office.crewCall.onTheWay") : Lang.T(why));
+                    OnScreen.Feed(why == null ? Lang.T("office.crewCall.onTheWay") : Lang.T(why));
                     if (why == null) { Sounds.Play(Cue.Purchase); Changed(true); }
                 });
                 AddListRow(call, null, false);
@@ -35,7 +35,7 @@ namespace FrontsAndRivals.UI
                     dismiss.Activated += (s, a) => Safe("crew dismiss", () =>
                     {
                         if (!DismissCrew()) { _rebuild = true; return; } // gone already: the row goes too
-                        GTA.UI.Notification.Show(Lang.T("office.crewCall.dismiss.done"));
+                        OnScreen.Feed(Lang.T("office.crewCall.dismiss.done"));
                         Sounds.Play(Cue.Perk);
                         Changed(true);
                     });
@@ -191,10 +191,10 @@ namespace FrontsAndRivals.UI
             guard.Enabled = g.Escort || (g.Status == GuardStatus.Active && trusted && escorts < slots);
             guard.CheckboxChanged += (s, a) => Safe("bodyguard", () =>
             {
-                if (!e.SetEscort(g, guard.Checked, FrontsAndRivals.Spawn.Escorts.CharacterNow())) { GTA.UI.Notification.Show(why); }
+                if (!e.SetEscort(g, guard.Checked, FrontsAndRivals.Spawn.Escorts.CharacterNow())) { OnScreen.Feed(why); }
                 else
                 {
-                    GTA.UI.Notification.Show(guard.Checked ? Lang.T("office.escort.coming", "name", g.ShortName) : Lang.T("office.escort.goingBack", "name", g.ShortName));
+                    OnScreen.Feed(guard.Checked ? Lang.T("office.escort.coming", "name", Paint.Guard(g.ShortName)) : Lang.T("office.escort.goingBack", "name", Paint.Guard(g.ShortName)));
                     if (guard.Checked) Tips.Show(Tip.Bodyguard);
                 }
                 Changed(true);
@@ -224,7 +224,7 @@ namespace FrontsAndRivals.UI
             {
                 int cost = e.WeaponUpgradePrice(g);
                 if (cost <= 0) return;
-                if (Game.Player.Money < cost) { GTA.UI.Notification.Show(Lang.T("office.weapon.needCash", "cash", Money(cost))); return; }
+                if (Game.Player.Money < cost) { OnScreen.Feed(Lang.T("office.weapon.needCash", "cash", Paint.Cash(Money(cost)))); return; }
                 Game.Player.Money -= cost;
                 Sounds.Play(Cue.Purchase);
                 e.UpgradeWeapon(g);
@@ -238,7 +238,7 @@ namespace FrontsAndRivals.UI
             if (!g.Vest)
                 armour.Activated += (s, a) => Safe("vest", () =>
                 {
-                    if (Game.Player.Money < Economy.VestPrice) { GTA.UI.Notification.Show(Lang.T("office.armour.needCash", "cash", Money(Economy.VestPrice))); return; }
+                    if (Game.Player.Money < Economy.VestPrice) { OnScreen.Feed(Lang.T("office.armour.needCash", "cash", Paint.Cash(Money(Economy.VestPrice)))); return; }
                     Game.Player.Money -= Economy.VestPrice;
                     g.Vest = true;
                     Sounds.Play(Cue.Purchase);
@@ -254,7 +254,7 @@ namespace FrontsAndRivals.UI
                 if (_letGoArmed != g.Id) { _letGoArmed = g.Id; _rebuild = true; return; }
                 e.LetGo(g);
                 Sounds.Play(Cue.Purchase);
-                GTA.UI.Notification.Show(Lang.T("office.fire.done", "name", g.ShortName));
+                OnScreen.Feed(Lang.T("office.fire.done", "name", Paint.Guard(g.ShortName)));
                 Log.Write("Office: fired guard " + g.Id + " " + g.FullName);
                 _letGoArmed = 0;
                 Focus(1);
@@ -293,14 +293,14 @@ namespace FrontsAndRivals.UI
                     Game.Player.Money -= price;
                     Sounds.Play(Cue.Purchase);
                     Log.Write("Office: hired " + offer.FullName + " for " + price);
-                    GTA.UI.Notification.Show(Lang.T("office.recruit.hired", "name", Short(offer)));
+                    OnScreen.Feed(Lang.T("office.recruit.hired", "name", Paint.Guard(Short(offer))));
                     Tips.Show(Tip.Posting);
                     Focus(1);
                     Changed(false);
                     break;
-                case Empire.HireResult.NotEnoughCash: GTA.UI.Notification.Show(Lang.T("office.recruit.needCash", "cash", Money(price), "name", offer.First)); break;
-                case Empire.HireResult.ReserveFull: GTA.UI.Notification.Show(Lang.T("office.recruit.reserveFull")); break;
-                case Empire.HireResult.RosterFull: GTA.UI.Notification.Show(Lang.T("office.recruit.rosterFull", "n", Empire.MaxRoster)); break;
+                case Empire.HireResult.NotEnoughCash: OnScreen.Feed(Lang.T("office.recruit.needCash", "cash", Paint.Cash(Money(price)), "name", offer.First)); break;
+                case Empire.HireResult.ReserveFull: OnScreen.Feed(Lang.T("office.recruit.reserveFull")); break;
+                case Empire.HireResult.RosterFull: OnScreen.Feed(Lang.T("office.recruit.rosterFull", "n", Empire.MaxRoster)); break;
             }
         }
 
@@ -316,7 +316,7 @@ namespace FrontsAndRivals.UI
                 int held = 0;
                 foreach (FrontState f in e.State.Fronts) if (f.Owner == c.Id) held++;
                 bool quiet = Nemesis.IsQuiet(c, e.State.Day);
-                string desc = Lang.Plural("office.rivals.rowDesc", held, "style", def.Style, "status", quiet ? Lang.T("office.rivals.quietDesc") : Lang.T("office.rivals.selectDesc"));
+                string desc = Lang.Plural("office.rivals.rowDesc", held, "style", def.StyleLabel, "status", quiet ? Lang.T("office.rivals.quietDesc") : Lang.T("office.rivals.selectDesc"));
                 NativeItem row = Row(def.Name, desc, quiet ? Lang.T("office.rivals.quiet") : Nemesis.AngerLabel(c.Grudge));
                 AddListRow(row, c, true);
             }
@@ -325,7 +325,7 @@ namespace FrontsAndRivals.UI
         private void DetailCrew(Empire e, CrewState c)
         {
             CrewDef def = _content.Crew(c.Id);
-            SetTitles(_detail, def.Name, def.Style.ToUpperInvariant());
+            SetTitles(_detail, def.Name, def.StyleLabel.ToUpperInvariant());
             NativeItem header = Info(Lang.T("office.crew.lastMove"), string.IsNullOrEmpty(c.LastMove) ? Lang.T("office.crew.noMove") : c.LastMove + ".", Nemesis.AngerLabel(c.Grudge));
             header.Panel = new NativeStatsPanel(new NativeStatsInfo(Lang.T("office.stat.anger"), c.Grudge), new NativeStatsInfo(Lang.T("office.stat.manpower"), Bar(c.Manpower, Nemesis.MaxManpower)));
             _detail.Add(header);
@@ -358,7 +358,7 @@ namespace FrontsAndRivals.UI
             waypoint.Activated += (s, a) => Safe("crew waypoint", () =>
             {
                 GTA.World.WaypointPosition = new Vector3(theirs.Door.X, theirs.Door.Y, theirs.Door.Z);
-                GTA.UI.Notification.Show(Lang.T("office.crew.waypoint.set", "front", theirs.Name, "crew", def.Tagged));
+                OnScreen.Feed(Lang.T("office.crew.waypoint.set", "front", Paint.FrontFull(theirs), "crew", def.Tagged));
             });
             _detail.Add(waypoint);
         }
@@ -367,7 +367,7 @@ namespace FrontsAndRivals.UI
         {
             string last = m.Log.Count > 0 ? " " + m.Log[m.Log.Count - 1] : "";
             string scars = m.Scars.Count > 0 ? Lang.T("list.sep") + Lang.Plural("office.member.scars", m.Scars.Count) : "";
-            return Info(m.DisplayName, Lang.T("office.member.desc", "role", role, "trait", m.LeaderTrait, "rep", m.Rep, "scars", scars, "last", last), Lang.T("office.member.badge", "role", role, "rep", m.Rep));
+            return Info(m.DisplayName, Lang.T("office.member.desc", "role", role, "trait", Nemesis.TraitLabel(m.LeaderTrait), "rep", m.Rep, "scars", scars, "last", last), Lang.T("office.member.badge", "role", role, "rep", m.Rep));
         }
     }
 }

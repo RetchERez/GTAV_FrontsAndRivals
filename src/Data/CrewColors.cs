@@ -18,6 +18,42 @@ namespace FrontsAndRivals.Data
         public int R, G, B;      // vehicle paint
     }
 
+    /// <summary>Colour inside messages, help boxes and subtitles. Kept to what matters: a person, crew or front wears the
+    /// colour of the gang it belongs to (yours is the one you picked), and money is green. Not for blips, banners or menu titles.</summary>
+    public static class Paint
+    {
+        /// <summary>Who owns a front right now, and the colour you picked (Main supplies both).</summary>
+        public static Func<string, string> OwnerOf;
+        public static Func<string> PlayerColor;
+
+        private static string Code(string owner)
+        {
+            if (string.IsNullOrEmpty(owner) || owner == Owners.ForSale) return "~s~";
+            string key = owner == Owners.Player ? (PlayerColor != null ? PlayerColor() : null) ?? CrewColors.DefaultPlayer : CrewColors.ForCrew(owner);
+            CrewColor c = CrewColors.Get(key);
+            return c != null ? c.Text : "~s~";
+        }
+
+        private static string Wrap(string code, string text) { return string.IsNullOrEmpty(text) || code == "~s~" ? text : code + text + "~s~"; }
+
+        /// <summary>A name in the colour of the gang it belongs to.</summary>
+        public static string Of(string owner, string name) { return Wrap(Code(owner), name); }
+
+        public static string Front(FrontDef f) { return Of(OwnerOf != null ? OwnerOf(f.Id) : null, f.ShortName); }
+        public static string FrontFull(FrontDef f) { return Of(OwnerOf != null ? OwnerOf(f.Id) : null, f.Name); }
+
+        /// <summary>One of your own people.</summary>
+        public static string Guard(string name) { return Of(Owners.Player, name); }
+
+        public static string Cash(string money) { return Wrap(money != null && money.StartsWith("-") ? "~r~" : "~g~", money); }
+
+        /// <summary>The same text without ~r~-style colour codes, for menu titles.</summary>
+        public static string Plain(string text)
+        {
+            return text == null ? null : System.Text.RegularExpressions.Regex.Replace(text, "~[a-z]~", "");
+        }
+    }
+
     public static class CrewColors
     {
         // Blip numbers from SHVDN's BlipColor enum: Red 1, Green 2, Blue 3, White 0, Purple 50, Orange 51,

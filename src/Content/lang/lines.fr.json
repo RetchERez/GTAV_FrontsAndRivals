@@ -86,7 +86,7 @@
     "Des coups de feu à {area} la nuit dernière. {front} appartient au gang {crew} maintenant."
   ],
   "brokerIntro": [
-    "Fronts & Rivals : les Dead Kings tiennent le Hands On Car Wash à Strawberry. Élimine les soldats qui le surveillent et ce sera ta première façade. Appuie sur {officeKeys} pour ouvrir le Bureau."
+    "Fronts & Rivals : les {crew} tiennent le {front} à {area}. Élimine les soldats qui le surveillent et ce sera ta première façade. Appuie sur {officeKeys} pour ouvrir le Bureau."
   ],
   "brokerTip": [
     "Le gang {crew} tient {front}, à {area}. Élimine ses gardes et elle est à toi."

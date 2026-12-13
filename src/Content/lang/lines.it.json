@@ -86,7 +86,7 @@
     "Spari a {area} ieri notte. Ora l'attività {front} è della banda {crew}."
   ],
   "brokerIntro": [
-    "Fronts & Rivals: i Dead Kings gestiscono l'Hands On Car Wash a Strawberry. Elimina i soldati che lo sorvegliano ed è la tua prima copertura. Premi {officeKeys} per aprire l'Ufficio."
+    "Fronts & Rivals: i {crew} gestiscono l'{front} a {area}. Elimina i soldati che lo sorvegliano ed è la tua prima copertura. Premi {officeKeys} per aprire l'Ufficio."
   ],
   "brokerTip": [
     "La banda {crew} controlla l'attività {front}, zona {area}. Elimina le guardie ed è tua."

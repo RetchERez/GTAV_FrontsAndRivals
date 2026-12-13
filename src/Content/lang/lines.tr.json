@@ -86,7 +86,7 @@
     "Dün gece {area} bölgesinde silahlar patladı. {front} artık {crew} çetesinin."
   ],
   "brokerIntro": [
-    "Fronts & Rivals: Strawberry'deki Hands On Car Wash, Dead Kings çetesinin elinde. Orayı bekleyen askerleri indir, ilk işletmen olsun. Ofis'i açmak için {officeKeys} kullan."
+    "Fronts & Rivals: {area}'deki {front}, {crew} çetesinin elinde. Orayı bekleyen askerleri indir, ilk işletmen olsun. Ofis'i açmak için {officeKeys} kullan."
   ],
   "brokerTip": [
     "{crew} çetesi {area} bölgesindeki {front} işletmesini tutuyor. Korumalarını temizle, senin olsun."

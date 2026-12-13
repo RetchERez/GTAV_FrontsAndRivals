@@ -82,7 +82,7 @@ namespace FrontsAndRivals.Spawn
                     v.DirtLevel = 0f;
                     _lastUsed[def.Id] = now;
                     Sounds.Play(Cue.Perk);
-                    GTA.UI.Notification.Show(Lang.T("perk.wash", "front", def.ShortName));
+                    FrontsAndRivals.UI.OnScreen.Feed(Lang.T("perk.wash", "front", FrontsAndRivals.Data.Paint.Front(def)));
                     Log.Write("Perks: washed vehicle at " + def.Id);
                     return true;
                 }
@@ -95,7 +95,7 @@ namespace FrontsAndRivals.Spawn
                     v.DirtLevel = 0f;
                     _lastUsed[def.Id] = now;
                     Sounds.Play(Cue.Perk);
-                    GTA.UI.Notification.Show(Lang.T("perk.repair", "front", def.ShortName));
+                    FrontsAndRivals.UI.OnScreen.Feed(Lang.T("perk.repair", "front", FrontsAndRivals.Data.Paint.Front(def)));
                     Log.Write("Perks: repaired and washed vehicle at " + def.Id);
                     return true;
                 }
@@ -105,7 +105,7 @@ namespace FrontsAndRivals.Spawn
                     me.Health = me.MaxHealth;
                     _lastUsed[def.Id] = now;
                     Sounds.Play(Cue.Perk);
-                    GTA.UI.Notification.Show(Lang.T("perk.health", "front", def.ShortName));
+                    FrontsAndRivals.UI.OnScreen.Feed(Lang.T("perk.health", "front", FrontsAndRivals.Data.Paint.Front(def)));
                     Log.Write("Perks: topped up health at " + def.Id);
                     return true;
                 }
@@ -117,7 +117,7 @@ namespace FrontsAndRivals.Spawn
                     w.Ammo = w.MaxAmmo;
                     _lastUsed[def.Id] = now;
                     Sounds.Play(Cue.Perk);
-                    GTA.UI.Notification.Show(Lang.T("perk.ammo", "front", def.ShortName));
+                    FrontsAndRivals.UI.OnScreen.Feed(Lang.T("perk.ammo", "front", FrontsAndRivals.Data.Paint.Front(def)));
                     Log.Write("Perks: topped up ammo (" + w.Hash + ") at " + def.Id);
                     return true;
                 }

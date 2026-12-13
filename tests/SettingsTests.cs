@@ -67,6 +67,30 @@ static class SettingsTests
         T.True("Long alerts are sent whole, in pieces of 99 characters or less", string.Concat(pieces) == longText && pieces.TrueForAll(x => x.Length <= 99) && pieces.Count >= 2);
         T.True("...never split inside a colour code", pieces.TrueForAll(x => (x.Length - x.Replace("~", "").Length) % 2 == 0));
         T.True("A short alert is one piece", NotifyQueue.Pieces("Waypoint set.", 99, 10).Count == 1);
+        string ru = "~r~Dead Kings~s~ держат точку ~r~Car Wash~s~, а ваши люди продержатся ещё минуты четыре. Нажми ~INPUT_FRONTEND_ACCEPT~, чтобы открыть Офис и нанять новых бойцов за ~g~$1,500~s~ каждого.";
+        string ja = string.Concat(System.Linq.Enumerable.Repeat("フロントを守るガードが~g~$1,500~s~で雇える。", 12));
+        foreach (string line in new[] { ru, ja })
+        {
+            var cut = NotifyQueue.Pieces(line, NotifyQueue.PieceBytes, 100);
+            T.True("Other alphabets too: whole, 99 bytes a piece, codes unbroken (" + cut.Count + " pieces)", string.Concat(cut) == line
+                && cut.TrueForAll(x => System.Text.Encoding.UTF8.GetByteCount(x) <= 99 && (x.Length - x.Replace("~", "").Length) % 2 == 0));
+        }
+        string very = string.Concat(System.Linq.Enumerable.Repeat("~r~Dead Kings~s~ удерживают точку и ждут подкрепления. ", 25));
+        var parts = NotifyQueue.Parts(very, NotifyQueue.PieceBytes, NotifyQueue.MostPieces);
+        T.True("A text too long for one message goes on in the next (" + parts.Count + ")", parts.Count > 1 && Paint.Plain(string.Concat(parts)) == Paint.Plain(very)
+            && parts.TrueForAll(x => NotifyQueue.Pieces(x, NotifyQueue.PieceBytes, 100).Count <= NotifyQueue.MostPieces));
+
+        Paint.OwnerOf = id => id == "a" ? Owners.Velvet : id == "b" ? Owners.Player : Owners.CrownKings;
+        Paint.PlayerColor = () => "purple";
+        string vs = CrewColors.Get(CrewColors.ForCrew(Owners.Velvet)).Text;
+        T.Equal("A front wears its owner's colour", Paint.Front(new FrontDef { Id = "a", Name = "Bank" }), vs + "Bank~s~");
+        T.Equal("...and so do a crew's people", Paint.Of(Owners.Velvet, "Celeste Marchand"), vs + "Celeste Marchand~s~");
+        T.Equal("Your fronts and guards wear yours", Paint.Front(new FrontDef { Id = "b", Name = "Bar" }) + Paint.Guard("Mateo"), "~p~Bar~s~~p~Mateo~s~");
+        T.Equal("Money is green", Paint.Cash("$500"), "~g~$500~s~");
+        T.Equal("Menu titles drop the codes", Paint.Plain("~r~Car Wash~s~ held"), "Car Wash held");
+        foreach (LeaderTrait lt in Enum.GetValues(typeof(LeaderTrait))) T.True("A leader's character has a name: " + lt, Lang.Has("world.nemesis.trait." + lt.ToString().ToLowerInvariant()));
+        foreach (string id in new[] { Owners.CrownKings, Owners.Ironside, Owners.Velvet }) T.True("A crew's type has a name: " + id, Lang.Has("data.crewStyle." + id));
+        Paint.OwnerOf = null; Paint.PlayerColor = null;
         T.Equal("...and the important one survived the cap", flood.Next(set, 100).Message, "m29");
 
         var nogap = new NoteSettings { MinSecondsBetween = 0 };
