@@ -11,13 +11,31 @@ namespace FrontsAndRivals.Core
         public const string SupportKey = "FrontsAndRivals.WorkPeace";     // set here: "1" while this mod is running
         public const string AttackedKey = "FrontsAndRivals.CrewAttacked"; // set here: Game.GameTime (int) of the last attack on a peaceful crew
 
+        /// <summary>Set here: the fronts' doors and their owners' text colours, "x,y,code;...", so another mod can name the same
+        /// places in the same colours. Null while this mod isn't running.</summary>
+        public const string PlacesKey = "FrontsAndRivals.PlaceColors";
+
+        private static string _places;
+
+        public static void SharePlaces(string places)
+        {
+            if (places == _places) return;
+            _places = places;
+            AppDomain.CurrentDomain.SetData(PlacesKey, places);
+        }
+
         /// <summary>You're on a job, or just finished one.</summary>
         public static bool Active { get { return !string.IsNullOrEmpty(AppDomain.CurrentDomain.GetData(Key) as string); } }
 
         /// <summary>Tells job mods this version keeps the peace.</summary>
         public static void Offer() { AppDomain.CurrentDomain.SetData(SupportKey, "1"); }
 
-        public static void Withdraw() { AppDomain.CurrentDomain.SetData(SupportKey, null); }
+        public static void Withdraw()
+        {
+            AppDomain.CurrentDomain.SetData(SupportKey, null);
+            AppDomain.CurrentDomain.SetData(PlacesKey, null);
+            _places = null;
+        }
 
         /// <summary>You attacked a crew that was leaving you alone.</summary>
         public static void CrewAttacked(int gameTime) { AppDomain.CurrentDomain.SetData(AttackedKey, gameTime); }

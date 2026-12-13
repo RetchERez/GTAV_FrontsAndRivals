@@ -175,9 +175,10 @@ namespace FrontsAndRivals.Core
             for (int i = 0; i < pieces.Count; i += each)
             {
                 string part = carry + string.Concat(pieces.GetRange(i, Math.Min(each, pieces.Count - i)));
-                parts.Add(part);
                 carry = "";
                 foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(part, "~[a-z]~")) if (m.Value != "~n~" && m.Value != "~h~") carry = m.Value == "~s~" ? "" : m.Value;
+                if (System.Text.RegularExpressions.Regex.Matches(part, "~h~").Count % 2 == 1) { part += "~h~"; carry += "~h~"; } // bold goes on too
+                parts.Add(part);
             }
             return parts;
         }

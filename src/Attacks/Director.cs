@@ -597,7 +597,7 @@ namespace FrontsAndRivals.Attacks
             {
                 { "crew", crew != null ? crew.Tagged : "" },
                 { "front", front != null ? Paint.Front(front) : "" },
-                { "area", front != null ? front.Area : "" },
+                { "area", front != null ? Paint.Place(front.Area) : "" },
                 { "leader", leader != null ? Paint.Of(crew != null ? crew.Id : null, leader.DisplayName) : Lang.T("attack.theirLeader") },
                 { "guard", guard != null ? Paint.Guard(guard) : Lang.T("attack.yourPeople") }
             };

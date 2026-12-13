@@ -315,6 +315,7 @@ namespace FrontsAndRivals.Core
             _scheduler.Add("OfficeButton", "the controller's Office button", 0, OfficeButtonTick, runWhilePaused: true); // before the menu reads the same D-pad press
             _scheduler.Add("Office", "the Office menu", 0, () => _office.Process(), runWhilePaused: true);
             if (_phone != null) _scheduler.Add("Phone", "the phone contact", 0, () => PhoneHost.Update(_phone), runWhilePaused: true);
+            _scheduler.Add("Places", "map blips", 1000, () => { if (_empire != null) Working.SharePlaces(Paint.Places(_content.Fronts)); }, runWhilePaused: true); // owners and your colour can change any time
             _scheduler.Add("Banners", "banners", 0, () => { _banners.Process(); _live.Draw(); }, runWhilePaused: true);
             _scheduler.Add("Prompts", "prompts", 0, PromptsTick);
             _scheduler.Add("HoldBar", "attack timer", 0, () => _director.DrawHold());
@@ -350,6 +351,12 @@ namespace FrontsAndRivals.Core
             string boss;
             if (d.TryGetValue("leader", out boss)) d["leader"] = Paint.Of(crewId, boss);
             return d;
+        }
+
+        /// <summary>Small jobs go by the name of the part they belong to, so the "paused" message is translated for them too.</summary>
+        private static string JobKey(string job)
+        {
+            return job == "OfficeButton" ? "Office" : job == "CrewCall" ? "Escorts" : job == "Places" ? "Blips" : job;
         }
 
         private Empire NewEmpire() { return new Empire(_state, _content) { IncomeMult = _config.IncomeMultiplier, WageMult = _config.WageMultiplier }; }
@@ -696,7 +703,7 @@ namespace FrontsAndRivals.Core
             string text = permanent
                 ? Lang.T("main.guard.died", "guard", Paint.Guard(g.ShortName), "front", Paint.FrontFull(front))
                 : Lang.T("main.guard.hurt", "guard", Paint.Guard(g.ShortName), "front", Paint.FrontFull(front));
-            _notifier.PostWithMugshot(body, Paint.FrontFull(front), permanent ? Lang.T("main.subject.guardDown") : Lang.T("main.subject.guardInjured"), text);
+            _notifier.PostWithMugshot(body, Paint.FrontFull(front).Replace("~h~", ""), permanent ? Lang.T("main.subject.guardDown") : Lang.T("main.subject.guardInjured"), text);
             SaveNow();
         }
 
@@ -805,7 +812,7 @@ namespace FrontsAndRivals.Core
             if (disabledNow)
             {
                 Log.Write(job + " failed 3 times in 60 s and is switched off until the next reload.");
-                FrontsAndRivals.UI.OnScreen.Feed(Lang.T("main.jobPaused", "system", Lang.Has("main.job." + job) ? Lang.T("main.job." + job) : display));
+                FrontsAndRivals.UI.OnScreen.Feed(Lang.T("main.jobPaused", "system", Lang.Has("main.job." + JobKey(job)) ? Lang.T("main.job." + JobKey(job)) : display));
             }
         }
 
@@ -887,7 +894,7 @@ namespace FrontsAndRivals.Core
                     if (told || mover == null || where == null) continue;
                     var t = new System.Collections.Generic.Dictionary<string, string>
                     {
-                        { "crew", mover.Tagged }, { "front", Paint.Front(where) }, { "area", where.Area },
+                        { "crew", mover.Tagged }, { "front", Paint.Front(where) }, { "area", Paint.Place(where.Area) },
                         { "rival", move.FromCrew != null ? _content.Crew(move.FromCrew).Tagged : "" }
                     };
                     report.Add(_content.Lines.Pick(_rng, move.FromCrew != null ? "turfWar" : "turfGrab", t));
@@ -918,7 +925,7 @@ namespace FrontsAndRivals.Core
                     CrewDef tc = _content.Crew(_empire.OwnerOf(tip));
                     // One line in the midnight report rather than a text of its own: midnight already brings the most news.
                     if (tf != null && tc != null && showStreet)
-                        report.Add(Lang.T(new[] { "main.tipOff.line1", "main.tipOff.line2", "main.tipOff.line3" }[_rng.Next(3)], "crew", tc.Tagged, "front", Paint.Front(tf), "area", tf.Area));
+                        report.Add(Lang.T(new[] { "main.tipOff.line1", "main.tipOff.line2", "main.tipOff.line3" }[_rng.Next(3)], "crew", tc.Tagged, "front", Paint.Front(tf), "area", Paint.Place(tf.Area)));
                     Log.Write("Tip-off: " + tip + " is short-handed today");
                 }
                 string cops = Economy.PickCopsRaid(_state, _content, _rng);
@@ -927,7 +934,7 @@ namespace FrontsAndRivals.Core
                     FrontDef cf = _content.Front(cops);
                     CrewDef cc = _content.Crew(_empire.OwnerOf(cops));
                     if (cf != null && cc != null && showStreet)
-                        report.Add(Lang.T(new[] { "main.copsRaid.line1", "main.copsRaid.line2" }[_rng.Next(2)], "crew", cc.Tagged, "front", Paint.Front(cf), "area", cf.Area));
+                        report.Add(Lang.T(new[] { "main.copsRaid.line1", "main.copsRaid.line2" }[_rng.Next(2)], "crew", cc.Tagged, "front", Paint.Front(cf), "area", Paint.Place(cf.Area)));
                     Log.Write("Cops raid: police hit " + cops + ", short-handed today");
                 }
                 var promoted = new System.Collections.Generic.List<string>();
@@ -976,7 +983,7 @@ namespace FrontsAndRivals.Core
                 string intro = _content.Lines.Pick(introRng, "brokerIntro", new System.Collections.Generic.Dictionary<string, string>
                 {
                     { "crew", firstCrew != null ? firstCrew.Tagged : "Dead Kings" }, { "front", firstFront != null ? Paint.FrontFull(firstFront) : "Hands On Car Wash" },
-                    { "area", firstFront != null ? firstFront.Area : "Strawberry" }
+                    { "area", Paint.Place(firstFront != null ? firstFront.Area : "Strawberry") }
                 });
                 FrontsAndRivals.UI.OnScreen.Help(intro.Replace("{officeKeys}", Tips.OfficeKeys(false)), 15000);
                 _notifier.Remember("Fronts & Rivals", Lang.T("main.subject.firstFront"), intro.Replace("{officeKeys}", Tips.OfficeKeys(true)));

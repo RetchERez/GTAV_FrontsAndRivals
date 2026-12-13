@@ -19,7 +19,7 @@ namespace FrontsAndRivals.Data
     }
 
     /// <summary>Colour inside messages, help boxes and subtitles. Kept to what matters: a person, crew or front wears the
-    /// colour of the gang it belongs to (yours is the one you picked), and money is green. Not for blips, banners or menu titles.</summary>
+    /// colour of the gang it belongs to (yours is the one you picked), places are bold, and money is green. Not for blips, banners or menu titles.</summary>
     public static class Paint
     {
         /// <summary>Who owns a front right now, and the colour you picked (Main supplies both).</summary>
@@ -39,8 +39,25 @@ namespace FrontsAndRivals.Data
         /// <summary>A name in the colour of the gang it belongs to.</summary>
         public static string Of(string owner, string name) { return Wrap(Code(owner), name); }
 
-        public static string Front(FrontDef f) { return Of(OwnerOf != null ? OwnerOf(f.Id) : null, f.ShortName); }
-        public static string FrontFull(FrontDef f) { return Of(OwnerOf != null ? OwnerOf(f.Id) : null, f.Name); }
+        /// <summary>A place's name: bold.</summary>
+        public static string Place(string name) { return string.IsNullOrEmpty(name) ? name : "~h~" + name + "~h~"; }
+
+        /// <summary>A front's name: bold, in its owner's colour. One that's for sale is only bold.</summary>
+        public static string Front(FrontDef f) { return Of(OwnerOf != null ? OwnerOf(f.Id) : null, Place(f.ShortName)); }
+        public static string FrontFull(FrontDef f) { return Of(OwnerOf != null ? OwnerOf(f.Id) : null, Place(f.Name)); }
+
+        /// <summary>Every owned front's door and its owner's text colour, "x,y,code;x,y,code", for other mods (see Working).</summary>
+        public static string Places(IEnumerable<FrontDef> fronts)
+        {
+            var list = new List<string>();
+            foreach (FrontDef f in fronts)
+            {
+                string owner = OwnerOf != null ? OwnerOf(f.Id) : null;
+                if (f.Door == null || !f.Door.IsSet || string.IsNullOrEmpty(owner) || owner == Owners.ForSale) continue;
+                list.Add(string.Format(System.Globalization.CultureInfo.InvariantCulture, "{0:0.00},{1:0.00},{2}", f.Door.X, f.Door.Y, Code(owner)));
+            }
+            return string.Join(";", list.ToArray());
+        }
 
         /// <summary>One of your own people.</summary>
         public static string Guard(string name) { return Of(Owners.Player, name); }
