@@ -1,6 +1,6 @@
 # Changelog
 
-## 4.0.0 (2026-12-09)
+## 4.0.0 (2026-12-13)
 
 Your crew's wardrobe & rides:
 
