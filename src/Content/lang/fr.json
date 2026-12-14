@@ -29,7 +29,7 @@
   "attack.lastMove.hitting": "Attaque ta façade {front}",
   "attack.live.breaking": "Le gang {crew} craque. Ils prennent la fuite.",
   "attack.live.coming": "Le gang ~r~{crew}~s~ arrive pour prendre {front}.",
-  "attack.live.hud": "ASSAILLANTS {count}      FAÇADE {pct} %",
+  "attack.live.hud": "ASSAILLANTS {count}      {front} {pct} %",
   "attack.log.killedAt": "Tué à {front}.",
   "attack.log.ranFrom": "A fui {front} sous les balles de tes gardes.",
   "attack.lostPeople.none": "personne",

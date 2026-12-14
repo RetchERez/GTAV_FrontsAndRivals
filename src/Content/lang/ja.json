@@ -26,7 +26,7 @@
   "attack.lastMove.hitting": "{front}を襲撃中",
   "attack.live.breaking": "{crew}が崩れた。逃げていくぞ。",
   "attack.live.coming": "~r~{crew}~s~が{front}に向かってる。",
-  "attack.live.hud": "襲撃者 {count}      フロント {pct}%",
+  "attack.live.hud": "襲撃者 {count}      {front} {pct}%",
   "attack.log.killedAt": "{front}で死亡。",
   "attack.log.ranFrom": "ガードの銃撃を浴びながら{front}から逃走。",
   "attack.lostPeople.none": "ゼロ",

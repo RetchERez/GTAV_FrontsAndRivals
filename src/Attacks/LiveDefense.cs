@@ -741,10 +741,15 @@ namespace FrontsAndRivals.Attacks
             }
         }
 
-        /// <summary>Every tick: draw the fight HUD banner.</summary>
+        /// <summary>What the fight's line at the top of the screen says now, or null.</summary>
+        public string HudText { get; private set; }
+
+        /// <summary>Every tick: the fight's line, with the front's name in its owner's colour like the attack timer.</summary>
         public void Draw()
         {
-            if (_hudVisible) UI.FightHud.Draw(Lang.T("attack.live.hud", "count", _hudAttackers, "pct", (int)System.Math.Round(_integrity)));
+            HudText = _hudVisible && _front != null ? Lang.T("attack.live.hud", "count", _hudAttackers,
+                "front", Paint.Of(Paint.OwnerOf != null ? Paint.OwnerOf(_front.Id) : null, Paint.Place(_front.ShortName.ToUpperInvariant())), "pct", (int)System.Math.Round(_integrity)) : null;
+            UI.FightHud.Draw(HudText);
         }
 
         /// <summary>A mission started or the script stopped: drop everything (the registry deletes the entities).</summary>

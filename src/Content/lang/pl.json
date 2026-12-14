@@ -35,7 +35,7 @@
   "attack.lastMove.hitting": "Atakuje twój lokal {front}",
   "attack.live.breaking": "Ekipa {crew} się sypie. Uciekają.",
   "attack.live.coming": "Ekipa ~r~{crew}~s~ idzie po lokal {front}.",
-  "attack.live.hud": "NAPASTNICY {count}      LOKAL {pct}%",
+  "attack.live.hud": "NAPASTNICY {count}      {front} {pct}%",
   "attack.log.killedAt": "Zabity w lokalu {front}.",
   "attack.log.ranFrom": "Uciekł z lokalu {front} pod ostrzałem twoich strażników.",
   "attack.lostPeople.few": "{n} ludzi",

@@ -71,7 +71,7 @@ namespace FrontsAndRivals.Dev
         private FrontDef _target;
         private Vector3 _returnPos;
         private float _returnHeading;
-        private bool _sawAttack, _sawLive;
+        private bool _sawAttack, _sawLive, _liveLineOk;
         private int _timerSince;
         private int _returnMoney, _returnHour, _returnMinute, _returnDay, _returnMonth, _returnYear, _dayBefore, _returnHealth, _returnArmor;
 
@@ -299,7 +299,13 @@ namespace FrontsAndRivals.Dev
                 case Step.WaitLiveEnd:
                 {
                     if (s.Attack != null) _sawAttack = true;
-                    if (s.Attack != null && s.Attack.Phase == AttackPhase.Live) { if (!_sawLive) Picture("a live defense"); _sawLive = true; }
+                    if (s.Attack != null && s.Attack.Phase == AttackPhase.Live)
+                    {
+                        if (!_sawLive) _liveLineOk = false;
+                        _sawLive = true;
+                        string line = _h.Director.LiveText;
+                        if (!_liveLineOk && line != null && line.Contains("~h~" + _target.ShortName.ToUpperInvariant() + "~h~")) { _liveLineOk = true; Picture("a live defense"); }
+                    }
                     if (!_sawAttack && Waited > 15000) { Result(false, "Live defense: the forced attack never started (no crew could attack)"); Go(Step.GoAway); return; }
                     if (s.Attack != null && s.Attack.Phase == AttackPhase.Window && s.Attack.Front != _target.Id) s.Attack.Front = _target.Id; // the test front, where you are
                     if (s.Attack != null && s.Attack.Phase == AttackPhase.Live && Waited > 15000)
@@ -307,6 +313,7 @@ namespace FrontsAndRivals.Dev
                     if (_sawAttack && s.Attack == null)
                     {
                         Result(_sawLive && e.PlayerOwns(_target.Id), _sawLive ? "Live defense: a live fight at the " + _target.ShortName + ", fought off, still yours" : "Live defense: the attack never turned into a live fight");
+                        if (_sawLive) Result(_liveLineOk, "Live defense: the line at the top names the " + _target.ShortName);
                         if (_sawLive) { Shoot(new List<Ped>(), false); Result(_mine > 0, "Live defense: " + _mine + " attackers fell to your own shots"); }
                         Go(Step.GoAway);
                         return;

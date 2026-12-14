@@ -26,7 +26,7 @@
   "attack.lastMove.hitting": "{front} işletmene saldırıyor",
   "attack.live.breaking": "{crew} çetesi dağılıyor. Kaçıyorlar.",
   "attack.live.coming": "~r~{crew}~s~ çetesi {front} işletmesine geliyor.",
-  "attack.live.hud": "SALDIRGAN {count}      İŞLETME %{pct}",
+  "attack.live.hud": "SALDIRGAN {count}      {front} %{pct}",
   "attack.log.killedAt": "{front} işletmesinde öldürüldü.",
   "attack.log.ranFrom": "Korumaların ateş ederken {front} işletmesinden kaçtı.",
   "attack.lostPeople.none": "sıfır",

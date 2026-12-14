@@ -29,7 +29,7 @@
   "attack.lastMove.hitting": "Hitting your {front}",
   "attack.live.breaking": "{crew} are breaking. They're running.",
   "attack.live.coming": "~r~{crew}~s~ are coming for the {front}.",
-  "attack.live.hud": "ATTACKERS {count}      FRONT {pct}%",
+  "attack.live.hud": "ATTACKERS {count}      {front} {pct}%",
   "attack.log.killedAt": "Killed at the {front}.",
   "attack.log.ranFrom": "Ran from the {front} with your guards shooting.",
   "attack.lostPeople.none": "no one",

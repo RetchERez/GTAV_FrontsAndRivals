@@ -26,7 +26,7 @@
   "attack.lastMove.hitting": "당신의 {front} 공격 중",
   "attack.live.breaking": "{crew} 조직이 무너지고 있어요. 도망치는 중이에요.",
   "attack.live.coming": "~r~{crew}~s~ 조직이 {front}을(를) 노리고 오고 있어요.",
-  "attack.live.hud": "공격자 {count}      거점 {pct}%",
+  "attack.live.hud": "공격자 {count}      {front} {pct}%",
   "attack.log.killedAt": "{front}에서 사망.",
   "attack.log.ranFrom": "경비원들의 총탄을 피해 {front}에서 도망침.",
   "attack.lostPeople.none": "없음",

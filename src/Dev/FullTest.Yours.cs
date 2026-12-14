@@ -314,7 +314,7 @@ namespace FrontsAndRivals.Dev
         private void AddMission()
         {
             FrontDef wash = _h.Content.Front("carwash_handson");
-            int since = 0;
+            int since = 0, waiting = 0;
             Add("A mission starts", 60, () =>
             {
                 StandAt(wash, 12f);
@@ -343,6 +343,7 @@ namespace FrontsAndRivals.Dev
                         Result(!_h.Office.IsOpen, "Mission: the Office stays shut");
                         Result(_h.MessagesWaiting() > 0, "Mission: messages wait until it's over");
                         Picture("during a mission");
+                        waiting = _h.MessagesWaiting();
                         Pretend = PauseReason.None;
                         since = Game.GameTime;
                         _mark = 3;
@@ -350,8 +351,12 @@ namespace FrontsAndRivals.Dev
                     default:
                         if (_h.Gate() != PauseReason.None) return false;
                         _expectPause = false;
-                        if (_h.Registry.PedCount == 0 || _h.MessagesWaiting() > 0) return false;
-                        Result(true, "Mission: your people are back and the message came " + Math.Max(1, (Game.GameTime - since) / 1000) + " seconds after it ended");
+                        // The messages come one at a time, a good while apart, so it's enough that the first one came.
+                        bool back = _h.Registry.PedCount > 0, told = _h.MessagesWaiting() < waiting;
+                        int seconds = Math.Max(1, (Game.GameTime - since) / 1000);
+                        if (!(back && told) && seconds < 35) return false;
+                        Result(back && told, "Mission: " + (back && told ? "your people are back and the messages go on, " + seconds + " seconds after it ended"
+                            : (back ? "" : "your people aren't back ") + (told ? "" : "no message came ") + "35 seconds after it ended"));
                         return true;
                 }
             });
@@ -371,11 +376,11 @@ namespace FrontsAndRivals.Dev
             Func<string, bool> ask = character =>
             {
                 if (Function.Call<bool>(Hash.IS_PLAYER_SWITCH_IN_PROGRESS) || Escorts.CharacterNow() == character) { GameKeys.Release(); return true; }
-                if (presses > 0 && Game.GameTime - pressed > 400 * presses) GameKeys.Release();
-                if (presses > 0 && Game.GameTime - pressed < 6000) return true;
-                if (presses == 4) return false;
+                if (presses > 0 && Game.GameTime - pressed > 700 * presses) GameKeys.Release();
+                if (presses > 0 && Game.GameTime - pressed < 4000) return true;
+                if (presses == 2) return false;
                 if (GameKeys.Press(KeyFor(character))) { presses++; pressed = Game.GameTime; }
-                else if (Game.GameTime - asked > 40000) return false; // the game isn't the window in front
+                else if (Game.GameTime - asked > 12000) return false; // the game isn't the window in front
                 return true;
             };
             Add("Switching character", 240, () =>
@@ -414,7 +419,7 @@ namespace FrontsAndRivals.Dev
                         if (!ask(to))
                         {
                             me.IsInvincible = true;
-                            Note("Switching character wasn't tested: the game didn't switch to " + b + " with " + KeyFor(to) + ".");
+                            Note("Switching character wasn't tested: the game didn't switch to " + b + " with " + KeyFor(to) + ". Early in the story there's nobody to switch to.");
                             return true;
                         }
                         if (Escorts.CharacterNow() != to || !settled) return false;

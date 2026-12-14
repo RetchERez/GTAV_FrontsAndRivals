@@ -35,7 +35,7 @@
   "attack.lastMove.hitting": "Нападают на твою точку {front}",
   "attack.live.breaking": "{crew} дрогнули. Бегут.",
   "attack.live.coming": "~r~{crew}~s~ идут за точкой {front}.",
-  "attack.live.hud": "ВРАГИ {count}      ТОЧКА {pct}%",
+  "attack.live.hud": "ВРАГИ {count}      {front} {pct}%",
   "attack.log.killedAt": "Убит на точке {front}.",
   "attack.log.ranFrom": "Сбежал с точки {front} под огнём твоей охраны.",
   "attack.lostPeople.few": "{n} бойцов",

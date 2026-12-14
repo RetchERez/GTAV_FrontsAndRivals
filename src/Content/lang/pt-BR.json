@@ -29,7 +29,7 @@
   "attack.lastMove.hitting": "Atacando seu {front}",
   "attack.live.breaking": "{crew} estão recuando. Estão fugindo.",
   "attack.live.coming": "~r~{crew}~s~ estão vindo atrás do {front}.",
-  "attack.live.hud": "ATACANTES {count}      FACHADA {pct}%",
+  "attack.live.hud": "ATACANTES {count}      {front} {pct}%",
   "attack.log.killedAt": "Morto no {front}.",
   "attack.log.ranFrom": "Fugiu do {front} debaixo de tiro dos seus guardas.",
   "attack.lostPeople.none": "ninguém",

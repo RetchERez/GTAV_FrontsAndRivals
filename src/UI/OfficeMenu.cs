@@ -245,11 +245,12 @@ namespace FrontsAndRivals.UI
         }
 
         /// <summary>Where the highlight goes after a page is redrawn: the row it was on. When that row is gone (a front's
-        /// last empty post filled, an upgrade bought), the top, so pressing twice never buys whatever moved up.</summary>
+        /// last empty post filled, an upgrade bought), the top, so pressing twice never buys whatever took its place. Other
+        /// pages have rows that only change their words (Buy Pistol, then Buy Pump Shotgun): there it stays put.</summary>
         private int SameRow(string title, int index, int rowsBefore)
         {
             for (int i = 0; title != null && i < _detail.Items.Count; i++) if (Paint.Plain(_detail.Items[i].Title) == title) return i;
-            return _detail.Items.Count < rowsBefore ? 0 : index;
+            return _section == Section.Fronts || _detail.Items.Count < rowsBefore ? 0 : index;
         }
 
         private NativeItem _plainRow;

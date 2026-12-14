@@ -197,6 +197,9 @@ namespace FrontsAndRivals.Attacks
         /// <summary>What the timer says this frame, null when it isn't up.</summary>
         public string HoldText { get; private set; }
 
+        /// <summary>The live fight's line at the top of the screen, or null.</summary>
+        public string LiveText { get { return _live.HudText; } }
+
         /// <summary>Every frame with the gate open: "CAR WASH HOLDS 3:42" while your people hold and you're not there yet.</summary>
         public void DrawHold()
         {

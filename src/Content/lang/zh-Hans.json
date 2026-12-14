@@ -26,7 +26,7 @@
   "attack.lastMove.hitting": "正在袭击你的{front}",
   "attack.live.breaking": "{crew}撑不住了，正在逃跑。",
   "attack.live.coming": "~r~{crew}~s~冲着{front}来了。",
-  "attack.live.hud": "进攻方 {count}      据点 {pct}%",
+  "attack.live.hud": "进攻方 {count}      {front} {pct}%",
   "attack.log.killedAt": "死在了{front}。",
   "attack.log.ranFrom": "在你守卫的枪口下逃离了{front}。",
   "attack.lostPeople.none": "一个人也没",

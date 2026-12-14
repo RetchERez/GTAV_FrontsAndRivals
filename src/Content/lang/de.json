@@ -29,7 +29,7 @@
   "attack.lastMove.hitting": "Greift deine Front {front} an",
   "attack.live.breaking": "{crew} brechen ein. Sie hauen ab.",
   "attack.live.coming": "~r~{crew}~s~ kommen für die Front {front}.",
-  "attack.live.hud": "ANGREIFER {count}      FRONT {pct}%",
+  "attack.live.hud": "ANGREIFER {count}      {front} {pct}%",
   "attack.log.killedAt": "Getötet bei der Front {front}.",
   "attack.log.ranFrom": "Vor der Front {front} geflohen, deine Wachen im Rücken.",
   "attack.lostPeople.none": "niemanden",

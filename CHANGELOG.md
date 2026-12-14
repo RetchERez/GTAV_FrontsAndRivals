@@ -36,6 +36,7 @@ Office & polish:
 
 - A front of yours shows its defense and what it pays on two separate lines, and How It Works is now the first thing in Settings
 - Less clutter in the Office: a front's page only lists what there is to do there, the Overview no longer repeats the first page, and the Guards list shows only the last five who died
+- In a live defense the line at the top of the screen names the front you're defending, in your crew's colour, instead of just "FRONT"
 - The highlighted row is in plain dark text, so crew colours no longer get lost on the white bar
 - Tidier Settings menu: Difficulty, Attack Frequency, Rival Turf Moves, Live Defenses, Permanent Death and Front Perks now live under Settings > Gameplay
 - Send Crew Home: send called-in backup home early from Office > Guards; if they haven't reached you yet, you can still call them again that day
