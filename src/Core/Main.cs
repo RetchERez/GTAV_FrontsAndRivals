@@ -310,6 +310,7 @@ namespace FrontsAndRivals.Core
                     SendMessage = (who, subject, text) => _notifier.Send(NoteKind.AttackWarning, who, subject, text), MessagesWaiting = () => _notifier.Waiting
                 });
                 _dev.AddFirst("Full Test", "Tests the whole mod on its own in about 12 minutes: the fights, then every other part, with pictures. It opens the Office with your key and switches character and back on its own. Your empire, cash, place and time come back at the end. Choose it again to stop. The report and pictures are in Documents, Fronts & Rivals.", () => _autoTest.Start(true));
+                _dev.AddFirst("Quick Test", "About 5 minutes: takes and defends a front, opens the Office with the controller, the phone and your key, hires, raids and changes the language there, starts a mission, and switches character and back. Your empire, cash, place and time come back at the end. Choose it again to stop.", () => _autoTest.Start(true, true));
                 _fontCheck = new FontCheck(_dev);
                 var mapColours = new BlipColourCheck();
                 _dev.AddAction("Map Colour Check", "Puts every candidate green, orange, blue and red map colour north of you, each named with its number, to pick the exact match for each crew.", mapColours.Show);

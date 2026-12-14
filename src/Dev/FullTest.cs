@@ -37,7 +37,8 @@ namespace FrontsAndRivals.Dev
 
         private const string TestJob = "Full Test";
 
-        private bool _full;
+        private bool _full, _quick; // quick: the short one, with only some of the stages (full is on too)
+        private string TestName { get { return _quick ? "Quick Test" : _full ? "Full Test" : "Auto-Test"; } }
         private readonly List<Stage> _stages = new List<Stage>();
         private int _stageNo = -1, _stageStart, _mark;
         private readonly List<Action> _undo = new List<Action>();  // puts back what a stage borrowed, also when it's cut short
@@ -49,7 +50,7 @@ namespace FrontsAndRivals.Dev
         private Vehicle _car;
 
         private string Folder { get { return Path.GetDirectoryName(_h.SavePath()); } }
-        private string PictureFolder { get { return Path.Combine(Folder, "test-pictures"); } }
+        private string PictureFolder { get { return Path.Combine(Folder, _quick ? "quick-test-pictures" : "test-pictures"); } }
         private int InStage { get { return Game.GameTime - _stageStart; } }
 
         private void Note(string what) { _notes.Add(what); Log.Write("AutoTest: NOTE " + what); }
@@ -132,7 +133,7 @@ namespace FrontsAndRivals.Dev
             string now = _step == Step.Extra && _stageNo >= 0 && _stageNo < _stages.Count
                 ? "part 2 of 2, " + (_stageNo + 1) + "/" + _stages.Count + ": " + _stages[_stageNo].Title + (InStage > 15000 ? " (" + InStage / 1000 + " s, " + _stages[_stageNo].Seconds + " at most)" : "")
                 : _full ? "part 1 of 2: the fights" : "running";
-            GTA.UI.Screen.ShowSubtitle((_full ? "Full Test" : "Auto-Test") + ", " + now + "   (" + _pass + " passed, " + _fail + " failed)", 1500);
+            GTA.UI.Screen.ShowSubtitle(TestName + ", " + now + "   (" + _pass + " passed, " + _fail + " failed)", 1500);
         }
 
         /// <summary>Runs the stages one after another. True when the last one is over.</summary>
@@ -199,6 +200,15 @@ namespace FrontsAndRivals.Dev
 
         private void AddStages()
         {
+            if (_quick)
+            {
+                Add("An empire to test with", 20, SetUpEmpire, () => true);
+                AddOfficeYourWay();
+                AddOfficeChoices();
+                AddMission();
+                AddSwitch();
+                return;
+            }
             Add("Files and map", 10, null, () => { CheckFiles(); return true; });
             Add("An empire to test with", 20, SetUpEmpire, () => true);
             Add("Hiring", 10, null, () => { CheckHiring(); return true; });

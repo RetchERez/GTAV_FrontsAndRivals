@@ -82,7 +82,8 @@ namespace FrontsAndRivals.Dev
         public void Start() { Start(false); }
 
         /// <summary>full: the fights, then everything else (FullTest.cs). Chosen again while it runs, it stops.</summary>
-        public void Start(bool full)
+        /// <param name="quick">Only taking and defending a front, the Office, a mission and a character switch.</param>
+        public void Start(bool full, bool quick = false)
         {
             if (Running) { Cancel("you stopped it"); return; }
             if (_h.Gate() != PauseReason.None) { DevTools.Notify("Auto-Test needs free roam."); return; }
@@ -93,7 +94,7 @@ namespace FrontsAndRivals.Dev
             _returnDay = Function.Call<int>(Hash.GET_CLOCK_DAY_OF_MONTH); _returnMonth = Function.Call<int>(Hash.GET_CLOCK_MONTH); _returnYear = Function.Call<int>(Hash.GET_CLOCK_YEAR);
             _returnHealth = me.Health; _returnArmor = me.Armor;
             _report.Clear(); _pass = _fail = 0;
-            _full = full;
+            _full = full; _quick = quick;
             _expectPause = _holdButtons = false;
             _returnCharacter = Escorts.CharacterNow();
             _undo.Clear(); _atEnd.Clear();
@@ -104,7 +105,7 @@ namespace FrontsAndRivals.Dev
             Function.Call(Hash.SET_MAX_WANTED_LEVEL, 0);
             Game.Player.WantedLevel = 0;
             Log.Write("AutoTest: starting (your empire is copied aside and comes back at the end)");
-            DevTools.Notify((full ? "Full Test running, about 12 minutes." : "Auto-Test running, about 5 minutes.") + " Hands off. Choose it again to stop.");
+            DevTools.Notify((quick ? "Quick Test running, about 5 minutes." : full ? "Full Test running, about 12 minutes." : "Auto-Test running, about 5 minutes.") + " Hands off. Choose it again to stop.");
             Go(Step.FreeRoam);
         }
 
@@ -125,7 +126,11 @@ namespace FrontsAndRivals.Dev
             Finish();
         }
 
-        private void Go(Step s) { _step = s; _stepAt = Game.GameTime; }
+        private void Go(Step s)
+        {
+            if (_quick && s == Step.Raid) s = Step.Extra; // the raid is sent from the Office instead
+            _step = s; _stepAt = Game.GameTime;
+        }
         private int Waited { get { return Game.GameTime - _stepAt; } }
 
         private void Result(bool ok, string what)
@@ -174,7 +179,7 @@ namespace FrontsAndRivals.Dev
                     Result(running.Count == 0, "Free roam: no mission or activity script running" + (running.Count > 0 ? " (running: " + string.Join(", ", running.ToArray()) + ")" : ""));
                     Log.Write("AutoTest: " + MissionStarts.Count + " mission start blips on the map");
                     foreach (string line in MissionStarts.DumpAll(900)) Log.Write("AutoTest: blip " + line);
-                    Go(Step.Boss);
+                    if (_quick) PickTarget(e, s, me); else Go(Step.Boss);
                     return;
                 }
                 case Step.Boss:
@@ -424,8 +429,8 @@ namespace FrontsAndRivals.Dev
                 if (_full) AfterRestore();
             }
             catch (Exception ex) { Log.Error("AutoTest restore", ex); _report.Add("FAIL putting things back (see log)"); _fail++; }
-            string file = _full ? "full-test-report.txt" : "autotest-report.txt";
-            string summary = (_full ? "Full Test" : "Auto-Test") + " done: " + _pass + " passed, " + _fail + " failed.";
+            string file = _quick ? "quick-test-report.txt" : _full ? "full-test-report.txt" : "autotest-report.txt";
+            string summary = TestName + " done: " + _pass + " passed, " + _fail + " failed.";
             Log.Write("AutoTest: " + summary);
             try { File.WriteAllLines(Path.Combine(Path.GetDirectoryName(_h.SavePath()), file),
                     new[] { summary, "Fronts & Rivals " + Main.ModVersion + ", " + DateTime.Now.ToString("yyyy-MM-dd HH:mm"), "" }
