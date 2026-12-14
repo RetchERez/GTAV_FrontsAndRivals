@@ -490,7 +490,7 @@ namespace FrontsAndRivals.Dev
                         if (Game.GameTime - since < 2000 || with.Count < 2) return false;
                         Result(true, "Bodyguards who get lost: on a full street (" + _h.Registry.PedCount + " people) the missing one was back in " + (Game.GameTime - since) / 1000 + " s");
                         // A street event sends them away, and the first time a tip says why.
-                        _h.Empire().State.TipsSeen &= ~(int)Tip.StreetEvent;
+                        _h.Empire().State.TipsSeen &= ~(int)FrontsAndRivals.UI.Tip.StreetEvent;
                         _expectPause = true;
                         Pretend = PauseReason.RandomEvent;
                         since = Game.GameTime;
@@ -498,7 +498,7 @@ namespace FrontsAndRivals.Dev
                         return false;
                     case 4:
                         if (Game.GameTime - since < 3000) return false;
-                        bool told = GTA.UI.Screen.IsHelpTextDisplayed && (_h.Empire().State.TipsSeen & (int)Tip.StreetEvent) != 0;
+                        bool told = GTA.UI.Screen.IsHelpTextDisplayed && (_h.Empire().State.TipsSeen & (int)FrontsAndRivals.UI.Tip.StreetEvent) != 0;
                         if (_h.Config.Tips && !told && Game.GameTime - since < 15000) return false; // another tip may be up first
                         Result(with.Count == 0, "Street event: your bodyguards keep away from it");
                         if (_h.Config.Tips) Result(told, "Street event: the first time, a tip says why");
