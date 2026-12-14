@@ -308,6 +308,17 @@ namespace FrontsAndRivals.Data
             return look.HatColour && HasColouredHat(data, style, look.Gender == "f", colour);
         }
 
+        /// <summary>The colours a crew's uniform comes in, for men and women alike.</summary>
+        public static List<string> ColoursFor(OutfitData data, string style)
+        {
+            var l = new List<string>();
+            List<OutfitLook> looks;
+            if (data == null || data.Styles == null || !data.Styles.TryGetValue(style, out looks) || looks == null) return l;
+            foreach (CrewColor c in CrewColors.All)
+                if (looks.Exists(x => x.Gender == "m" && FitsColour(data, style, x, c.Key)) && looks.Exists(x => x.Gender == "f" && FitsColour(data, style, x, c.Key))) l.Add(c.Key);
+            return l;
+        }
+
         /// <summary>The style a group dresses in: a crew id (CK street, IR bikers, VS suits) or "player".</summary>
         public static Dressing Choose(OutfitData data, string style, string colour, int seed) { return Choose(data, style, colour, seed, null, false, false); }
 

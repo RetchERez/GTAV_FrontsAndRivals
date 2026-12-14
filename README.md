@@ -49,6 +49,7 @@ Your empire is saved in `Documents\Fronts & Rivals`, outside the game folder, so
 
 - Two new crew styles (Club and Tactical), uniforms of your own in all 19 colours, multi-style picking, Matching vs Varied outfits, Dress by Rank and Dress for the Front under Office > Settings > Crew Styles, with instant live re-dressing
 - Crew rides follow your styles for both hangouts and Call in the Crew (with 4-seat vehicles guaranteed for backup)
+- Rival Colours under Office > Settings: pick a colour for each rival crew, and their clothes, cars, map icons, turf and names change on the spot; the Dead Kings are red by default now, so they're no longer mistaken for Franklin's Families
 - Per-crew fighting styles: Dead Kings bring larger, lighter squads with passenger drive-bys on approach; Hellfire MC hit fast and tight; Vinewood Elite bring smaller, heavier-armed, better-armoured squads and delay police response
 - Turncoats: routed attackers from a won live defense can turn up on tomorrow's Hire page at a discount; police raids can leave a rival front short-handed until the next midnight
 - Front perks: free wash at Hands On, repair and wash at Atomic Service Center, health at shops and diners, and firearm ammo at depots and factories when you aren't wanted (a front with a perk shows it on its Office page)
@@ -161,7 +162,7 @@ Money is at Story Mode scale, and money can't buy you fronts: every one is taken
 
 ## Settings
 
-The everyday ones are in the game under **The Office > Settings**: notifications, sound effects, GPS routes to attacks, map blips, turf map, crew colour, Crew Styles, and Gameplay (difficulty, attack frequency, rival turf moves, live defenses, permanent death and front perks).
+The everyday ones are in the game under **The Office > Settings**: notifications, sound effects, GPS routes to attacks, map blips, turf map, crew colour, Rival Colours, Crew Styles, and Gameplay (difficulty, attack frequency, rival turf moves, live defenses, permanent death and front perks).
 
 Everything else is in `scripts\FrontsAndRivals.ini`, with each line explained in the file:
 

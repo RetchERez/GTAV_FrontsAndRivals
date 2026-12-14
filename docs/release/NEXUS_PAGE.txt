@@ -25,7 +25,7 @@ SCREENSHOTS TO TAKE IN-GAME (unedited):
  1. The "front taken" banner over the building shot
  2. The Office menu open
  3. Your guards patrolling a front in your crew colour
- 4. A rival crew hanging out in their colours (Dead Kings green, Hellfire orange, Vinewood blue)
+ 4. A rival crew hanging out in their colours (Dead Kings red, Hellfire orange, Vinewood blue)
  5. An attack: the hold timer and a convoy arriving
 
 SHORT SUMMARY (Nexus "Brief overview", 1-2 lines):
@@ -60,7 +60,7 @@ DESCRIPTION (Nexus uses BBCode, paste everything between the lines):
 
 [size=4][b]Rival Crews[/b][/size]
 [list]
-[*]The Dead Kings in forest green, Hellfire MC in orange and the Vinewood Elite in royal blue, each with a boss, lieutenants, guns and vehicles of their own
+[*]The Dead Kings in red, Hellfire MC in orange and the Vinewood Elite in royal blue, each with a boss, lieutenants, guns and vehicles of their own
 [*]Every crew member wears their colour on a major piece of clothing, from streetwear to biker vests to suits
 [*]Crews hang out, walk the block and cruise their turf, fight each other in the street and sometimes draw the police
 [*]Now and then a crew member mugs someone, carjacks a driver, gets chased by the cops or bundles someone into a car

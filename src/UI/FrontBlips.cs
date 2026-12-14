@@ -162,7 +162,7 @@ namespace FrontsAndRivals.UI
                 string owner = empire.OwnerOf(def.Id);
                 bool show = def.Door.IsSet && mode != "off" && !empire.State.HideBlips && (owner == Owners.Player || Owners.IsCrew(owner));
                 bool contested = attack != null && attack.Front == def.Id && attack.Phase != AttackPhase.Warning;
-                string colourKey = owner == Owners.Player ? (empire.State.CrewColor ?? CrewColors.DefaultPlayer) : owner;
+                string colourKey = owner == Owners.Player ? (empire.State.CrewColor ?? CrewColors.DefaultPlayer) : CrewColors.ForCrew(owner);
                 string want = show ? owner + "|" + colourKey + "|" + mode + "|" + contested : null;
                 KeyValuePair<string, Blip> cur;
                 bool has = _turf.TryGetValue(def.Id, out cur);
@@ -183,6 +183,21 @@ namespace FrontsAndRivals.UI
             }
         }
 
+        /// <summary>For the Full Test: what's wrong with a crew's icons and turf on the map, or null.</summary>
+        public string ColourTrouble(Empire empire, string crewId, int blip)
+        {
+            int icons = 0;
+            foreach (KeyValuePair<string, Entry> kv in _entries)
+            {
+                if (empire.OwnerOf(kv.Key) != crewId || kv.Value.Blip == null || !kv.Value.Blip.Exists()) continue;
+                icons++;
+                if ((int)kv.Value.Blip.Color != blip) return "the icon of " + kv.Key + " has colour " + (int)kv.Value.Blip.Color + ", not " + blip;
+            }
+            foreach (KeyValuePair<string, KeyValuePair<string, Blip>> kv in _turf)
+                if (empire.OwnerOf(kv.Key) == crewId && kv.Value.Value != null && kv.Value.Value.Exists() && (int)kv.Value.Value.Color != blip) return "the turf of " + kv.Key + " has colour " + (int)kv.Value.Value.Color + ", not " + blip;
+            return icons > 0 || empire.State.HideBlips ? null : "no icons on the map";
+        }
+
         private string Want(Empire empire, FrontDef def, string owner, AttackState attack)
         {
             if (!def.Door.IsSet) return null;
@@ -196,7 +211,7 @@ namespace FrontsAndRivals.UI
             if (empire.State.HideBlips) return null;
             if (owner == Owners.ForSale) return ShowForSaleFronts ? "forsale" : null;
             if (!ShowRivalFronts) return null;
-            return "crew:" + owner;
+            return "crew:" + owner + ":" + CrewColors.ForCrew(owner);
         }
 
         private static void Remove(Entry en)

@@ -209,8 +209,6 @@ namespace FrontsAndRivals.Data
             if (crews != null && crews.Crews != null)
                 foreach (CrewDef c in crews.Crews) if (ValidCrew(c)) Crews.Add(c); else _log("Content: skipped an incomplete crew in crews.json");
             if (Crews.Count == 0) { _log("Content: crews.json missing or empty, using built-in crews"); Crews = DefaultCrews(); }
-            // One source for every crew icon (fronts, soldiers, street crews, attackers): the crew colour table.
-            foreach (CrewDef c in Crews) c.BlipColor = CrewColors.Get(CrewColors.ForCrew(c.Id)).Blip;
             LoadLines();
 
             int scouted = 0;
@@ -265,13 +263,13 @@ namespace FrontsAndRivals.Data
         {
             return new List<CrewDef>
             {
-                NewCrew("CK", "Dead Kings", 12, 2.0, 120, -1700, 51, 38, P("Darnell", "King D", "Hayes", "Ruthless"),
+                NewCrew("CK", "Dead Kings", 12, 2.0, 120, -1700, P("Darnell", "King D", "Hayes", "Ruthless"),
                     new[] { P("Dre", "Ledger", "Collins", "Showboat"), P("Tasha", "Switch", "Monroe", "Tactician"), P("Luis", "Ghost", "Arenas", "Cautious") },
                     new[] { "a_m_y_stbla_01", "a_m_y_soucent_01", "a_m_y_eastsa_01" }, new[] { "sultan", "buffalo" }),
-                NewCrew("IR", "Hellfire MC", 16, 0.5, 1150, -1500, 76, 40, P("Walt", "Anvil", "Kessler", "Ruthless"),
+                NewCrew("IR", "Hellfire MC", 16, 0.5, 1150, -1500, P("Walt", "Anvil", "Kessler", "Ruthless"),
                     new[] { P("Ray", "Gravel", "Dunn", "Cautious"), P("Mickey", "Torch", "Boyle", "Showboat"), P("Hank", "Deacon", "Pruitt", "Ruthless") },
                     new[] { "a_m_m_hillbilly_01", "a_m_m_salton_01", "a_m_y_motox_01" }, new[] { "daemon", "gburrito" }),
-                NewCrew("VS", "Vinewood Elite", 14, 1.0, -800, -500, 53, 54, P("Celeste", "", "Marchand", "Tactician"),
+                NewCrew("VS", "Vinewood Elite", 14, 1.0, -800, -500, P("Celeste", "", "Marchand", "Tactician"),
                     new[] { P("Victor", "", "Sato", "Cautious"), P("Ines", "", "Kovac", "Tactician"), P("Julian", "", "Pryce", "Showboat") },
                     new[] { "a_m_y_business_01", "a_m_m_business_01", "a_f_y_business_01" }, new[] { "schafter2", "tailgater" })
             };
@@ -282,13 +280,13 @@ namespace FrontsAndRivals.Data
             return new PersonDef { First = first, Nick = nick, Last = last, Trait = trait };
         }
 
-        private static CrewDef NewCrew(string id, string name, double power, double aggression, float hx, float hy, int blip, int paint,
+        private static CrewDef NewCrew(string id, string name, double power, double aggression, float hx, float hy,
                                        PersonDef boss, PersonDef[] lts, string[] models, string[] vehicles)
         {
             return new CrewDef
             {
                 Id = id, Name = name, SoldierPower = power, Aggression = aggression, Home = Spot.At(hx, hy, 30f, 0f),
-                BlipColor = blip, Paint = paint, Boss = boss, Lieutenants = new List<PersonDef>(lts),
+                Boss = boss, Lieutenants = new List<PersonDef>(lts),
                 Models = new List<string>(models), Vehicles = new List<string>(vehicles), Weapons = new List<string> { "pistol", "smg" }
             };
         }

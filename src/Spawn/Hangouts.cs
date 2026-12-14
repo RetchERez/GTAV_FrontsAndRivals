@@ -386,7 +386,6 @@ namespace FrontsAndRivals.Spawn
             CrewDef crew = g.Mine ? null : _content.Crew(g.Crew);
             CrewState cs = g.Mine ? null : Nemesis.Crew(e.State, g.Crew);
             g.Spawned = true;
-            string colourKey = g.Mine ? Wardrobe.PlayerColour() : CrewColors.ForCrew(g.Crew);
 
             if (g.CarModel != null && _registry.CanSpawnVehicle)
             {
@@ -396,9 +395,7 @@ namespace FrontsAndRivals.Spawn
                 if (v != null)
                 {
                     _registry.Track(v, Markers.MakePlate(0, g.Mine ? "FR" : g.Crew));
-                    CrewColor paint = CrewColors.Get(colourKey);
-                    v.Mods.CustomPrimaryColor = System.Drawing.Color.FromArgb(paint.R, paint.G, paint.B);
-                    v.Mods.CustomSecondaryColor = System.Drawing.Color.FromArgb(paint.R / 3, paint.G / 3, paint.B / 3);
+                    if (g.Mine) Wardrobe.PaintYours(v); else CrewLooks.Paint(v, g.Crew);
                     v.MaxHealth = 2000; v.Health = 2000; v.BodyHealth = 1000f; v.EngineHealth = 1000f; v.PetrolTankHealth = 1000f; Function.Call(Hash.SET_VEHICLE_EXPLODES_ON_HIGH_EXPLOSION_DAMAGE, v, false);
                     v.PlaceOnGround();
                     if (g.Kind != HangoutKind.Cruise) v.IsEngineRunning = false;
@@ -420,7 +417,8 @@ namespace FrontsAndRivals.Spawn
                 if (ped == null) continue;
                 ped.RelationshipGroup = g.Mine ? Factions.Guards : Factions.CrewGroup(g.Crew);
                 _registry.Track(ped);
-                if (k < g.Dress.Count) { Wardrobe.Apply(ped, g.Dress[k]); g.Wearing[ped] = g.Dress[k]; g.Seeds[ped] = g.Seed + k * 131; }
+                if (k < g.Dress.Count && !g.Mine) CrewLooks.Dress(ped, g.Crew, g.Seed + k * 131, false, g.Dress[k]);
+                else if (k < g.Dress.Count) { Wardrobe.Apply(ped, g.Dress[k]); g.Wearing[ped] = g.Dress[k]; g.Seeds[ped] = g.Seed + k * 131; }
                 string gun = crew != null ? crew.WeaponFor(g.Seed + k * 17, 0, grudge) : (k % 2 == 0 ? "pistol" : "microsmg");
                 ped.Weapons.Give(Streamer.CrewWeapon(gun), 250, false, true);
                 ped.Accuracy = CrewDef.FrontAccuracy(0);

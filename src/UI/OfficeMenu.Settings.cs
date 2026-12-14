@@ -6,6 +6,7 @@ using LemonUI.Menus;
 using FrontsAndRivals.Core;
 using FrontsAndRivals.Data;
 using FrontsAndRivals.Rules;
+using FrontsAndRivals.Spawn;
 
 namespace FrontsAndRivals.UI
 {
@@ -117,15 +118,13 @@ namespace FrontsAndRivals.UI
             turfMap.ItemChanged += (s, a) => Safe("setting", () => { e.State.TurfMap = turfKeys[turfMap.SelectedIndex]; Changed(true); });
             AddListRow(turfMap, null, false);
 
-            var color = new NativeListItem<string>(Lang.T("office.settings.colour.title"), Lang.T("office.settings.colour.desc"), CrewColors.Names().ToArray());
-            color.SelectedIndex = CrewColors.IndexOf(e.State.CrewColor ?? CrewColors.DefaultPlayer);
-            color.ItemChanged += (s, a) => Safe("setting", () =>
-            {
-                e.State.CrewColor = CrewColors.All[color.SelectedIndex].Key;
-                if (CrewColors.TakenByRival(e.State.CrewColor)) OnScreen.Feed(Lang.T("office.settings.colour.taken", "colour", Lang.Lower(CrewColors.All[color.SelectedIndex].Name)));
-                Changed(true);
-            });
+            List<CrewColor> mine = CrewColors.Choices(Owners.Player, e.State.CrewColor, null);
+            var color = new NativeListItem<string>(Lang.T("office.settings.colour.title"), Lang.T("office.settings.colour.desc"), mine.ConvertAll(c => c.Name).ToArray());
+            color.SelectedIndex = Math.Max(0, mine.FindIndex(c => c.Key == CrewColors.Get(e.State.CrewColor).Key));
+            color.ItemChanged += (s, a) => Safe("setting", () => { e.State.CrewColor = mine[color.SelectedIndex].Key; Changed(true); });
             AddListRow(color, null, false);
+
+            AddListRow(Row(Lang.T("office.settings.rivalColours.title"), Lang.T("office.settings.rivalColours.desc"), ""), RivalColoursPage, true);
 
             AddListRow(Row(Lang.T("office.settings.styles.title"), Lang.T("office.settings.styles.desc"), StylesBadge(e)), CrewStylesPage, true);
             AddListRow(Row(Lang.T("office.settings.gameplay.title"), Lang.T("office.settings.gameplay.desc"), Difficulty.Label(e.State.Difficulty)), GameplayPage, true);
@@ -185,6 +184,25 @@ namespace FrontsAndRivals.UI
             List<string> eff = CrewColors.EffectiveStyles(e.State.CrewStyles, e.State.CrewStyle);
             string first = CrewColors.StyleLabel(eff[0]);
             return eff.Count == 1 ? first : Lang.T("office.settings.styles.more", "first", first, "extra", eff.Count - 1);
+        }
+
+        private void DetailRivalColours(Empire e)
+        {
+            SetTitles(_detail, Lang.T("office.settings.rivalColours.title"), Lang.T("office.settings.rivalColours.subtitle"));
+            foreach (CrewDef crew in _content.Crews)
+            {
+                string id = crew.Id;
+                List<CrewColor> free = CrewColors.Choices(id, e.State.CrewColor, Wardrobe.ColoursOf(id));
+                var row = new NativeListItem<string>(crew.Name, Lang.T("office.settings.rivalColours.pick", "crew", crew.Tagged, "colour", Lang.Lower(CrewColors.Get(CrewColors.UsualFor(id)).Name)), free.ConvertAll(c => c.Name).ToArray());
+                row.SelectedIndex = Math.Max(0, free.FindIndex(c => c.Key == CrewColors.ForCrew(id)));
+                row.ItemChanged += (s, a) => Safe("setting", () =>
+                {
+                    if (e.State.RivalColors == null) e.State.RivalColors = new Dictionary<string, string>();
+                    e.State.RivalColors[id] = free[row.SelectedIndex].Key;
+                    Changed(true);
+                });
+                _detail.Add(row);
+            }
         }
 
         private void DetailCrewStyles(Empire e)

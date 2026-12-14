@@ -47,6 +47,7 @@ namespace FrontsAndRivals.Dev
             public string LangDir;
             public Action<string> TryLanguage; // for a moment; nothing is saved
             public Action RestoreLanguage;
+            public UI.FrontBlips Blips;
             public Func<int> Icons;
             public Func<bool> PhoneContact;
             public Func<string> JobsOff;

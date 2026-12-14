@@ -201,6 +201,12 @@ namespace FrontsAndRivals.Core
             _live.Heat = () => _state != null ? _state.Heat : 0;
             Wardrobe.Registry = _registry;
             Wardrobe.PlayerColour = () => CrewColors.Get(_state != null ? _state.CrewColor : null).Key; // always a colour the clothes know
+            CrewColors.RivalPick = id =>
+            {
+                string pick;
+                EmpireState s = _state;
+                return s != null && s.RivalColors != null && s.RivalColors.TryGetValue(id, out pick) && Wardrobe.ColoursOf(id).Contains(pick) ? pick : null; // only what they have clothes in
+            };
             Wardrobe.PlayerStyle = () => _state != null && _state.CrewStyle != null ? _state.CrewStyle : CrewColors.DefaultStyle;
             Wardrobe.PlayerStyles = () => _state != null ? _state.CrewStyles : null;
             Wardrobe.PlayerVaried = () => _state != null && _state.CrewVaried;
@@ -298,7 +304,7 @@ namespace FrontsAndRivals.Core
                     Config = _config, Streamer = _streamer, CrewCall = _crewCall, Hangouts = _hangouts, Office = _office, Banners = _banners,
                     Changed = EmpireChanged, ResetPerks = () => _perks.Reset(), LangDir = _langDir,
                     TryLanguage = code => { Lang.Load(_langDir, code, Log.Write); _content.LoadLines(); }, RestoreLanguage = () => UseLanguage(null),
-                    Icons = () => _blips.Icons, PhoneContact = () => _phone != null, JobsOff = () => _scheduler.Off()
+                    Blips = _blips, Icons = () => _blips.Icons, PhoneContact = () => _phone != null, JobsOff = () => _scheduler.Off()
                 });
                 _dev.AddFirst("Full Test", "Tests the whole mod on its own in about 6 minutes: the fights, then every other part, with pictures. Your empire, cash, place and time come back at the end. Choose it again to stop. The report and pictures are in Documents, Fronts & Rivals.", () => _autoTest.Start(true));
                 _fontCheck = new FontCheck(_dev);
@@ -338,6 +344,7 @@ namespace FrontsAndRivals.Core
             _scheduler.Add("Escorts", "bodyguards", 500, () => _escorts.Update());
             _scheduler.Add("CrewCall", "called-in crew", 250, () => _crewCall.Update());
             if (_config.Hangouts) _scheduler.Add("Hangouts", "crew hangouts", 1000, () => _hangouts.Update());
+            _scheduler.Add("CrewLooks", "rival crew colours", 500, CrewLooks.Update);
             _scheduler.Add("Perks", "front perks", 500, () => _perks.Update());
             _scheduler.Add("Blips", "map blips", 2000, () => _blips.Refresh(_empire, _content));
             _scheduler.Add("World", "guard recovery", 60000, WorldTick);

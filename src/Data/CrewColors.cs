@@ -228,12 +228,22 @@ namespace FrontsAndRivals.Data
             return (baseSignature ?? "") + "|" + rank + "|" + (frontId ?? "");
         }
 
-        /// <summary>The rival crews' colours (fixed).</summary>
+        /// <summary>The colour picked for a rival crew in the Office, or null for their usual one (Main supplies it).</summary>
+        public static Func<string, string> RivalPick;
+
+        /// <summary>A rival crew's colour now: their clothes, cars, fronts, map dots and names all come from here.</summary>
         public static string ForCrew(string crewId)
+        {
+            string pick = RivalPick != null ? RivalPick(crewId) : null;
+            return pick != null ? Get(pick).Key : UsualFor(crewId);
+        }
+
+        /// <summary>What a rival crew wears until you pick something else.</summary>
+        public static string UsualFor(string crewId)
         {
             switch (crewId)
             {
-                case "CK": return "forest";  // Dead Kings: forest green, darker than the Families' Grove Street green
+                case "CK": return "red";     // Dead Kings: not green, that's Franklin's Families (forest green up to 3.4)
                 case "IR": return "orange";  // Hellfire MC
                 case "VS": return "blue";    // Vinewood Elite, royal blue
                 default: return DefaultPlayer;
@@ -259,7 +269,23 @@ namespace FrontsAndRivals.Data
             return l;
         }
 
-        /// <summary>Colours a rival already wears: picking one for yourself is allowed, but the Office warns you.</summary>
-        public static bool TakenByRival(string key) { return key == "forest" || key == "orange" || key == "blue"; }
+        /// <summary>Two colours you couldn't tell apart on the map: the same one, or two that share a map colour.</summary>
+        public static bool Clash(string a, string b) { return Get(a).Blip == Get(b).Blip; }
+
+        /// <summary>The colours the Office offers a crew (or you, Owners.Player): the ones their clothes come in, without
+        /// any that another crew has. The one worn now is always there.</summary>
+        public static List<CrewColor> Choices(string owner, string playerColour, ICollection<string> wearable)
+        {
+            string now = owner == Owners.Player ? Get(playerColour).Key : ForCrew(owner);
+            var l = new List<CrewColor>();
+            foreach (CrewColor c in All)
+            {
+                bool free = wearable == null || wearable.Contains(c.Key);
+                foreach (string other in new[] { Owners.Player, Owners.CrownKings, Owners.Ironside, Owners.Velvet })
+                    if (other != owner && Clash(c.Key, other == Owners.Player ? playerColour : ForCrew(other))) free = false;
+                if (free || c.Key == now) l.Add(c);
+            }
+            return l;
+        }
     }
 }

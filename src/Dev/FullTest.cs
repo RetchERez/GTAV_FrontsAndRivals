@@ -96,7 +96,7 @@ namespace FrontsAndRivals.Dev
 
         private static string Signature(EmpireState s)
         {
-            return s.Day + "|" + s.CrewColor + "|" + s.Offers.Count + "|" + s.Heat + "|"
+            return s.Day + "|" + s.CrewColor + "|" + (s.RivalColors == null ? "" : string.Join(",", s.RivalColors.OrderBy(c => c.Key).Select(c => c.Key + "=" + c.Value).ToArray())) + "|" + s.Offers.Count + "|" + s.Heat + "|"
                  + string.Join(",", s.Fronts.Select(f => f.Id + "=" + f.Owner).ToArray()) + "|"
                  + string.Join(",", s.Guards.Select(g => g.Id + ":" + g.Status + ":" + g.Front + ":" + g.Post + ":" + g.Weapon + ":" + g.Rank).ToArray());
         }
@@ -384,7 +384,7 @@ namespace FrontsAndRivals.Dev
             Add("Your crew's colour and style", 30, () =>
             {
                 EmpireState s = _h.Empire().State;
-                s.CrewColor = string.Equals(s.CrewColor, "red", StringComparison.OrdinalIgnoreCase) ? "purple" : "red"; // easy to see, and no rival's
+                s.CrewColor = string.Equals(s.CrewColor, "purple", StringComparison.OrdinalIgnoreCase) ? "pink" : "purple"; // easy to see, and no rival's
                 s.CrewStyle = "Biker"; s.CrewStyles = null; s.CrewVaried = false;
                 _h.Changed();
             }, () =>
@@ -738,6 +738,8 @@ namespace FrontsAndRivals.Dev
                 return true;
             });
 
+            AddRivalColours();
+
             bool warned = false;
             Add("A rival front warns you, then fights", 90, () => { warned = false; StandAt(_rival, 9f); }, () =>
             {
@@ -751,6 +753,102 @@ namespace FrontsAndRivals.Dev
                 Picture("a rival front fighting back");
                 return true;
             });
+        }
+
+        private static bool Painted(Vehicle v, string colour)
+        {
+            CrewColor c = CrewColors.Get(colour);
+            System.Drawing.Color is1 = v.Mods.CustomPrimaryColor;
+            return is1.R == c.R && is1.G == c.G && is1.B == c.B;
+        }
+
+        /// <summary>Each crew in another colour while its people and a car are standing there: clothes, paint, the map, the dots
+        /// and the names all have to follow.</summary>
+        private void AddRivalColours()
+        {
+            foreach (CrewDef c in _h.Content.Crews)
+            {
+                CrewDef crew = c;
+                FrontDef front = null;
+                string want = null;
+                Model ride = new Model(crew.RidesFor(0)[0]);
+                Add("A new colour for " + crew.Name, 60, () =>
+                {
+                    front = _h.Content.Fronts.First(f => _h.Empire().OwnerOf(f.Id) == crew.Id);
+                    _car = null;
+                    ride.Request();
+                    AppDomain.CurrentDomain.SetData(Working.Key, TestJob); // nobody shoots while we look
+                    StandAt(front, 55f); // near enough for its people, too far for them to mind you
+                    _undo.Add(() =>
+                    {
+                        if (AppDomain.CurrentDomain.GetData(Working.Key) as string == TestJob) AppDomain.CurrentDomain.SetData(Working.Key, null);
+                        ride.MarkAsNoLongerNeeded();
+                        if (_car != null && _car.Exists()) _h.Registry.Despawn(_car);
+                        _car = null;
+                    });
+                }, () =>
+                {
+                    List<KeyValuePair<Ped, Dressing>> people = CrewLooks.PeopleOf(crew.Id);
+                    if (_mark == 0)
+                    {
+                        if (InStage < 5000 || people.Count == 0 || !ride.IsLoaded) return false;
+                        _car = GTA.World.CreateVehicle(ride, GTA.World.GetNextPositionOnStreet(Door(front), true), 0f);
+                        if (_car == null) return false;
+                        _h.Registry.Track(_car, Markers.MakePlate(99, Markers.OwnerDev));
+                        CrewLooks.Paint(_car, crew.Id);
+                        WatchFx.Blip(_h.Content, people[0].Key, crew.Id); // a dot that's already on the map
+                        EmpireState s = _h.Empire().State;
+                        string usual = CrewColors.ForCrew(crew.Id);
+                        List<CrewColor> free = CrewColors.Choices(crew.Id, s.CrewColor, Wardrobe.ColoursOf(crew.Id));
+                        want = free.Where(x => x.Key != usual).OrderByDescending(x => Math.Abs(x.R - CrewColors.Get(usual).R) + Math.Abs(x.G - CrewColors.Get(usual).G) + Math.Abs(x.B - CrewColors.Get(usual).B)).First().Key;
+                        Result(free.Count >= 3, crew.Name + ": " + free.Count + " colours to pick from in the Office");
+                        if (s.RivalColors == null) s.RivalColors = new Dictionary<string, string>();
+                        s.RivalColors[crew.Id] = want;
+                        _h.Changed();
+                        _mark = Game.GameTime;
+                        return false;
+                    }
+                    if (Game.GameTime - _mark < 4000) return false;
+                    int blip = CrewColors.Get(want).Blip;
+                    int wrong = people.Count(p => !Wears(p.Key, p.Value) || p.Value.Colour != want);
+                    Result(people.Count > 0 && wrong == 0, crew.Name + ": " + (wrong == 0 ? "all " + people.Count + " changed into " + want : wrong + " of " + people.Count + " not in " + want));
+                    Result(_car != null && _car.Exists() && Painted(_car, want), crew.Name + ": their car is painted " + want);
+                    int dots = people.Count(p => p.Key.AttachedBlip != null && p.Key.AttachedBlip.Exists());
+                    Result(dots > 0 && people.All(p => p.Key.AttachedBlip == null || !p.Key.AttachedBlip.Exists() || (int)p.Key.AttachedBlip.Color == blip), crew.Name + ": the dots on their people are " + want);
+                    string map = _h.Blips.ColourTrouble(_h.Empire(), crew.Id, blip);
+                    Result(map == null, crew.Name + ": " + (map ?? "every front icon and turf block on the map is " + want));
+                    Result(crew.Tagged.StartsWith(CrewColors.Get(want).Text), crew.Name + ": their name is written in " + want);
+                    PictureOf(people.Count > 0 ? people[0].Key : null, crew.Name + " in " + want);
+                    return true;
+                });
+                Add(crew.Name + "'s car", 20, () =>
+                {
+                    ride.Request();
+                    _car = null;
+                    _undo.Add(() => { ride.MarkAsNoLongerNeeded(); if (_car != null && _car.Exists()) _h.Registry.Despawn(_car); _car = null; });
+                }, () =>
+                {
+                    if (!ride.IsLoaded) return false;
+                    if (_car == null)
+                    {
+                        Ped me = Game.Player.Character;
+                        _car = GTA.World.CreateVehicle(ride, GTA.World.GetNextPositionOnStreet(me.Position, true), 0f);
+                        if (_car == null) return false;
+                        _h.Registry.Track(_car, Markers.MakePlate(99, Markers.OwnerDev));
+                        _car.PlaceOnGround();
+                        CrewLooks.Paint(_car, crew.Id);
+                        _mark = Game.GameTime;
+                        EndShot();
+                        _shot = GTA.World.CreateCamera(_car.Position + _car.ForwardVector * 5f + _car.RightVector * 3f + new Vector3(0f, 0f, 1.8f), Vector3.Zero, 50f);
+                        if (_shot != null) { _shot.PointAt(_car); GTA.World.RenderingCamera = _shot; }
+                        return false;
+                    }
+                    if (Game.GameTime - _mark < 1500) return false;
+                    Picture(crew.Name + " car in " + want);
+                    EndShot();
+                    return true;
+                });
+            }
         }
 
         // ---------------------------------------------------------------- the end

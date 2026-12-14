@@ -260,10 +260,7 @@ namespace FrontsAndRivals.Attacks
                 Vehicle v = GTA.World.CreateVehicle(vm, pos, _spawnHeading);
                 if (v == null) continue;
                 _registry.Track(v, Markers.MakePlate(_front.Number, _crew.Id));
-                Function.Call(Hash.SET_VEHICLE_COLOURS, v, _crew.Paint, _crew.Paint);
-                CrewColor paint = CrewColors.Get(CrewColors.ForCrew(_crew.Id)); // exactly the crew's colour, like its clothes
-                v.Mods.CustomPrimaryColor = System.Drawing.Color.FromArgb(paint.R, paint.G, paint.B);
-                v.Mods.CustomSecondaryColor = System.Drawing.Color.FromArgb(paint.R / 3, paint.G / 3, paint.B / 3);
+                CrewLooks.Paint(v, _crew.Id); // exactly the crew's colour, like its clothes
                 // Tougher than a street car: full health (1000 is the documented max) and no blowing up from a single explosion.
                 v.MaxHealth = 2000; v.Health = 2000;
                 v.BodyHealth = 1000f; v.EngineHealth = 1000f; v.PetrolTankHealth = 1000f; Function.Call(Hash.SET_VEHICLE_EXPLODES_ON_HIGH_EXPLOSION_DAMAGE, v, false);
@@ -277,7 +274,7 @@ namespace FrontsAndRivals.Attacks
                     if (!pm.IsLoaded) pm = _models[pedModel];
                     Ped ped = GTA.World.CreatePed(pm, pos + new Vector3(0, 0, 2f), _spawnHeading);
                     if (ped == null) continue;
-                    if (placed < _dress.Count && pm == _models[pedModel + placed]) Wardrobe.Apply(ped, _dress[placed], placed > 0 || _leaderMember == null); // masks up, except the leader: you see who's leading
+                    if (placed < _dress.Count && pm == _models[pedModel + placed]) CrewLooks.Dress(ped, _crew.Id, _front.Number * 53 + placed * 7 + _attack.Squad, placed == 0 && _leaderMember != null, _dress[placed], placed > 0 || _leaderMember == null); // masks up, except the leader: you see who's leading
                     ped.RelationshipGroup = Factions.CrewGroup(_crew.Id);
                     _registry.Track(ped);
                     ped.SetIntoVehicle(v, seat == 0 ? VehicleSeat.Driver : (VehicleSeat)(seat - 1));
@@ -600,7 +597,7 @@ namespace FrontsAndRivals.Attacks
                 {
                     Blip b = v.AddBlip();
                     b.Sprite = BlipSprite.PersonalVehicleCar;
-                    b.Color = BlipColor.Red;
+                    b.Color = (BlipColor)_crew.BlipColor;
                     b.Name = _crew.Name;
                     _blips[i] = b;
                 }

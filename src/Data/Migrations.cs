@@ -111,6 +111,12 @@ namespace FrontsAndRivals.Data
             if (s.CrewStyles == null && s.CrewStyle == CrewColors.OldMixed) { s.CrewStyles = CrewColors.EffectiveStyles(null, s.CrewStyle); s.CrewVaried = true; }
             else if (s.CrewStyles != null && s.CrewStyles.Contains(CrewColors.OldMixed)) { s.CrewStyles = CrewColors.EffectiveStyles(s.CrewStyles, s.CrewStyle); s.CrewVaried = true; }
             if (s.CrewStyle == CrewColors.OldMixed) s.CrewStyle = CrewColors.DefaultStyle;
+            // The Dead Kings were forest green up to 3.4: if you were already red, they stay green in your save.
+            if (s.CrewColor != null && CrewColors.Clash(s.CrewColor, CrewColors.UsualFor(Owners.CrownKings)) && (s.RivalColors == null || !s.RivalColors.ContainsKey(Owners.CrownKings)))
+            {
+                if (s.RivalColors == null) s.RivalColors = new System.Collections.Generic.Dictionary<string, string>();
+                s.RivalColors[Owners.CrownKings] = "forest";
+            }
             // Saves from before "danger money" have FearUntilDay = 0 (fields load as 0); 0 can only mean unset.
             if (s.FearUntilDay == 0) s.FearUntilDay = -1;
             // (LastRaidDay starts at -1 in every save made since raids existed; it's set from the save itself, never guessed.)

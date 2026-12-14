@@ -25,7 +25,7 @@ namespace FrontsAndRivals.UI
         private enum Section { Overview, Fronts, Guards, Hire, Rivals, Messages, Settings }
 
         private const string ConfirmResetFronts = "confirm:resetfronts", ConfirmStartOver = "confirm:startover",
-                             HowItWorks = "help:how", CrewStylesPage = "settings:crewStyles", GameplayPage = "settings:gameplay";
+                             HowItWorks = "help:how", CrewStylesPage = "settings:crewStyles", RivalColoursPage = "settings:rivalColours", GameplayPage = "settings:gameplay";
 
         // What each row of the top level opens (null: the Next Step row, which jumps straight to its front).
         private readonly List<Section?> _sectionKeys = new List<Section?>();
@@ -507,6 +507,7 @@ namespace FrontsAndRivals.UI
             if (key is string && (string)key == ConfirmStartOver) { DetailConfirm(e, false); return; }
             if (key is string && (string)key == HowItWorks) { DetailHelp(); return; }
             if (key is string && (string)key == CrewStylesPage) { DetailCrewStyles(e); return; }
+            if (key is string && (string)key == RivalColoursPage) { DetailRivalColours(e); return; }
             if (key is string && (string)key == GameplayPage) { DetailGameplay(e); return; }
             if (key is FrontDef) DetailFront(e, (FrontDef)key);
             else if (key is CrewState) DetailCrew(e, (CrewState)key);

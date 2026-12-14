@@ -150,8 +150,8 @@ static class FrontTests
         using (var ms = new MemoryStream(System.Text.Encoding.UTF8.GetBytes(oldJson)))
             fromOld = (EmpireState)new System.Runtime.Serialization.Json.DataContractJsonSerializer(typeof(EmpireState)).ReadObject(ms);
         T.True("A save from before 3.4 hasn't used today's crew call or reinforcement", fromOld.LastCrewCallDay == -1 && fromOld.LastReinforceDay == -1);
-        T.True("Crew names in their own colour in a sentence: Dead Kings green, Hellfire MC orange, Vinewood Elite blue",
-            content.Crew("CK").Tagged == "~g~" + content.Crew("CK").Name + "~s~" && content.Crew("IR").Tagged.StartsWith("~o~") && content.Crew("VS").Tagged.StartsWith("~b~"));
+        T.True("Crew names in their own colour in a sentence: Dead Kings red, Hellfire MC orange, Vinewood Elite blue",
+            content.Crew("CK").Tagged == "~r~" + content.Crew("CK").Name + "~s~" && content.Crew("IR").Tagged.StartsWith("~o~") && content.Crew("VS").Tagged.StartsWith("~b~"));
         T.True("Gossip and taunts: two pop-ups a day, attacks never capped", NotifyQueue.DailyCap(NoteKind.StreetWord) == 2 && NotifyQueue.DailyCap(NoteKind.Taunt) == 2 && NotifyQueue.DailyCap(NoteKind.AttackWarning) == int.MaxValue);
         be.RefreshOffers(rng, bs.Day);
         GuardState offerNow = bs.Offers[0];
@@ -304,6 +304,38 @@ static class FrontTests
                 Dressing d = OutfitRules.Choose(od, crewId, CrewColors.ForCrew(crewId), seed);
                 if (d == null || !d.Look.Wears(CrewColors.ForCrew(crewId))) allColoured = false;
             }
+        foreach (string crewId in new[] { "CK", "IR", "VS" })
+        {
+            var wearable = OutfitRules.ColoursFor(od, crewId);
+            T.True("Rival colours: " + crewId + " can wear their usual one and at least 5 more (" + wearable.Count + ")", wearable.Contains(CrewColors.UsualFor(crewId)) && wearable.Count >= 6);
+            bool kept = true;
+            foreach (string colour in wearable)
+                for (int seed = 0; seed < 200; seed++)
+                    foreach (bool lead in new[] { false, true })
+                    {
+                        Dressing usual = OutfitRules.Choose(od, crewId, CrewColors.UsualFor(crewId), seed, null, lead), now = OutfitRules.Choose(od, crewId, colour, seed, null, lead);
+                        if (now == null || !now.Look.Wears(colour) || now.Female != usual.Female || now.Look != usual.Look || now.Mother != usual.Mother || now.Beard != usual.Beard) kept = false;
+                    }
+            T.True("Rival colours: " + crewId + " in any of them keep their face, gender and uniform", kept);
+        }
+        var picks = new Dictionary<string, string>();
+        CrewColors.RivalPick = id => { string v; return picks.TryGetValue(id, out v) ? v : null; };
+        try
+        {
+            T.True("Rival colours: without a pick they wear their usual one", CrewColors.ForCrew("CK") == "red" && CrewColors.ForCrew("IR") == "orange" && CrewColors.ForCrew("VS") == "blue");
+            var yours = CrewColors.Choices(Owners.Player, "white", null).ConvertAll(c => c.Key);
+            T.True("Rival colours: yours leaves out the three rivals' and keeps the other 16", yours.Count == 16 && !yours.Contains("red") && !yours.Contains("orange") && !yours.Contains("blue"));
+            picks["CK"] = "lightblue";
+            T.True("Rival colours: a pick reaches the colour, the map and the name", CrewColors.ForCrew("CK") == "lightblue" && content.Crew("CK").BlipColor == CrewColors.Get("lightblue").Blip && content.Crew("CK").Tagged.StartsWith("~b~"));
+            yours = CrewColors.Choices(Owners.Player, "white", null).ConvertAll(c => c.Key);
+            T.True("Rival colours: their old colour is free again, and teal goes too (the same colour on the map)", yours.Contains("red") && !yours.Contains("lightblue") && !yours.Contains("teal"));
+            var theirs = CrewColors.Choices("IR", "yellow", OutfitRules.ColoursFor(od, "IR")).ConvertAll(c => c.Key);
+            T.True("Rival colours: a crew is never offered yours, another crew's or one it has no clothes in", theirs.Contains("orange") && !theirs.Contains("yellow") && !theirs.Contains("lightblue") && !theirs.Contains("blue") && !theirs.Contains("pink"));
+        }
+        finally { CrewColors.RivalPick = null; }
+        var redSave = SaveService.NewEmpire(); redSave.CrewColor = "red"; Migrations.Normalize(redSave);
+        var whiteSave = SaveService.NewEmpire(); Migrations.Normalize(whiteSave);
+        T.True("Rival colours: already red yourself, the Dead Kings stay forest green; otherwise they turn red", redSave.RivalColors != null && redSave.RivalColors["CK"] == "forest" && whiteSave.RivalColors == null);
         T.True("Every rival crew member wears their crew colour on a major piece (900 checked)", allColoured);
         bool playerOk = true;
         foreach (string style in CrewColors.Styles)

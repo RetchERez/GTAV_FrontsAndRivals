@@ -86,6 +86,8 @@ namespace FrontsAndRivals.Data
         [DataMember(Name = "turncoat", Order = 53)] public GuardState Turncoat;
         /// <summary>3.5: Office switch to turn off front perks (false = follow INI FrontPerks).</summary>
         [DataMember(Name = "frontPerksOff", Order = 54)] public bool FrontPerksOff;
+        /// <summary>4.0: rival crew id to the colour you picked for them (Data.CrewColors key). Missing = their usual one.</summary>
+        [DataMember(Name = "rivalColors", Order = 55)] public Dictionary<string, string> RivalColors;
 
         /// <summary>The JSON reader skips field initialisers: saves from before 3.4 would read these as day 0 ("already
         /// used today"). Set the defaults first; values in the save overwrite them.</summary>

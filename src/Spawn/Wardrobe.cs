@@ -109,6 +109,12 @@ namespace FrontsAndRivals.Spawn
             }
         }
 
+        /// <summary>The colours a rival crew can wear in this game version (all of them when the old ambient models stand in).</summary>
+        public static List<string> ColoursOf(string crewId)
+        {
+            return Enabled ? OutfitRules.ColoursFor(Data, crewId) : new List<string>(Array.ConvertAll(CrewColors.All, c => c.Key));
+        }
+
         /// <summary>A rival crew member: their crew's style and colour.</summary>
         public static Dressing ForCrew(string crewId, int seed) { return ForCrew(crewId, seed, false); }
 
@@ -157,9 +163,11 @@ namespace FrontsAndRivals.Spawn
         }
 
         /// <summary>Paints a car in your crew's colour, with a darker shade of it as the second colour.</summary>
-        public static void PaintYours(Vehicle v)
+        public static void PaintYours(Vehicle v) { PaintCar(v, PlayerColour()); }
+
+        public static void PaintCar(Vehicle v, string colour)
         {
-            CrewColor paint = CrewColors.Get(PlayerColour());
+            CrewColor paint = CrewColors.Get(colour);
             v.Mods.CustomPrimaryColor = System.Drawing.Color.FromArgb(paint.R, paint.G, paint.B);
             v.Mods.CustomSecondaryColor = System.Drawing.Color.FromArgb(paint.R / 3, paint.G / 3, paint.B / 3);
         }

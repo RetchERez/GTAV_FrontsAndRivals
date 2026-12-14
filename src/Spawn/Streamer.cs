@@ -506,7 +506,7 @@ namespace FrontsAndRivals.Spawn
                 {
                     SpawnCrewGuard(slot, crew, CrewSpot(front.Def, index), hour, pick, tier, grudge, starter);
                     if (slot.Ped != null && boss != null) MakeBoss(slot, boss);
-                    if (slot.Ped != null) Wardrobe.Apply(slot.Ped, dress);
+                    if (slot.Ped != null) CrewLooks.Dress(slot.Ped, front.Owner, boss != null ? 7000 + boss.Id : pick, boss != null, dress);
                     if (front.Alerted && slot.Ped != null) { slot.Ped.BlockPermanentEvents = false; slot.Ped.Task.FightAgainstHatedTargets(60f); }
                     else if (front.Watch == Watch.Warning && !front.AtPeace && slot.Ped != null) { WatchFx.Raise(slot.Ped); WatchFx.Blip(_content, slot.Ped, front.Owner); } // joins the warning
                     else if (front.Watch != Watch.Calm && slot.Ped != null) WatchFx.Eye(slot.Ped); // joins in keeping an eye on you
@@ -628,9 +628,7 @@ namespace FrontsAndRivals.Spawn
                 if (car == null) { if (late) f.BackupAt = 0; return; }
                 f.BackupAt = 0;
                 _registry.Track(car, Markers.MakePlate(f.Def.Number, crew.Id));
-                CrewColor paint = CrewColors.Get(CrewColors.ForCrew(crew.Id));
-                car.Mods.CustomPrimaryColor = System.Drawing.Color.FromArgb(paint.R, paint.G, paint.B);
-                car.Mods.CustomSecondaryColor = System.Drawing.Color.FromArgb(paint.R / 3, paint.G / 3, paint.B / 3);
+                CrewLooks.Paint(car, crew.Id);
                 car.MaxHealth = 2000; car.Health = 2000; car.BodyHealth = 1000f; car.EngineHealth = 1000f; car.PetrolTankHealth = 1000f; Function.Call(Hash.SET_VEHICLE_EXPLODES_ON_HIGH_EXPLOSION_DAMAGE, car, false);
                 car.PlaceOnGround();
                 f.BackupCar = car;
@@ -645,7 +643,7 @@ namespace FrontsAndRivals.Spawn
                     if (ped == null) continue;
                     ped.RelationshipGroup = Factions.CrewGroup(crew.Id);
                     _registry.Track(ped);
-                    Wardrobe.Apply(ped, dress);
+                    CrewLooks.Dress(ped, crew.Id, pick, false, dress);
                     ped.SetIntoVehicle(car, i == 0 ? VehicleSeat.Driver : (VehicleSeat)(i - 1));
                     ped.Weapons.Give(CrewWeapon(crew.WeaponFor(pick, f.Def.Tier, cs != null ? cs.Grudge : 0)), 250, true, true);
                     ped.Accuracy = CrewDef.FrontAccuracy(f.Def.Tier) + Heat.CrewAccuracy(_empire.State.Heat) - 25;

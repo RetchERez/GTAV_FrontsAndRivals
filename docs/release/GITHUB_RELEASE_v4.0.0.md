@@ -13,6 +13,8 @@ More styles and matching rides for your crew, distinct fighting styles for every
 
 ## Rival crews
 
+- Rival Colours under Office > Settings: pick a colour for each rival crew, and their clothes, cars, map icons, turf and names change on the spot
+- The Dead Kings are red now instead of forest green, so they're no longer mistaken for Franklin's Families (if your own crew is already red, they stay green in your save)
 - Each crew fights its own way: Dead Kings send larger, lighter-armed squads and fire passenger drive-bys on approach (turn off with `DriveBy=false` in the INI); Hellfire MC arrive faster in tighter biker formations with lighter armour; Vinewood Elite send smaller, heavier-armed, better-armoured squads and hold off police response longer
 - Turncoats: when attackers break and run in a live defense you win, one sometimes turns up on tomorrow's Hire page at 30% off (adding +3 anger to their old crew)
 - Police raids: some nights the LSPD hits a rival front, leaving it short-handed until the next midnight

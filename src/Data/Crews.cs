@@ -35,8 +35,8 @@ namespace FrontsAndRivals.Data
         [DataMember(Name = "soldierPower")] public double SoldierPower;
         [DataMember(Name = "aggression")] public double Aggression;
         [DataMember(Name = "home")] public Spot Home;
-        [DataMember(Name = "blipColor")] public int BlipColor;
-        [DataMember(Name = "paint")] public int Paint;
+        /// <summary>Their colour on the map: front icons, turf and people.</summary>
+        public int BlipColor { get { return FrontsAndRivals.Data.CrewColors.Get(FrontsAndRivals.Data.CrewColors.ForCrew(Id)).Blip; } }
         [DataMember(Name = "boss")] public PersonDef Boss;
         [DataMember(Name = "lieutenants")] public List<PersonDef> Lieutenants;
         [DataMember(Name = "models")] public List<string> Models;

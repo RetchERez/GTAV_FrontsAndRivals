@@ -21,8 +21,6 @@
         "z": 29.0,
         "h": 0.0
       },
-      "blipColor": 52,
-      "paint": 50,
       "boss": {
         "first": "Darnell",
         "nick": "King D",
@@ -148,8 +146,6 @@
         "z": 35.0,
         "h": 0.0
       },
-      "blipColor": 51,
-      "paint": 38,
       "boss": {
         "first": "Walt",
         "nick": "Anvil",
@@ -274,8 +270,6 @@
         "z": 30.0,
         "h": 0.0
       },
-      "blipColor": 54,
-      "paint": 70,
       "boss": {
         "first": "Celeste",
         "nick": "",
