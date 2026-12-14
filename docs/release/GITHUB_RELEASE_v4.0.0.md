@@ -37,6 +37,8 @@ More styles and matching rides for your crew, distinct fighting styles for every
 - Send Crew Home lets you send called-in backup home early from Office > Guards, and the Office tells you when you take a rival crew's last front, when every front in Los Santos is yours, or that it's closed if you press O or call it during a mission
 - Fixed live defenses where some attackers never showed up: one who gets stuck on the way is brought closer out of your sight, and gives up if they still can't get there, so you're never left waiting for "2 attackers" or losing the front to them
 - Fixed bodyguards who vanished and wouldn't come back until the scripts were reloaded: a busy street no longer keeps them away, and one who falls behind, gets stuck or is removed by the game comes back on their own
+- Street events: the first time one sends your bodyguards away, a short tip says so and that they'll be back
+- If part of the mod runs into trouble and switches itself off, it starts again by itself after three minutes instead of staying off until you reload the scripts
 - Every attacker on foot shows on the map during a live defense, however far from the front they are
 - Fixed a bug where guards without nicknames showed their surname twice on the Guards list, and sorted guards cleanly (Bodyguards, Reserve, Posted, Injured)
 - Expanded Settings > How It Works with guides for Crew Styles & Rides, Front Perks, and Backup & Turncoats

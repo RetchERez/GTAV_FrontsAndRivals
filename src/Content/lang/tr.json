@@ -568,6 +568,7 @@
   "ui.tips.officeKeys": "RB + Sol Yön Tuşu",
   "ui.tips.officeKeysPlusKey": "RB + Sol Yön Tuşu (klavyede {key})",
   "ui.tips.posting": "Yeni adamlar yedekte bekler. İşletmelerinden birini aç ve Boş Noktaları Doldur seç.",
+  "ui.tips.streetEvent": "Fedailerin sokak olaylarından uzak durur. Olay biter bitmez geri gelirler.",
   "ui.tips.warned": "Rakipler genelde ateş etmeden önce uyarır. Uzaklaş, ya da fark edilmeden yaklaşmak için çömel.",
   "world.attacks.fellAt": "{front}",
   "world.attacks.lastMove.hitAndLost": "{front} işletmene saldırdı ve kaybetti",

@@ -619,6 +619,7 @@
   "ui.tips.officeKeys": "RB + krzyżak w lewo",
   "ui.tips.officeKeysPlusKey": "RB + krzyżak w lewo ({key} na klawiaturze)",
   "ui.tips.posting": "Nowi czekają w rezerwie. Otwórz jeden ze swoich lokali i wybierz Obsadź stanowiska.",
+  "ui.tips.streetEvent": "Ochroniarze trzymają się z dala od zdarzeń na ulicy. Wrócą, gdy tylko się skończą.",
   "ui.tips.warned": "Rywale zwykle ostrzegają, zanim strzelą. Odejdź albo kucnij, by podejść niezauważenie.",
   "world.attacks.fellAt": "lokal {front}",
   "world.attacks.lastMove.hitAndLost": "Uderzyli w twój lokal {front} i przegrali",

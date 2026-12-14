@@ -14,7 +14,8 @@ for the repo state at v3.4.0 plus the 3.5 plan commits (main @ 9a9643f).
   (missions, switches, minigames, side jobs, etc.; `PauseGate.ClearsWorld`), calls `ClearWorld` which deletes every
   mod entity through the Registry and calls `Forget()` on every spawner. `Online` shuts the mod down for good
 - `_scheduler.Update(now, open)`: every system is a job with a period; jobs without `runWhilePaused` only run while the
-  gate is open (true free roam). A job that throws 3 times in 60 s disables itself (one feed line)
+  gate is open (true free roam). A job that throws 3 times in 60 s is off for 3 minutes, the third time
+  for the session (one feed line)
 - Jobs (Main.cs ~305-330): Notifier, Office, Phone, Banners (every tick, also paused); Prompts, HoldBar, Shot;
   Waypoint 1 s; Clock 2 s (midnight, recruits); Streamer 0.5 s; AutoPosts 1 s; Workers 1 s; Escorts 0.5 s;
   CrewCall 0.25 s; Hangouts 1 s; Blips 2 s; World 60 s; Director 2 s; Saver periodic

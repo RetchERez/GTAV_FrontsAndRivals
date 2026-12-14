@@ -434,7 +434,7 @@ namespace FrontsAndRivals.Dev
             if (!_h.Config.Bodyguards) return;
             var crowd = new List<Ped>();
             int since = 0;
-            Add("Bodyguards who get lost", 120, () =>
+            Add("Bodyguards who get lost", 170, () =>
             {
                 Empire e = _h.Empire();
                 crowd.Clear();
@@ -445,6 +445,7 @@ namespace FrontsAndRivals.Dev
                 _h.Changed();
                 _undo.Add(() =>
                 {
+                    Pretend = PauseReason.None; _expectPause = false;
                     foreach (Ped p in crowd) _h.Registry.Despawn(p);
                     crowd.Clear();
                     foreach (GuardState g in _h.Empire().State.Guards) _h.Empire().SetEscort(g, false);
@@ -485,9 +486,36 @@ namespace FrontsAndRivals.Dev
                         since = Game.GameTime;
                         _mark = 3;
                         return false;
-                    default:
+                    case 3:
                         if (Game.GameTime - since < 2000 || with.Count < 2) return false;
                         Result(true, "Bodyguards who get lost: on a full street (" + _h.Registry.PedCount + " people) the missing one was back in " + (Game.GameTime - since) / 1000 + " s");
+                        // A street event sends them away, and the first time a tip says why.
+                        _h.Empire().State.TipsSeen &= ~(int)Tip.StreetEvent;
+                        _expectPause = true;
+                        Pretend = PauseReason.RandomEvent;
+                        since = Game.GameTime;
+                        _mark = 4;
+                        return false;
+                    case 4:
+                        if (Game.GameTime - since < 3000) return false;
+                        bool told = GTA.UI.Screen.IsHelpTextDisplayed && (_h.Empire().State.TipsSeen & (int)Tip.StreetEvent) != 0;
+                        if (_h.Config.Tips && !told && Game.GameTime - since < 15000) return false; // another tip may be up first
+                        Result(with.Count == 0, "Street event: your bodyguards keep away from it");
+                        if (_h.Config.Tips) Result(told, "Street event: the first time, a tip says why");
+                        Picture("a street event");
+                        since = Game.GameTime;
+                        _mark = 5;
+                        return false;
+                    case 5:
+                        if (Game.GameTime - since < 1500) return false; // the picture first
+                        Pretend = PauseReason.None;
+                        since = Game.GameTime;
+                        _mark = 6;
+                        return false;
+                    default:
+                        if (_h.Gate() != PauseReason.None || with.Count < 2) return false;
+                        _expectPause = false;
+                        Result(true, "Street event: both were back " + Math.Max(1, (Game.GameTime - since) / 1000) + " s after it ended");
                         return true;
                 }
             });

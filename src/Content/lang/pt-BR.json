@@ -585,6 +585,7 @@
   "ui.tips.officeKeys": "RB + Direcional Esquerdo",
   "ui.tips.officeKeysPlusKey": "RB + Direcional Esquerdo ({key} no teclado)",
   "ui.tips.posting": "Os novos esperam na reserva. Abra uma das suas fachadas e escolha Preencher postos.",
+  "ui.tips.streetEvent": "Seus guarda-costas ficam fora dos eventos de rua. Eles voltam assim que acabar.",
   "ui.tips.warned": "Os rivais costumam avisar antes de atirar. Saia de perto, ou agache pra chegar sem ser visto.",
   "world.attacks.fellAt": "no {front}",
   "world.attacks.lastMove.hitAndLost": "Atacou seu {front} e perdeu",

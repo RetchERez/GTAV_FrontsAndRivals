@@ -206,9 +206,22 @@ static class CoreTests
         int t = 0;
         for (int i = 0; i < 10; i++) { s2.Update(t, true); t += 16; }
         T.Check("Throwing job ran exactly 3 times before switching off", bad, 3, 0);
-        T.True("Throwing job is disabled", s2.IsDisabled("Bad"));
+        T.True("Throwing job is off, but not for good", !s2.IsDisabled("Bad") && s2.Off() == "Bad");
         T.Check("Other job kept running every tick", good, 10, 0);
         T.Check("Failure handler saw one disable", disabled, 1, 0);
+        s2.Update(Scheduler.RestMs - 1000, true);
+        T.Check("It's left alone for three minutes", bad, 3, 0);
+        for (int i = 0; i < 10; i++) s2.Update(Scheduler.RestMs + 100 + i * 16, true);
+        T.Check("...then gets another three tries", bad, 6, 0);
+        for (int round = 2; round < 6; round++) for (int i = 0; i < 10; i++) s2.Update((Scheduler.RestMs + 1000) * round + i * 16, true);
+        T.True("Failing every time, it's off for the session after the third round", bad == 9 && disabled == 3 && s2.IsDisabled("Bad"));
+        bool broken = true; int ok = 0;
+        var s3 = new Scheduler((job, display, ex, off) => { });
+        s3.Add("Hiccup", "hiccup", 0, () => { if (broken) throw new InvalidOperationException("once"); ok++; });
+        for (int i = 0; i < 5; i++) s3.Update(i * 16, true);
+        broken = false;
+        for (int i = 0; i < 5; i++) s3.Update(Scheduler.RestMs + 1000 + i * 16, true);
+        T.True("A job that only had a bad moment is back by itself", ok == 5 && !s3.IsDisabled("Hiccup"));
     }
 
     static void RngTests()

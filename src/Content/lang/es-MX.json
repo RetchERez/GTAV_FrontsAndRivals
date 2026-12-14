@@ -585,6 +585,7 @@
   "ui.tips.officeKeys": "RB + cruceta izquierda",
   "ui.tips.officeKeysPlusKey": "RB + cruceta izquierda ({key} en el teclado)",
   "ui.tips.posting": "Los nuevos esperan en la reserva. Abre uno de tus negocios y elige Cubrir puestos vacíos.",
+  "ui.tips.streetEvent": "Tus guardaespaldas no se meten en los sucesos callejeros. Regresan en cuanto terminan.",
   "ui.tips.warned": "Las bandas suelen avisar antes de disparar. Aléjate, o agáchate para acercarte sin que te vean.",
   "world.attacks.fellAt": "en el {front}",
   "world.attacks.lastMove.hitAndLost": "Atacó tu {front} y perdió",

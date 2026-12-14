@@ -568,6 +568,7 @@
   "ui.tips.officeKeys": "RB + 方向パッド左",
   "ui.tips.officeKeysPlusKey": "RB + 方向パッド左（キーボードは{key}）",
   "ui.tips.posting": "雇った新人は控えにいる。自分のフロントを開いて「空いた持ち場を埋める」を選ぼう。",
+  "ui.tips.streetEvent": "街で突発イベントが起きると、ボディガードは離れる。終わればすぐに戻ってくる。",
   "ui.tips.warned": "ライバルはたいてい撃つ前に警告してくる。離れるか、しゃがんで忍び寄ろう。",
   "world.attacks.fellAt": "{front}",
   "world.attacks.lastMove.hitAndLost": "{front}を襲って敗退",

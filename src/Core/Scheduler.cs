@@ -1,6 +1,7 @@
 // Fronts & Rivals: runs each system at its own rate on one free-roam clock.
 // - Gated jobs only run while the pause gate is open, and their timers freeze while it's closed.
-// - Every job runs inside try/catch. 3 failures within 60 s switches that job off for the session.
+// - Every job runs inside try/catch. 3 failures within 60 s switches that job off for 3 minutes; the
+//   third time that happens it stays off for the session.
 // Pure: no game calls (the caller passes the time in), so it is unit-tested.
 using System;
 using System.Collections.Generic;
@@ -12,6 +13,11 @@ namespace FrontsAndRivals.Core
         /// <summary>Longest step the free-roam clock takes in one tick, so a long hitch or a pause menu can't fast-forward timers.</summary>
         public const int MaxStepMs = 1000;
 
+        /// <summary>How long a job that keeps failing is left alone before it gets another try.</summary>
+        public const int RestMs = 180000;
+        /// <summary>Switched off this many times: off for the session.</summary>
+        public const int MaxRests = 3;
+
         public delegate void FailureHandler(string jobName, string displayName, Exception error, bool disabledNow);
 
         private sealed class Job
@@ -22,8 +28,10 @@ namespace FrontsAndRivals.Core
             public long NextAt;
             public Action Run;
             public bool RunWhilePaused;
-            public bool Disabled;
-            public readonly FailureWindow Failures = new FailureWindow();
+            public bool Disabled;      // for the session
+            public bool Resting;       // until RestUntil
+            public int RestUntil, Rests;
+            public FailureWindow Failures = new FailureWindow();
         }
 
         private readonly List<Job> _jobs = new List<Job>();
@@ -64,11 +72,11 @@ namespace FrontsAndRivals.Core
             return false;
         }
 
-        /// <summary>The jobs that were switched off after failing, for the dev test.</summary>
+        /// <summary>The jobs that were switched off after failing, even if they're back on, for the dev test.</summary>
         public string Off()
         {
             var off = new List<string>();
-            foreach (Job j in _jobs) if (j.Disabled) off.Add(j.Name);
+            foreach (Job j in _jobs) if (j.Rests > 0) off.Add(j.Name);
             return string.Join(", ", off.ToArray());
         }
 
@@ -91,6 +99,12 @@ namespace FrontsAndRivals.Core
             {
                 Job job = _jobs[i];
                 if (job.Disabled) continue;
+                if (job.Resting)
+                {
+                    if (realNowMs < job.RestUntil) continue;
+                    job.Resting = false;
+                    job.Failures = new FailureWindow(); // a clean start
+                }
 
                 if (job.RunWhilePaused)
                 {
@@ -112,7 +126,12 @@ namespace FrontsAndRivals.Core
                 catch (Exception ex)
                 {
                     bool disable = job.Failures.Record(realNowMs);
-                    if (disable) job.Disabled = true;
+                    if (disable)
+                    {
+                        job.Resting = true;
+                        job.RestUntil = realNowMs + RestMs;
+                        if (++job.Rests >= MaxRests) job.Disabled = true;
+                    }
                     if (_onFailure != null)
                     {
                         try { _onFailure(job.Name, job.DisplayName, ex, disable); } catch { }

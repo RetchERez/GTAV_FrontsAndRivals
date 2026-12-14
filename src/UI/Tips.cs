@@ -7,7 +7,7 @@ using FrontsAndRivals.Core;
 
 namespace FrontsAndRivals.UI
 {
-    public enum Tip { Office = 1, Posting = 2, Attack = 4, BuyAtDoor = 8, Bodyguard = 16, Warned = 32 }
+    public enum Tip { Office = 1, Posting = 2, Attack = 4, BuyAtDoor = 8, Bodyguard = 16, Warned = 32, StreetEvent = 64 }
 
     public static class Tips
     {
@@ -44,6 +44,7 @@ namespace FrontsAndRivals.UI
                 case Tip.BuyAtDoor: return Lang.T("ui.tips.buyAtDoor");
                 case Tip.Warned: return Lang.T("ui.tips.warned");
                 case Tip.Bodyguard: return Lang.T("ui.tips.bodyguard");
+                case Tip.StreetEvent: return Lang.T("ui.tips.streetEvent");
                 default: return "";
             }
         }

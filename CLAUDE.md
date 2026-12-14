@@ -16,7 +16,7 @@ Verified natives: `docs/fronts_and_rivals_reference.md`.
 - Native look only: phone, feed, banners, blips, help text, LemonUI. No floating markers.
 - Stability: max 28 peds / 8 vehicles, every entity tracked and deleted, FR_ relationship
   groups + FR plates for orphan cleanup, no memory patches, no Wait loops on the game thread,
-  every system wrapped in try/catch (3 failures in 60 s = system disables itself).
+  every system wrapped in try/catch (3 failures in 60 s = system switches off for 3 minutes; the third time, for the session).
 - No internet calls. Pause everything during missions (Game.IsMissionActive etc.).
 - Don't guess APIs: check them against the SHVDN/LemonUI/iFruitAddon2 packages and NativeDB.
   If something can only be confirmed in-game, say so and say exactly what to test.

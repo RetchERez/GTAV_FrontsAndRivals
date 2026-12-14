@@ -585,6 +585,7 @@
   "ui.tips.officeKeys": "RB + D-pad Left",
   "ui.tips.officeKeysPlusKey": "RB + D-pad Left ({key} on keyboard)",
   "ui.tips.posting": "New hires wait in the reserve. Open one of your fronts and choose Fill Empty Posts.",
+  "ui.tips.streetEvent": "Your bodyguards keep away from street events. They come back as soon as it's over.",
   "ui.tips.warned": "Rival crews usually warn you before they shoot. Walk away, or crouch to get closer unseen.",
   "world.attacks.fellAt": "the {front}",
   "world.attacks.lastMove.hitAndLost": "Hit your {front} and lost",

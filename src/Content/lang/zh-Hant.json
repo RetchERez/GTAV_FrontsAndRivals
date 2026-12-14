@@ -568,6 +568,7 @@
   "ui.tips.officeKeys": "RB + 方向鍵左",
   "ui.tips.officeKeysPlusKey": "RB + 方向鍵左（鍵盤上為{key}）",
   "ui.tips.posting": "新僱的人在後備裡等著。打開你的一個據點，選擇「填補空崗位」。",
+  "ui.tips.streetEvent": "遇到街頭事件時，保鑣會先避開。事件一結束，他們就會回來。",
   "ui.tips.warned": "對手幫派通常會先警告再開槍。離開，或者蹲下悄悄靠近。",
   "world.attacks.fellAt": "{front}",
   "world.attacks.lastMove.hitAndLost": "襲擊你的{front}失敗",

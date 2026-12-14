@@ -585,6 +585,7 @@
   "ui.tips.officeKeys": "RB + croce sinistra",
   "ui.tips.officeKeysPlusKey": "RB + croce sinistra ({key} da tastiera)",
   "ui.tips.posting": "I nuovi assunti aspettano nella riserva. Apri una tua copertura e scegli Riempi postazioni.",
+  "ui.tips.streetEvent": "Le tue guardie del corpo restano fuori dagli eventi di strada. Tornano appena è finita.",
   "ui.tips.warned": "Di solito i rivali avvisano prima di sparare. Allontanati, o accovacciati per avvicinarti.",
   "world.attacks.fellAt": "all'attività {front}",
   "world.attacks.lastMove.hitAndLost": "Ha attaccato la tua attività {front} e ha perso",

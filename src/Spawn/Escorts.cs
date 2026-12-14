@@ -73,6 +73,9 @@ namespace FrontsAndRivals.Spawn
             return EscortRules.WithCharacter(g.EscortWith, playing, _stayWithCharacter());
         }
 
+        /// <summary>How many bodyguards are with you right now.</summary>
+        public int Count { get { return _out.Count; } }
+
         /// <summary>Every 0.5 s with the gate open.</summary>
         public void Update()
         {

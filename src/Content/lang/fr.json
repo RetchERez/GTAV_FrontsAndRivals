@@ -585,6 +585,7 @@
   "ui.tips.officeKeys": "RB + Croix directionnelle gauche",
   "ui.tips.officeKeysPlusKey": "RB + Croix directionnelle gauche ({key} au clavier)",
   "ui.tips.posting": "Les recrues attendent dans la réserve. Ouvre une de tes façades et choisis Remplir les postes.",
+  "ui.tips.streetEvent": "Tes gardes du corps restent à l'écart des événements de rue. Ils reviennent dès que c'est fini.",
   "ui.tips.warned": "Les gangs rivaux préviennent souvent avant de tirer. Éloigne-toi, ou accroupis-toi pour approcher.",
   "world.attacks.fellAt": "à {front}",
   "world.attacks.lastMove.hitAndLost": "A attaqué ta façade {front} et a perdu",

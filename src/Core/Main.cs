@@ -523,6 +523,8 @@ namespace FrontsAndRivals.Core
                 {
                     Log.Write("Pause gate: " + (_gateKnown ? _gate.ToString() : "start") + " -> " + gate
                               + (gate == PauseReason.SideJob && PauseGate.LastScript != null ? " (" + PauseGate.LastScript + ")" : ""));
+                    // Your bodyguards are about to disappear in front of you: say why, the first time.
+                    if (gate == PauseReason.RandomEvent && _escorts != null && _escorts.Count > 0) Tips.Show(Tip.StreetEvent);
                     if (PauseGate.ClearsWorld(gate)) ClearWorld("gate " + gate);
                     // Franklin's first mission (Franklin and Lamar) just ended: the moment to introduce the mod.
                     if (_gate == PauseReason.Mission && gate == PauseReason.None && (_autoTest == null || !_autoTest.Running) && Game.Player.Character.Model == new Model(PedHash.Franklin)) _franklinDone = true;
@@ -536,6 +538,7 @@ namespace FrontsAndRivals.Core
                 bool open = gate == PauseReason.None;
                 _notifier.Hold = !open;
                 if (open && !_started) Start();
+                if (gate == PauseReason.RandomEvent && _started) Tips.Update(); // that tip can't wait until it's over
                 _scheduler.Update(Game.GameTime, open);
             }
             catch (Exception ex)
@@ -848,13 +851,16 @@ namespace FrontsAndRivals.Core
             }
         }
 
+        private readonly System.Collections.Generic.HashSet<string> _toldPaused = new System.Collections.Generic.HashSet<string>(); // jobs you've been told about once already
+
         private void OnSystemFailure(string job, string display, Exception ex, bool disabledNow)
         {
             Log.Error(job, ex);
             if (disabledNow)
             {
-                Log.Write(job + " failed 3 times in 60 s and is switched off until the next reload.");
-                FrontsAndRivals.UI.OnScreen.Feed(Lang.T("main.jobPaused", "system", Lang.Has("main.job." + JobKey(job)) ? Lang.T("main.job." + JobKey(job)) : display));
+                bool forGood = _scheduler.IsDisabled(job);
+                Log.Write(job + " failed 3 times in 60 s and is switched off " + (forGood ? "until the next reload." : "for " + Scheduler.RestMs / 60000 + " minutes."));
+                if (_toldPaused.Add(job) || forGood) FrontsAndRivals.UI.OnScreen.Feed(Lang.T("main.jobPaused", "system", Lang.Has("main.job." + JobKey(job)) ? Lang.T("main.job." + JobKey(job)) : display));
             }
         }
 

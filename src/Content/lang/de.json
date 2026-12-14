@@ -585,6 +585,7 @@
   "ui.tips.officeKeys": "RB + Steuerkreuz links",
   "ui.tips.officeKeysPlusKey": "RB + Steuerkreuz links ({key} auf der Tastatur)",
   "ui.tips.posting": "Neue Leute warten in der Reserve. Öffne eine deiner Fronten und wähl Posten besetzen.",
+  "ui.tips.streetEvent": "Deine Bodyguards halten sich aus Straßenereignissen raus. Danach sind sie sofort wieder da.",
   "ui.tips.warned": "Rivalen warnen dich meist, bevor sie schießen. Geh weg, oder schleich dich geduckt näher heran.",
   "world.attacks.fellAt": "bei der Front {front}",
   "world.attacks.lastMove.hitAndLost": "Front {front} angegriffen, verloren",

@@ -568,6 +568,7 @@
   "ui.tips.officeKeys": "RB + 방향 버튼 왼쪽",
   "ui.tips.officeKeysPlusKey": "RB + 방향 버튼 왼쪽(키보드는 {key})",
   "ui.tips.posting": "새로 고용한 사람은 대기 중이에요. 거점 하나를 열고 빈자리 채우기을(를) 고르세요.",
+  "ui.tips.streetEvent": "거리에서 돌발 이벤트가 벌어지면 경호원은 물러나 있어요. 끝나면 바로 돌아와요.",
   "ui.tips.warned": "라이벌은 보통 쏘기 전에 경고해요. 물러나거나, 웅크려서 몰래 다가가세요.",
   "world.attacks.fellAt": "{front}",
   "world.attacks.lastMove.hitAndLost": "당신의 {front}을(를) 쳤다가 패배",
