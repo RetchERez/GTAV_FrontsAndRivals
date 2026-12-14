@@ -87,7 +87,7 @@ namespace FrontsAndRivals.Data
             new CrewColor { Key = "teal", Blip = 53, Text = "~b~", R = 0, G = 140, B = 140 },
             new CrewColor { Key = "lightblue", Blip = 53, Text = "~b~", R = 90, G = 170, B = 235 },
             new CrewColor { Key = "blue", Blip = 54, Text = "~b~", R = 30, G = 70, B = 200 }, // BlueDark: the blue of the Vinewood Elite's trousers (Blue 3 is a pale sky blue)
-            new CrewColor { Key = "purple", Blip = 50, Text = "~p~", R = 120, G = 40, B = 170 },
+            new CrewColor { Key = "purple", Blip = 50, Text = "~p~", R = 120, G = 81, B = 169 },
             new CrewColor { Key = "pink", Blip = 61, Text = "~q~", R = 230, G = 80, B = 160 },
             new CrewColor { Key = "burgundy", Blip = 76, Text = "~r~", R = 110, G = 20, B = 35 },
             new CrewColor { Key = "gold", Blip = 56, Text = "~y~", R = 205, G = 150, B = 30 },
@@ -99,7 +99,7 @@ namespace FrontsAndRivals.Data
             new CrewColor { Key = "grey", Blip = 55, Text = "~c~", R = 120, G = 120, B = 120 },
         };
 
-        public const string DefaultPlayer = "white";
+        public const string DefaultPlayer = "purple"; // royal purple (white up to 3.4)
 
         /// <summary>Your crew's look, picked in Settings: every guard wears it in your colour.</summary>
         public static readonly string[] Styles = { "Street", "Smart", "Biker", "Club", "Tactical" };
@@ -253,13 +253,13 @@ namespace FrontsAndRivals.Data
         public static CrewColor Get(string key)
         {
             foreach (CrewColor c in All) if (string.Equals(c.Key, key, StringComparison.OrdinalIgnoreCase)) return c;
-            return All[0];
+            return key == DefaultPlayer ? All[0] : Get(DefaultPlayer);
         }
 
         public static int IndexOf(string key)
         {
             for (int i = 0; i < All.Length; i++) if (string.Equals(All[i].Key, key, StringComparison.OrdinalIgnoreCase)) return i;
-            return 0;
+            return key == DefaultPlayer ? 0 : IndexOf(DefaultPlayer);
         }
 
         public static List<string> Names()

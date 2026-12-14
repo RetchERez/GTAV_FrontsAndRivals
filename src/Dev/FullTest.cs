@@ -384,7 +384,7 @@ namespace FrontsAndRivals.Dev
             Add("Your crew's colour and style", 30, () =>
             {
                 EmpireState s = _h.Empire().State;
-                s.CrewColor = string.Equals(s.CrewColor, "purple", StringComparison.OrdinalIgnoreCase) ? "pink" : "purple"; // easy to see, and no rival's
+                s.CrewColor = Wardrobe.PlayerColour() == "purple" ? "pink" : "purple"; // easy to see, and no rival's
                 s.CrewStyle = "Biker"; s.CrewStyles = null; s.CrewVaried = false;
                 _h.Changed();
             }, () =>
