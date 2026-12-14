@@ -38,21 +38,37 @@ namespace FrontsAndRivals.Spawn
             return cut > 0 ? frontId.Substring(0, cut) : frontId;
         }
 
-        /// <summary>The map icon for a kind of business, as the game's BlipSprite numbers (checked against SHVDN 3.6.0):
-        /// CarWash 100, Bar 93, NightclubProperty 614, Store 52, Jewel 617, Repair 402, Warehouse 473, Business 374.
-        /// For sale: Warehouse becomes WarehouseForSale 474, everything else BusinessForSale 375.</summary>
+        /// <summary>The map icon for a kind of business, as the game's BlipSprite numbers: the car wash business 931,
+        /// NightclubProperty 614, Jewel 617, Repair 402, Warehouse 473, Business 374. Only the white parts of an icon take
+        /// its owner's colour, so the mostly black ones (bar 93, store 52, the old car wash 100) are left out: bars and
+        /// stores get Business. For sale: WarehouseForSale 474, everything else BusinessForSale 375.</summary>
         public static int MapIcon(string frontId, bool forSale)
         {
             switch (Kind(frontId))
             {
-                case "carwash": return forSale ? 375 : 100;
-                case "bar": case "lounge": return forSale ? 375 : 93;
+                case "carwash": return forSale ? 375 : 931;
                 case "club": return forSale ? 375 : 614;
-                case "shop": case "liquor": case "market": case "mall": case "plaza": return forSale ? 375 : 52;
                 case "jewelry": return forSale ? 375 : 617;
                 case "autoshop": return forSale ? 375 : 402;
                 case "depot": case "factory": return forSale ? 474 : 473;
                 default: return forSale ? 375 : 374;
+            }
+        }
+
+        /// <summary>The icon the game itself puts on this kind of business, for finding and hiding its double at a front:
+        /// CarWash 100, Bar 93, NightclubProperty 614, Store 52, Jewel 617, Repair 402, Warehouse 473, Business 374.</summary>
+        public static int GameIcon(string frontId)
+        {
+            switch (Kind(frontId))
+            {
+                case "carwash": return 100;
+                case "bar": case "lounge": return 93;
+                case "club": return 614;
+                case "shop": case "liquor": case "market": case "mall": case "plaza": return 52;
+                case "jewelry": return 617;
+                case "autoshop": return 402;
+                case "depot": case "factory": return 473;
+                default: return 374;
             }
         }
 

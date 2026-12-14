@@ -245,8 +245,10 @@ static class FrontTests
         T.True("...the crews come back and the run is counted", ds.Crews.Count == content.Crews.Count && ds.CityResets == 1 && ds.Attack == null);
 
         T.Section("Map icons");
-        T.True("Each kind of business gets the game's own icon", WorkerRules.MapIcon("carwash_handson", false) == 100 && WorkerRules.MapIcon("bar_himen", false) == 93
-               && WorkerRules.MapIcon("club_cockatoos", false) == 614 && WorkerRules.MapIcon("liquor_brouge", false) == 52 && WorkerRules.MapIcon("depot_fridgit", false) == 473);
+        T.True("Each kind of business gets the game's own icon", WorkerRules.MapIcon("carwash_handson", false) == 931 && WorkerRules.MapIcon("bar_himen", false) == 374
+               && WorkerRules.MapIcon("club_cockatoos", false) == 614 && WorkerRules.MapIcon("liquor_brouge", false) == 374 && WorkerRules.MapIcon("depot_fridgit", false) == 473);
+        T.True("No front uses an icon too black to show its owner's colour", content.Fronts.TrueForAll(f => !new[] { 52, 93, 100 }.Contains(WorkerRules.MapIcon(f.Id, false))));
+        T.True("The game's own icons are still found, to hide doubles", WorkerRules.GameIcon("carwash_handson") == 100 && WorkerRules.GameIcon("bar_himen") == 93 && WorkerRules.GameIcon("liquor_brouge") == 52);
         T.True("For sale uses the for-sale icons", WorkerRules.MapIcon("cafe_noodleexchange", true) == 375 && WorkerRules.MapIcon("factory_bagco", true) == 474);
 
         T.Section("Next Step hint");

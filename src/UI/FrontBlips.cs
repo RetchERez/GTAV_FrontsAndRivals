@@ -66,7 +66,7 @@ namespace FrontsAndRivals.UI
 
                 var pos = new Vector3(def.Door.X, def.Door.Y, def.Door.Z);
                 Blip b = GTA.World.CreateBlip(pos);
-                // The game's own icon for this kind of business (car wash, bar, store, nightclub...).
+                // One of the game's own icons for this kind of business, solid so the owner's colour shows.
                 b.Sprite = (BlipSprite)FrontsAndRivals.Spawn.WorkerRules.MapIcon(def.Id, owner == Owners.ForSale);
                 b.Name = def.Name;
                 b.IsShortRange = want.StartsWith("yours:") || want.StartsWith("crew:");
@@ -118,7 +118,7 @@ namespace FrontsAndRivals.UI
             foreach (FrontDef def in content.Fronts)
             {
                 if (!def.Door.IsSet) continue;
-                int sprite = FrontsAndRivals.Spawn.WorkerRules.MapIcon(def.Id, false);
+                int sprite = FrontsAndRivals.Spawn.WorkerRules.GameIcon(def.Id);
                 int h = GTA.Native.Function.Call<int>(GTA.Native.Hash.GET_FIRST_BLIP_INFO_ID, sprite);
                 int guard = 0;
                 while (h != 0 && guard++ < 64)
