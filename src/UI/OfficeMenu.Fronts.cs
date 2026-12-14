@@ -113,7 +113,6 @@ namespace FrontsAndRivals.UI
                         : Lang.T("office.lastAttack.lostDesc", "crew", crewName, "when", Lang.Lower(when)), fsHist.LastAttackHeld ? Lang.T("office.lastAttack.heldBadge", "when", when) : when);
                     _detail.Add(last);
                 }
-                else _detail.Add(Info(Lang.T("office.lastAttack.title"), Lang.T("office.lastAttack.noneDesc"), Lang.T("office.lastAttack.noneBadge")));
                 AddQuickActions(e, def);
                 for (int post = 0; post < def.Capacity; post++) _detail.Add(PostRow(e, def, post));
             }
@@ -219,28 +218,25 @@ namespace FrontsAndRivals.UI
             _detail.Add(raid);
         }
 
-        /// <summary>One click instead of four: fill every empty post, or give everyone here their next gun.</summary>
+        /// <summary>One click instead of four: fill every empty post, or give everyone here their next gun or a vest.
+        /// Each is only listed while there's something to do.</summary>
         private void AddQuickActions(Empire e, FrontDef def)
         {
             int empty = e.EmptyPosts(def.Id), free = e.FreeGuards().Count;
-            NativeItem fill = Row(Lang.T("office.fill.title"), empty == 0 ? Lang.T("office.fill.covered")
-                : free == 0 ? Lang.T("office.fill.nobody")
+            NativeItem fill = Row(Lang.T("office.fill.title"), free == 0 ? Lang.T("office.fill.nobody")
                 : Lang.Plural("office.fill.desc", empty, "free", free),
-                empty > 0 ? Lang.T("office.fill.emptyBadge", "n", empty) : Lang.T("office.fill.full"));
-            fill.Enabled = empty > 0 && free > 0;
+                Lang.T("office.fill.emptyBadge", "n", empty));
+            fill.Enabled = free > 0;
             fill.Activated += (s, a) => Safe("fill", () =>
             {
                 int n = e.FillPosts(def.Id);
                 if (n > 0) { Sounds.Play(Cue.Purchase); OnScreen.Feed(Lang.Plural("office.fill.done", n, "front", Paint.Front(def))); }
                 Changed(true);
             });
-            _detail.Add(fill);
+            if (empty > 0) _detail.Add(fill);
 
             int cost = e.ArmFrontPrice(def.Id);
-            NativeItem arm = Row(Lang.T("office.arm.title"), cost > 0 ? Lang.T("office.arm.desc")
-                : Lang.T("office.arm.none"),
-                cost > 0 ? Money(cost) : "");
-            arm.Enabled = cost > 0;
+            NativeItem arm = Row(Lang.T("office.arm.title"), Lang.T("office.arm.desc"), Money(cost));
             arm.Activated += (s, a) => Safe("arm", () =>
             {
                 int total = e.ArmFrontPrice(def.Id);
@@ -252,12 +248,10 @@ namespace FrontsAndRivals.UI
                 OnScreen.Feed(Lang.Plural("office.arm.done", n, "front", Paint.Front(def), "cash", Paint.Cash(Money(total))));
                 Changed(true);
             });
-            _detail.Add(arm);
+            if (cost > 0) _detail.Add(arm);
 
             int vests = e.VestFrontPrice(def.Id);
-            NativeItem vest = Row(Lang.T("office.vest.title"), vests > 0 ? Lang.T("office.vest.desc", "cash", Money(Economy.VestPrice))
-                : Lang.T("office.vest.none"), vests > 0 ? Money(vests) : "");
-            vest.Enabled = vests > 0;
+            NativeItem vest = Row(Lang.T("office.vest.title"), Lang.T("office.vest.desc", "cash", Money(Economy.VestPrice)), Money(vests));
             vest.Activated += (s, a) => Safe("vests", () =>
             {
                 int total = e.VestFrontPrice(def.Id);
@@ -269,7 +263,7 @@ namespace FrontsAndRivals.UI
                 OnScreen.Feed(Lang.Plural("office.vest.done", n, "front", Paint.Front(def)));
                 Changed(true);
             });
-            _detail.Add(vest);
+            if (vests > 0) _detail.Add(vest);
         }
 
         private void AddUpgrades(Empire e, FrontDef def)

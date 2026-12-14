@@ -697,6 +697,7 @@ namespace FrontsAndRivals.Rules
             {
                 g.Status = GuardStatus.Dead;
                 g.FellAt = where;
+                g.FellDay = _s.Day;
                 g.Front = null;
                 g.Post = GuardState.Reserve;
             }

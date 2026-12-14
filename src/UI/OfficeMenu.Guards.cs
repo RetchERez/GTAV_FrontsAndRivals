@@ -66,6 +66,9 @@ namespace FrontsAndRivals.UI
                 none.Enabled = false;
                 AddListRow(none, null, false);
             }
+            // Only the latest few, so the list doesn't keep growing; the Overview has the full count.
+            dead.Sort((a, b) => a.FellDay != b.FellDay ? b.FellDay.CompareTo(a.FellDay) : b.Id.CompareTo(a.Id));
+            if (dead.Count > FallenShown) dead.RemoveRange(FallenShown, dead.Count - FallenShown);
             foreach (GuardState g in dead)
             {
                 NativeItem row = Row(g.FullName, Lang.T("office.guards.fellAt", "place", Paint.Within(g.FellAt) ?? Lang.T("office.guards.aFront"), "rank", Economy.RankName((Rank)g.Rank)), Lang.T("office.guards.fallen"));
@@ -73,6 +76,8 @@ namespace FrontsAndRivals.UI
                 AddListRow(row, null, false);
             }
         }
+
+        private const int FallenShown = 5;
 
         private int GuardSortGroup(Empire e, GuardState g)
         {

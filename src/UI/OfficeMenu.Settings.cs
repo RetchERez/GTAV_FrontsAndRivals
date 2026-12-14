@@ -16,19 +16,13 @@ namespace FrontsAndRivals.UI
         {
             SetTitles(_list, Lang.T("office.overview.title"), Lang.T("office.overview.subtitle"));
             int income = e.DailyIncome(), wages = e.DailyWages();
-            int injured = 0, fallen = 0;
-            foreach (GuardState g in e.State.Guards)
-            {
-                if (g.Status == GuardStatus.Injured) injured++;
-                if (g.Status == GuardStatus.Dead) fallen++;
-            }
+            int fallen = 0;
+            foreach (GuardState g in e.State.Guards) if (g.Status == GuardStatus.Dead) fallen++;
             AddListRow(Info(Lang.T("office.overview.income.title"), Lang.T("office.overview.income.desc"), Money(income)), null, false);
             AddListRow(Info(Lang.T("office.overview.wages.title"), Lang.T("office.overview.wages.desc", "n", Economy.FreePayroll,
                 "factor", Economy.PayrollFactor(e.LivingCount()).ToString("0.00")), Money(wages)), null, false);
             AddListRow(Info(Lang.T("office.overview.net.title"), Lang.T("office.overview.net.desc"), Money(income - wages)), null, false);
-            AddListRow(Info(Lang.T("office.overview.week.title"), Lang.T("office.overview.week.desc"), Money((income - wages) * 7L)), null, false);
             AddListRow(Info(Lang.T("office.overview.lastMidnight.title"), Lang.T("office.overview.lastMidnight.desc"), Money(e.State.LastNet)), null, false);
-            AddListRow(Info(Lang.T("office.overview.frontsHeld.title"), Lang.T("office.overview.frontsHeld.desc"), Lang.T("office.ofTotal", "n", e.OwnedCount(), "total", _content.Fronts.Count)), null, false);
             int held = e.OwnedCount();
             int heatNow = e.State.Heat;
             string heat = Lang.T("office.overview.heat.desc")
@@ -36,7 +30,6 @@ namespace FrontsAndRivals.UI
             NativeItem heatRow = Info(Lang.T("office.overview.heat.title"), heat, Rules.Heat.Label(heatNow));
             heatRow.Panel = new NativeStatsPanel(new NativeStatsInfo(Lang.T("office.stat.heat"), heatNow));
             AddListRow(heatRow, null, false);
-            AddListRow(Info(Lang.T("office.guards.title"), Lang.T("office.overview.guards.desc"), e.LivingCount() + (injured > 0 ? Lang.T("list.sep") + Lang.T("office.badge.hurt", "n", injured) : "")), null, false);
             if (fallen > 0) AddListRow(Info(Lang.T("office.overview.fallen.title"), Lang.T("office.overview.fallen.desc"), fallen.ToString()), null, false);
             AddHistory(e);
         }

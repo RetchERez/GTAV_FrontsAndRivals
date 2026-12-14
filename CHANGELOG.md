@@ -17,7 +17,7 @@ Your crew's wardrobe & rides:
 Rivals:
 
 - Rival Colours under Office > Settings: pick a colour for each rival crew, and their clothes, cars, map icons, turf and names all change on the spot; each crew is offered the colours its uniform comes in, and two crews can never end up with the same one
-- Dev tools: the Full Test now also opens the Office with the controller, the phone and your key, hires, raids and changes the language from the Office, starts a mission, and switches character and back; Quick Test does only those
+- Dev tools: the Full Test now also opens the Office with the controller, the phone and your key, hires, raids and changes the language from the Office, checks what its pages list, starts a mission, and switches character and back; Quick Test does only those
 - Place names are bold everywhere the game allows it: the Office's lists, posts and descriptions and the attack timer, not just the messages
 - The game's own car wash icon stays hidden at the Hands On Car Wash; it used to come back next to yours now and then
 - Car washes, bars and stores get solid map icons, so you can see at a glance which crew owns them; the old ones were black with only a thin line of colour
@@ -35,6 +35,8 @@ Front perks:
 Office & polish:
 
 - A front of yours shows its defense and what it pays on two separate lines, and How It Works is now the first thing in Settings
+- Less clutter in the Office: a front's page only lists what there is to do there, the Overview no longer repeats the first page, and the Guards list shows only the last five who died
+- The highlighted row is in plain dark text, so crew colours no longer get lost on the white bar
 - Tidier Settings menu: Difficulty, Attack Frequency, Rival Turf Moves, Live Defenses, Permanent Death and Front Perks now live under Settings > Gameplay
 - Send Crew Home: send called-in backup home early from Office > Guards; if they haven't reached you yet, you can still call them again that day
 - The Office tells you when you take a rival crew's last front or when every front in Los Santos is yours; pressing O or calling it during a mission now tells you it's closed instead of doing nothing, and it stays open during street events

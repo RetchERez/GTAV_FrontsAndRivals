@@ -151,6 +151,8 @@ namespace FrontsAndRivals.Dev
                 return true;
             });
 
+            AddOfficePages();
+
             if (!_h.Config.Raids) Note("Raids are off in the INI, so sending one from the Office wasn't tested.");
             else
                 Add("A raid from the Office", 20, () =>
@@ -211,6 +213,99 @@ namespace FrontsAndRivals.Dev
                 Result(_h.Office.IsOpen && _h.Office.TestTitle == Lang.T("office.title"), "Office: it stays open and is titled \"" + Lang.T("office.title") + "\" in that language");
                 Picture("the Office in another language");
                 return true;
+            });
+        }
+
+        /// <summary>Each page lists what it should and nothing more, and the highlighted row can always be read.</summary>
+        private void AddOfficePages()
+        {
+            FrontDef mine = null;
+            var fell = new List<string>();
+            string fallen = Lang.T("office.guards.fallen"), fill = Lang.T("office.fill.title"), arm = Lang.T("office.arm.title"), vest = Lang.T("office.vest.title");
+            int next = 0, presses = 0;
+            Func<string[]> titles = () => _h.Office.TestShown.Items.Select(r => Paint.Plain(r.Title)).ToArray();
+            Add("What the Office's pages list", 60, () =>
+            {
+                Empire e = _h.Empire();
+                var rng = new Random(21);
+                Game.Player.Money = Math.Max(Game.Player.Money, 500000); // your own cash comes back at the end
+                fell.Clear();
+                if (e.FreeGuards().Count > 5) e.LetGo(e.FreeGuards().Last()); // room in the reserve
+                for (int i = 1; i <= 7; i++)
+                {
+                    GuardState g = e.Recruit(rng);
+                    if (g == null) throw new InvalidOperationException("no room for another guard");
+                    e.GuardDown(g, "the test", true, 0, 0);
+                    g.FellDay = e.State.Day + i;
+                    fell.Insert(0, g.FullName);
+                }
+                mine = _h.Content.Fronts.Where(f => e.PlayerOwns(f.Id)).OrderBy(f => f.Capacity).ThenBy(f => e.State.Guards.Count(g => g.Front == f.Id)).First();
+                foreach (GuardState g in e.State.Guards.Where(g => g.Front == mine.Id).ToList()) e.SendToReserve(g);
+                for (int i = 0; i < 8 && e.FreeGuards().Count < mine.Capacity; i++) e.Recruit(rng);
+                e.Find(mine.Id).LastAttackCrew = null; // as if nobody had hit it yet
+                next = 1500; presses = 0;
+                _undo.Add(() =>
+                {
+                    _h.Office.Close();
+                    foreach (GuardState g in _h.Empire().State.Guards.Where(g => g.Front == mine.Id).ToList()) { if (g.Rank < 1) g.Rank = 1; _h.Empire().SendToReserve(g); } // the next checks need people to spare
+                });
+                _h.Office.TestPage("Guards");
+            }, () =>
+            {
+                if (InStage < next) return false;
+                next = InStage + 1500;
+                var shown = _h.Office.TestShown;
+                string[] rows = titles();
+                switch (_mark++)
+                {
+                    case 0:
+                        string[] dead = shown.Items.Where(r => r.AltTitle == fallen).Select(r => Paint.Plain(r.Title)).ToArray();
+                        Result(dead.SequenceEqual(fell.Take(5)), "Guards: only the last five who died are listed, newest first (" + dead.Length + " listed)");
+                        _h.Office.TestPage("Overview");
+                        return false;
+                    case 1:
+                        string[] want = new[] { "income", "wages", "net", "lastMidnight", "heat" }.Select(k => Lang.T("office.overview." + k + ".title")).ToArray();
+                        Result(rows.Take(5).SequenceEqual(want) && !rows.Contains(Lang.T("office.guards.title")), "Overview: income, wages, net, last midnight and street heat, and nothing the first page already says");
+                        Picture("the Overview");
+                        return false;
+                    case 2:
+                        _h.Office.TestPage("Settings");
+                        return false;
+                    case 3:
+                        Result(rows[0] == Lang.T("office.help.title") && rows[1] == Lang.T("office.settings.gameplay.title") && rows[rows.Length - 1] == Lang.T("office.settings.version.title"),
+                               "Settings: How It Works comes first, then Gameplay, and the version is last");
+                        Picture("Settings");
+                        return false;
+                    case 4:
+                        _h.Office.TestPage("Fronts");
+                        return false;
+                    case 5:
+                        Result(_h.Office.TestHighlightPlain(), "Office: the highlighted row is in plain text, so it can be read on white");
+                        shown.SelectedIndex = 1;
+                        return false;
+                    case 6:
+                        Result(Paint.Uncoloured(shown.Items[0].AltTitle) != shown.Items[0].AltTitle && _h.Office.TestHighlightPlain(), "Office: a row gets its colours back when you move on");
+                        if (!_h.Office.TestOpen(k => k == mine)) { Result(false, "Your front's page: the " + mine.ShortName + " isn't in the Fronts list"); return true; }
+                        return false;
+                    case 7:
+                        Result(rows[0] == Lang.T("office.stat.defense") && rows[1] == Lang.T("office.front.pays") && shown.Items[1].AltTitle.Contains("$"), "Your front's page: defense and pay are on two separate lines");
+                        Result(!rows.Contains(Lang.T("office.lastAttack.title")), "Your front's page: no Last Attack line when nobody has hit it");
+                        if (!_h.Office.TestChoose(fill)) { Result(false, "Your front's page: Fill Empty Posts can't be chosen"); return true; }
+                        return false;
+                    case 8:
+                        Result(_h.Empire().EmptyPosts(mine.Id) == 0 && !rows.Contains(fill), "Your front's page: Fill Empty Posts fills them all, then goes away");
+                        Result(shown.SelectedIndex == 0, "Your front's page: the highlight goes to the top after that, so a second press buys nothing");
+                        return false;
+                    case 9:
+                        // Guns one step at a time until their rank allows no more, then vests.
+                        if (presses++ < 8 && (_h.Office.TestChoose(arm) || _h.Office.TestChoose(vest))) { _mark = 9; return false; }
+                        Result(!rows.Contains(arm) && !rows.Contains(vest) && _h.Empire().ArmFrontPrice(mine.Id) == 0 && _h.Empire().VestFrontPrice(mine.Id) == 0,
+                               "Your front's page: Arm and Vest go away once everyone has the best they can carry");
+                        Picture("your own front's page");
+                        return false;
+                    default:
+                        return true;
+                }
             });
         }
 

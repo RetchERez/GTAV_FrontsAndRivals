@@ -189,6 +189,8 @@ namespace FrontsAndRivals.Data
         [DataMember(Name = "escortWith", Order = 22)] public string EscortWith;
         /// <summary>3.5: rival crew id ("CK", "IR", "VS") if this guard was a turncoat who switched sides; null otherwise.</summary>
         [DataMember(Name = "fromCrew", Order = 23)] public string FromCrew;
+        /// <summary>The empire day they died, so the Office can list the latest ones (0 from before 4.0).</summary>
+        [DataMember(Name = "fellDay", Order = 24)] public int FellDay;
 
         /// <summary>Mateo "Smoke" Alvarez</summary>
         public string FullName { get { return string.IsNullOrEmpty(Nick) ? First + " " + Last : First + " \"" + Nick + "\" " + Last; } }

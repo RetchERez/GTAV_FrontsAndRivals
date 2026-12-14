@@ -83,6 +83,12 @@ namespace FrontsAndRivals.Data
 
         public static string Cash(string money) { return Wrap(money != null && money.StartsWith("-") ? "~r~" : "~g~", money); }
 
+        /// <summary>The same text without its colours, still bold where it was: for a highlighted row.</summary>
+        public static string Uncoloured(string text)
+        {
+            return text == null ? null : System.Text.RegularExpressions.Regex.Replace(text, "~(?!h~)[A-Za-z0-9_]+~", "");
+        }
+
         /// <summary>The same text without ~r~-style colour codes, for menu titles.</summary>
         public static string Plain(string text)
         {

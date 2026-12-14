@@ -208,6 +208,8 @@ namespace FrontsAndRivals.UI
             {
                 _rebuild = false;
                 int s = _sections.SelectedIndex, l = _list.SelectedIndex, d = _detail.SelectedIndex;
+                int rows = _detail.Items.Count;
+                string row = d >= 0 && d < rows ? Paint.Plain(_detail.Items[d].Title) : null;
                 object activeKey = l >= 0 && l < _listKeys.Count ? _listKeys[l] : null;
                 Safe("refresh", () =>
                 {
@@ -229,9 +231,10 @@ namespace FrontsAndRivals.UI
                             if (_focus >= 2 && activeKey != null) { Focus(1); return; }
                         }
                     }
-                    if (_focus >= 2) { BuildDetail(); Restore(_detail, d); }
+                    if (_focus >= 2) { BuildDetail(); Restore(_detail, SameRow(row, d, rows)); }
                 });
             }
+            PlainHighlight();
             // RB + D-pad Left closes the Office, so with RB held the D-pad leaves the highlighted setting alone.
             if (_open && _config.OfficeButton)
             {
@@ -239,6 +242,33 @@ namespace FrontsAndRivals.UI
                 foreach (NativeMenu m in _panels) if (m.Visible) m.AcceptsInput = !rb;
             }
             Pool.Process();
+        }
+
+        /// <summary>Where the highlight goes after a page is redrawn: the row it was on. When that row is gone (a front's
+        /// last empty post filled, an upgrade bought), the top, so pressing twice never buys whatever moved up.</summary>
+        private int SameRow(string title, int index, int rowsBefore)
+        {
+            for (int i = 0; title != null && i < _detail.Items.Count; i++) if (Paint.Plain(_detail.Items[i].Title) == title) return i;
+            return _detail.Items.Count < rowsBefore ? 0 : index;
+        }
+
+        private NativeItem _plainRow;
+        private string _plainTitle, _plainAlt;
+
+        /// <summary>The highlighted row sits on white, where the crews' colours can't be read: its text loses them until
+        /// you move on.</summary>
+        private void PlainHighlight()
+        {
+            NativeMenu m = _panels[_focus];
+            NativeItem now = _open && m.SelectedIndex >= 0 && m.SelectedIndex < m.Items.Count ? m.Items[m.SelectedIndex] : null;
+            if (now == _plainRow) return;
+            if (_plainRow != null) { _plainRow.Title = _plainTitle; _plainRow.AltTitle = _plainAlt; }
+            _plainRow = now;
+            if (now == null) return;
+            _plainTitle = now.Title; _plainAlt = now.AltTitle;
+            string title = Paint.Uncoloured(_plainTitle), alt = Paint.Uncoloured(_plainAlt);
+            if (title != _plainTitle) now.Title = title;
+            if (alt != _plainAlt) now.AltTitle = alt;
         }
 
         private static void Restore(NativeMenu m, int index)

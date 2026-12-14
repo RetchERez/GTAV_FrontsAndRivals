@@ -67,6 +67,17 @@ namespace FrontsAndRivals.UI
             return n;
         }
 
+        /// <summary>Is the highlighted row's text free of colours?</summary>
+        public bool TestHighlightPlain()
+        {
+            NativeMenu m = _panels[_focus];
+            NativeItem row = m.Items[m.SelectedIndex];
+            return Paint.Uncoloured(row.Title) == row.Title && Paint.Uncoloured(row.AltTitle) == row.AltTitle;
+        }
+
+        /// <summary>The rows on the page on screen, as written (colour codes included), and which one is highlighted.</summary>
+        public NativeMenu TestShown { get { return _panels[_focus]; } }
+
         private static bool Choose(NativeMenu m)
         {
             if (PressRow == null) throw new MissingMethodException("LemonUI has no OnActivated");
