@@ -205,6 +205,7 @@ namespace FrontsAndRivals.Dev
                 Add("An empire to test with", 20, SetUpEmpire, () => true);
                 AddOfficeYourWay();
                 AddOfficeChoices();
+                AddFaces();
                 AddStuck();
                 AddMission();
                 AddSwitch();
@@ -254,6 +255,7 @@ namespace FrontsAndRivals.Dev
             AddGuards();
             AddPerks();
             AddOutfits();
+            AddFaces();
             AddPeople();
             AddStuck();
             AddMission();
@@ -462,12 +464,57 @@ namespace FrontsAndRivals.Dev
                 people.Add(new KeyValuePair<string, Dressing>("try " + open + " with " + other.Under.Drawable, other));
             }
 
+            Lineup("Every outfit", "outfits", 240, people, false, seen => Result(true, "Outfits: " + people.Count + " looks put on (look at the pictures)"));
+        }
+
+        /// <summary>The faces, four to a picture and close up: every rival boss and lieutenant in your save, then a man and
+        /// a woman from each of the game's six groups.</summary>
+        private void AddFaces()
+        {
+            if (!Wardrobe.Enabled) return;
+            var people = new List<KeyValuePair<string, Dressing>>();
+            var wrong = new List<string>();
+            foreach (CrewState c in _h.Empire().State.Crews)
+            {
+                CrewDef crew = _h.Content.Crew(c.Id);
+                if (crew == null || c.Members == null) continue;
+                foreach (CrewMember m in c.Members.Where(x => x.Alive))
+                {
+                    Dressing d = Wardrobe.ForMember(crew, m);
+                    FaceHint who = Nemesis.LookOf(crew, m);
+                    if (d == null || who.Female == null || d.Female != who.Female.Value || (who.Heritage.HasValue && d.Heritage != who.Heritage.Value)) wrong.Add(m.First + " " + m.Last);
+                    if (d != null) people.Add(new KeyValuePair<string, Dressing>(m.First + " " + m.Last, d));
+                }
+            }
+            int named = people.Count;
+            foreach (Heritage h in Enum.GetValues(typeof(Heritage)))
+                foreach (bool female in new[] { false, true })
+                    for (int seed = 0; seed < 400; seed++)
+                    {
+                        Dressing d = HeritageRules.Of(seed) == h ? OutfitRules.Choose(Wardrobe.Data, "player_street", Wardrobe.PlayerColour(), seed, female) : null;
+                        // Both parents from the group, and no hat in the way.
+                        if (d == null || !HeritageRules.Fathers(h).Contains(d.Father) || !HeritageRules.Mothers(h).Contains(d.Mother) || d.Extras.Exists(x => x.Slot == "hat")) continue;
+                        people.Add(new KeyValuePair<string, Dressing>(h + (female ? " woman" : " man"), d));
+                        break;
+                    }
+            Lineup("Faces", "faces", 60, people, true, seen =>
+            {
+                Result(named > 0 && wrong.Count == 0, "Named rivals: " + (wrong.Count == 0 ? "all " + named + " have the gender and background that go with their name" : "wrong for " + string.Join(", ", wrong.ToArray())));
+                Result(seen == people.Count && people.Count == named + 12, "Faces: " + seen + " of " + (named + 12) + " shown (look at the pictures)");
+            });
+        }
+
+        /// <summary>People side by side in daylight, four to a picture.</summary>
+        /// <param name="close">Faces only; false = head to toe.</param>
+        /// <param name="over">Writes the results; gets how many really stood there.</param>
+        private void Lineup(string title, string picture, int seconds, List<KeyValuePair<string, Dressing>> people, bool close, Action<int> over)
+        {
             const int Row = 4;
-            int at = 0;
+            int at = 0, seen = 0, tries = 0;
             var row = new List<Ped>();
             Camera cam = null;
             Action clear = () => { foreach (Ped p in row) _h.Registry.Despawn(p); row.Clear(); };
-            Add("Every outfit", 240, () =>
+            Add(title, seconds, () =>
             {
                 Ped me = Game.Player.Character;
                 Function.Call(Hash.SET_CLOCK_TIME, 12, 0, 0);
@@ -488,16 +535,17 @@ namespace FrontsAndRivals.Dev
                 if (row.Count > 0)
                 {
                     if (Game.GameTime - _mark < 1400) return false; // clothes take a moment to stream in
-                    Picture("outfits " + string.Join(", ", people.Skip(at).Take(Row).Select(p => p.Key).ToArray()));
+                    Picture(picture + " " + string.Join(", ", people.Skip(at).Take(Row).Select(p => p.Key).ToArray()));
                     clear();
                     at += Row;
                 }
-                if (at >= people.Count) { Result(true, "Outfits: " + people.Count + " looks put on (look at the pictures)"); return true; }
+                if (at >= people.Count) { over(seen); return true; }
                 Vector3 mid = me.Position + me.ForwardVector * 8f;
                 if (cam == null)
                 {
-                    cam = GTA.World.CreateCamera(mid - me.ForwardVector * 3.3f + new Vector3(0f, 0f, 0.15f), Vector3.Zero, 40f);
-                    cam.PointAt(mid);
+                    Vector3 up = new Vector3(0f, 0f, close ? 0.6f : 0f);
+                    cam = GTA.World.CreateCamera(mid - me.ForwardVector * 3.3f + up + new Vector3(0f, 0f, close ? 0.05f : 0.15f), Vector3.Zero, close ? 32f : 40f);
+                    cam.PointAt(mid + up);
                     GTA.World.RenderingCamera = cam;
                 }
                 int k = 0;
@@ -513,7 +561,9 @@ namespace FrontsAndRivals.Dev
                     ped.Task.StandStill(-1);
                     row.Add(ped);
                 }
-                if (row.Count == 0) at += Row; // the models weren't ready: on to the next four
+                seen += row.Count;
+                if (row.Count > 0) tries = 0;
+                else if (++tries > 5) { at += Row; tries = 0; } // the models weren't ready: on to the next four
                 _mark = Game.GameTime;
                 return false;
             });
