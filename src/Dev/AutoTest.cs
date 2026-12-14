@@ -51,6 +51,13 @@ namespace FrontsAndRivals.Dev
             public Func<int> Icons;
             public Func<bool> PhoneContact;
             public Func<string> JobsOff;
+            public Action OpenOffice;          // what the key and the phone do
+            public Func<System.Windows.Forms.Keys> OfficeKey;
+            public Action CallOffice;
+            public Func<string> LanguageNow;
+            public Action<string> LanguageSet;
+            public Action<string, string, string> SendMessage;
+            public Func<int> MessagesWaiting;
         }
 
         private enum Step { Idle, FreeRoam, Boss, WaitBoss, GoToFront, WaitSoldiers, WaitTaken, CheckAfterTake, Staff, WaitGuards,
@@ -65,6 +72,7 @@ namespace FrontsAndRivals.Dev
         private Vector3 _returnPos;
         private float _returnHeading;
         private bool _sawAttack, _sawLive;
+        private int _timerSince;
         private int _returnMoney, _returnHour, _returnMinute, _returnDay, _returnMonth, _returnYear, _dayBefore, _returnHealth, _returnArmor;
 
         public bool Running { get { return _step != Step.Idle; } }
@@ -86,6 +94,8 @@ namespace FrontsAndRivals.Dev
             _returnHealth = me.Health; _returnArmor = me.Armor;
             _report.Clear(); _pass = _fail = 0;
             _full = full;
+            _expectPause = _holdButtons = false;
+            _returnCharacter = Escorts.CharacterNow();
             _undo.Clear(); _atEnd.Clear();
             RememberCash();
             _h.Office.Close();
@@ -94,14 +104,15 @@ namespace FrontsAndRivals.Dev
             Function.Call(Hash.SET_MAX_WANTED_LEVEL, 0);
             Game.Player.WantedLevel = 0;
             Log.Write("AutoTest: starting (your empire is copied aside and comes back at the end)");
-            DevTools.Notify((full ? "Full Test running, about 8 minutes." : "Auto-Test running, about 5 minutes.") + " Hands off. Choose it again to stop.");
+            DevTools.Notify((full ? "Full Test running, about 12 minutes." : "Auto-Test running, about 5 minutes.") + " Hands off. Choose it again to stop.");
             Go(Step.FreeRoam);
         }
 
         /// <summary>Every tick: no switching characters by accident while a test runs, which would cut it short.</summary>
         public void HoldControls()
         {
-            if (!Running) return;
+            if (!Running || _expectPause) return;
+            HoldOfficeButtons();
             foreach (Control c in new[] { Control.CharacterWheel, Control.SelectCharacterMichael, Control.SelectCharacterFranklin, Control.SelectCharacterTrevor, Control.SelectCharacterMultiplayer })
                 Function.Call(Hash.DISABLE_CONTROL_ACTION, 0, (int)c, true);
         }
@@ -109,7 +120,7 @@ namespace FrontsAndRivals.Dev
         /// <summary>A mission or other pause: stop and put everything back.</summary>
         public void Cancel(string why)
         {
-            if (!Running) return;
+            if (!Running || (_expectPause && why.StartsWith("gate ") && why != "gate Online")) return;
             Result(false, "Cancelled: " + why);
             Finish();
         }
@@ -216,16 +227,22 @@ namespace FrontsAndRivals.Dev
                     {
                         Picture("a rival front");
                         Result(soldiers.Count >= 2, "Taking a front: " + soldiers.Count + " soldiers guard the " + _target.ShortName);
-                        foreach (Ped p in soldiers) p.Kill();
+                        NewFight();
                         Go(Step.WaitTaken);
                     }
                     return;
                 }
                 case Step.WaitTaken:
                 {
-                    foreach (Ped p in CrewPeds(Door(_target), 90f, null)) p.Kill(); // late arrivals and backup
-                    if (e.PlayerOwns(_target.Id)) { Result(true, "Taking a front: clearing it makes it yours"); Go(Step.CheckAfterTake); return; }
-                    if (Waited > 25000) { Result(false, "Taking a front: still " + e.OwnerOf(_target.Id) + "'s 25 s after clearing it"); Go(Step.Staff); }
+                    Shoot(CrewPeds(Door(_target), 90f, null), Waited > 15000); // late arrivals and backup too
+                    if (e.PlayerOwns(_target.Id))
+                    {
+                        Result(true, "Taking a front: clearing it makes it yours");
+                        Result(_mine > 0, "Taking a front: " + _mine + " of them fell to your own shots");
+                        Go(Step.CheckAfterTake);
+                        return;
+                    }
+                    if (Waited > 30000) { Result(false, "Taking a front: still " + e.OwnerOf(_target.Id) + "'s 30 s after clearing it"); Go(Step.Staff); }
                     return;
                 }
                 case Step.CheckAfterTake:
@@ -268,6 +285,7 @@ namespace FrontsAndRivals.Dev
                     if (s.Attack != null) { Result(false, "Live defense: another attack was already under way"); Go(Step.GoAway); return; }
                     ReadyCrews(s);
                     _sawAttack = _sawLive = false;
+                    NewFight();
                     _h.Director.RequestForcedAttack();
                     Go(Step.WaitLiveEnd);
                     return;
@@ -278,11 +296,12 @@ namespace FrontsAndRivals.Dev
                     if (s.Attack != null && s.Attack.Phase == AttackPhase.Live) { if (!_sawLive) Picture("a live defense"); _sawLive = true; }
                     if (!_sawAttack && Waited > 15000) { Result(false, "Live defense: the forced attack never started (no crew could attack)"); Go(Step.GoAway); return; }
                     if (s.Attack != null && s.Attack.Phase == AttackPhase.Window && s.Attack.Front != _target.Id) s.Attack.Front = _target.Id; // the test front, where you are
-                    if (s.Attack != null && s.Attack.Phase == AttackPhase.Live)
-                        foreach (Ped p in CrewPeds(Door(_target), 200f, s.Attack.Crew)) if (Waited > 15000) p.Kill(); // let them arrive, then end it
+                    if (s.Attack != null && s.Attack.Phase == AttackPhase.Live && Waited > 15000)
+                        Shoot(CrewPeds(Door(_target), 200f, s.Attack.Crew), Waited > 75000); // let them arrive, then end it
                     if (_sawAttack && s.Attack == null)
                     {
                         Result(_sawLive && e.PlayerOwns(_target.Id), _sawLive ? "Live defense: a live fight at the " + _target.ShortName + ", fought off, still yours" : "Live defense: the attack never turned into a live fight");
+                        if (_sawLive) { Shoot(new List<Ped>(), false); Result(_mine > 0, "Live defense: " + _mine + " attackers fell to your own shots"); }
                         Go(Step.GoAway);
                         return;
                     }
@@ -305,6 +324,7 @@ namespace FrontsAndRivals.Dev
                     if (me.Position.DistanceTo(Door(_target)) < Rules.Attacks.OnTheWayRange) { Result(false, "Attack while you're away: couldn't get far enough away to test it"); Go(Step.Raid); return; }
                     ReadyCrews(s);
                     _sawAttack = false;
+                    _timerSince = 0;
                     _h.Director.RequestForcedAttack();
                     Go(Step.WaitAwayEnd);
                     return;
@@ -313,7 +333,15 @@ namespace FrontsAndRivals.Dev
                 {
                     if (s.Attack != null) _sawAttack = true;
                     if (!_sawAttack && Waited > 15000) { Result(false, "Attack while you're away: the forced attack never started"); Go(Step.Raid); return; }
-                    if (s.Attack != null && s.Attack.Phase == AttackPhase.Window && s.Attack.WindowEnds > _h.Now()) s.Attack.WindowEnds = _h.Now(); // skip the hold timer
+                    if (s.Attack != null && s.Attack.Phase == AttackPhase.Window && s.Attack.WindowEnds > _h.Now())
+                    {
+                        if (_timerSince == 0) { _timerSince = Game.GameTime; return; }
+                        if (Game.GameTime - _timerSince < 3000) return; // time to see the timer
+                        string timer = _h.Director.HoldText;
+                        Result(timer != null && timer.Contains("~h~"), "Attack while you're away: the timer is at the top of the screen" + (timer == null ? ": missing" : ", with the place name in bold"));
+                        Picture("the attack timer");
+                        s.Attack.WindowEnds = _h.Now(); // skip the rest of it
+                    }
                     if (_sawAttack && s.Attack == null)
                     {
                         Result(true, "Attack while you're away: settled off-screen (the " + _target.ShortName + " is " + (e.PlayerOwns(_target.Id) ? "still yours" : "lost") + ")");
@@ -383,11 +411,12 @@ namespace FrontsAndRivals.Dev
                 Undo();
                 Ped me = Game.Player.Character;
                 _h.Restore();
-                me.Position = _returnPos; me.Heading = _returnHeading;
+                bool same = Escorts.CharacterNow() == _returnCharacter;
+                if (same) { me.Position = _returnPos; me.Heading = _returnHeading; }
+                else Note("You're not " + Escorts.CharacterName(_returnCharacter) + " any more. Switch back yourself. Everyone's cash is back as it was.");
                 foreach (Action a in _atEnd) a();
                 _atEnd.Clear();
-                Game.Player.Money = _returnMoney;
-                me.Health = _returnHealth; me.Armor = _returnArmor;
+                if (same) { Game.Player.Money = _returnMoney; me.Health = _returnHealth; me.Armor = _returnArmor; }
                 Function.Call(Hash.SET_CLOCK_DATE, _returnDay, _returnMonth, _returnYear); // the test's midnight never counts as a real one
                 Function.Call(Hash.SET_CLOCK_TIME, _returnHour, _returnMinute, 0);
                 me.IsInvincible = false;

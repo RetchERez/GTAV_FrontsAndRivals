@@ -17,6 +17,7 @@ Your crew's wardrobe & rides:
 Rivals:
 
 - Rival Colours under Office > Settings: pick a colour for each rival crew, and their clothes, cars, map icons, turf and names all change on the spot; each crew is offered the colours its uniform comes in, and two crews can never end up with the same one
+- Dev tools: the Full Test now also opens the Office with the controller, the phone and your key, hires, raids and changes the language from the Office, starts a mission, and switches character and back
 - Place names are bold everywhere the game allows it: the Office's lists, posts and descriptions and the attack timer, not just the messages
 - The game's own car wash icon stays hidden at the Hands On Car Wash; it used to come back next to yours now and then
 - Car washes, bars and stores get solid map icons, so you can see at a glance which crew owns them; the old ones were black with only a thin line of colour

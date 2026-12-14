@@ -33,6 +33,9 @@ namespace FrontsAndRivals.UI
             _shots.Clear();
         }
 
+        /// <summary>Messages not shown yet.</summary>
+        public int Waiting { get { return _queue.Count; } }
+
         public const int LogSize = 25;
         private readonly System.Collections.Generic.List<FrontsAndRivals.Data.MessageEntry> _fallback = new System.Collections.Generic.List<FrontsAndRivals.Data.MessageEntry>();
 

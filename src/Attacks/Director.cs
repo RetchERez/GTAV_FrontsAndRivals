@@ -194,9 +194,13 @@ namespace FrontsAndRivals.Attacks
 
         // ---------------------------------------------------------------- the hold timer (top-centre banner while you race there)
 
+        /// <summary>What the timer says this frame, null when it isn't up.</summary>
+        public string HoldText { get; private set; }
+
         /// <summary>Every frame with the gate open: "CAR WASH HOLDS 3:42" while your people hold and you're not there yet.</summary>
         public void DrawHold()
         {
+            HoldText = null;
             Empire e = _empire();
             AttackState a = e != null ? e.State.Attack : null;
             if (a == null || a.Phase != AttackPhase.Window || _live.Active) return;
@@ -205,7 +209,8 @@ namespace FrontsAndRivals.Attacks
             string title = Lang.T("attack.hold.title", "front", front != null ? front.ShortName : Lang.T("attack.hold.frontFallback")).ToUpperInvariant();
             if (front != null) title = title.Replace(front.ShortName.ToUpperInvariant(), Paint.Of(Paint.OwnerOf != null ? Paint.OwnerOf(front.Id) : null, Paint.Place(front.ShortName.ToUpperInvariant())));
             string info = (left / 60000) + ":" + ((left / 1000) % 60).ToString("00");
-            UI.FightHud.Draw(title + " " + info); // top centre, like a mission timer
+            HoldText = title + " " + info;
+            UI.FightHud.Draw(HoldText); // top centre, like a mission timer
         }
 
         // ---------------------------------------------------------------- live defense

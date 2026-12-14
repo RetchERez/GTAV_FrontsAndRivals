@@ -22,6 +22,15 @@ namespace FrontsAndRivals.Dev
 
         private static int _ours;
 
+        /// <summary>The game is the window in front.</summary>
+        public static bool InFront()
+        {
+            uint process;
+            GetWindowThreadProcessId(GetForegroundWindow(), out process);
+            if (_ours == 0) using (Process me = Process.GetCurrentProcess()) _ours = me.Id;
+            return process == (uint)_ours;
+        }
+
         /// <summary>Takes the picture now and writes the file in the background. "ok", "black" (full screen hides the
         /// picture from Windows), or "not in front".</summary>
         public static string Take(string path)

@@ -237,12 +237,16 @@ namespace FrontsAndRivals.Dev
                 return true;
             });
 
+            AddOfficeYourWay();
+            AddOfficeChoices();
             AddMessages();
             AddGuards();
             AddPerks();
             AddOutfits();
             AddPeople();
+            AddMission();
             AddRivals();
+            AddSwitch();
 
             Add("Reading the save back", 10, null, () =>
             {
@@ -517,22 +521,50 @@ namespace FrontsAndRivals.Dev
         private void PictureOf(Ped who, string name)
         {
             if (!_full) return;
-            if (who == null || !who.Exists()) { Picture(name); return; }
-            EndShot();
-            // From the front, or from the first side nothing stands in the way of.
-            Vector3 head = who.Position + new Vector3(0f, 0f, 0.4f), from = head + who.ForwardVector * 3.2f;
-            foreach (int turn in new[] { 0, 45, -45, 90, -90, 135, -135, 180 })
+            PictureOf(who != null ? new List<Ped> { who } : new List<Ped>(), name);
+        }
+
+        /// <summary>One of these people, whoever there's a clear view of.</summary>
+        private void PictureOf(List<Ped> people, string name)
+        {
+            if (!_full) return;
+            Ped who = null;
+            Vector3 from = Vector3.Zero;
+            foreach (Ped p in people.Where(x => x != null && x.Exists()).OrderBy(x => x.Position.DistanceTo(Game.Player.Character.Position)))
             {
-                double a = turn * Math.PI / 180.0;
-                Vector3 f = who.ForwardVector, dir = new Vector3((float)(f.X * Math.Cos(a) - f.Y * Math.Sin(a)), (float)(f.X * Math.Sin(a) + f.Y * Math.Cos(a)), 0f);
-                if (GTA.World.Raycast(head, head + dir * 3.6f, IntersectFlags.Map | IntersectFlags.Objects | IntersectFlags.Vehicles, who).DidHit) continue;
-                from = head + dir * 3.2f;
-                break;
+                Vector3 at;
+                bool clear = ClearView(p, out at);
+                if (who == null || clear) { who = p; from = at; }
+                if (clear) break;
             }
+            if (who == null) { Picture(name); return; }
+            EndShot();
             _shot = GTA.World.CreateCamera(from, Vector3.Zero, 45f);
             if (_shot != null) { _shot.PointAt(who); GTA.World.RenderingCamera = _shot; }
             _shotAt = Game.GameTime + 1000;
             _nextPicture = name;
+        }
+
+        /// <summary>Where a camera sees this person with nothing in between, and never from under the ground.</summary>
+        private static bool ClearView(Ped who, out Vector3 from)
+        {
+            const IntersectFlags Solid = IntersectFlags.Map | IntersectFlags.Objects | IntersectFlags.Vehicles;
+            // From the front, or from the first side nothing stands in the way of.
+            Vector3 head = who.Position + new Vector3(0f, 0f, 0.4f);
+            from = head + who.ForwardVector * 3.2f;
+            foreach (int turn in new[] { 0, 45, -45, 90, -90, 135, -135, 180 })
+            {
+                double a = turn * Math.PI / 180.0;
+                Vector3 f = who.ForwardVector, dir = new Vector3((float)(f.X * Math.Cos(a) - f.Y * Math.Sin(a)), (float)(f.X * Math.Sin(a) + f.Y * Math.Cos(a)), 0f);
+                Vector3 spot = head + dir * 3.2f;
+                var under = new OutputArgument();
+                if (Function.Call<bool>(Hash.GET_GROUND_Z_FOR_3D_COORD, spot.X, spot.Y, spot.Z + 2f, under, false, false)) spot.Z = Math.Max(spot.Z, under.GetResult<float>() + 0.8f);
+                // Both ways: a wall seen from behind doesn't stop a ray.
+                if (GTA.World.Raycast(head, spot + dir * 0.4f, Solid, who).DidHit || GTA.World.Raycast(spot, head, Solid, who).DidHit) continue;
+                from = spot;
+                return true;
+            }
+            return false;
         }
 
         private void EndShot()
@@ -852,7 +884,7 @@ namespace FrontsAndRivals.Dev
                     string map = _h.Blips.ColourTrouble(_h.Empire(), crew.Id, blip);
                     Result(map == null, crew.Name + ": " + (map ?? "every front icon and turf block on the map is " + want));
                     Result(crew.Tagged.StartsWith(CrewColors.Get(want).Text), crew.Name + ": their name is written in " + want);
-                    PictureOf(people.Count > 0 ? people[0].Key : null, crew.Name + " in " + want);
+                    PictureOf(people.Select(p => p.Key).ToList(), crew.Name + " in " + want);
                     return true;
                 });
                 Add(crew.Name + "'s car", 20, () =>
@@ -907,13 +939,7 @@ namespace FrontsAndRivals.Dev
             if (_pictureTrouble != null) yield return "NOTE " + _pictureTrouble;
             yield return _pictures + " pictures in " + PictureFolder;
             yield return "";
-            yield return "Still to check yourself:";
-            yield return "  1. Call The Office from the phone, and open it with your key or RB + D-pad Left";
-            yield return "  2. Buy a front that's for sale at its door";
-            yield return "  3. In the Office, hire someone, send a crew on a raid and change the language";
-            yield return "  4. Start a story mission: the mod's people and messages stay away until it's over";
-            yield return "  5. Switch character: your bodyguards stay with the one who called them";
-            yield return "  6. Take a front with your own guns, and defend one";
+            yield return "What only you can tell: whether the pictures look right, and whether the fights are fun.";
         }
     }
 }

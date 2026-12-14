@@ -30,6 +30,9 @@ namespace FrontsAndRivals.UI
         /// <summary>After a language change: the contact's name in the new language.</summary>
         public void Rename() { _office.Name = Lang.T("ui.phone.office"); }
 
+        /// <summary>Full Test: what choosing the contact does.</summary>
+        public void Call() { _office.Call(); }
+
         /// <summary>Call every tick.</summary>
         public void Update() { _phone.Update(); }
     }
@@ -48,6 +51,12 @@ namespace FrontsAndRivals.UI
         public static void Rename(object contact)
         {
             ((PhoneContact)contact).Rename();
+        }
+
+        [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+        public static void Call(object contact)
+        {
+            ((PhoneContact)contact).Call();
         }
 
         [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
