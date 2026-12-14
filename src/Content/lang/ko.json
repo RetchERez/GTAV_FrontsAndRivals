@@ -205,7 +205,7 @@
   "office.crew.waypoint.title": "그쪽 거점에 웨이포인트",
   "office.crewCall.already": "조직원들이 이미 오고 있어요.",
   "office.crewCall.busyStreets": "지금은 주변이 너무 시끄러워요. 잠시 후에 다시 해 보세요.",
-  "office.crewCall.desc": "경비원 최대 {n}명이 당신이 있는 곳으로 차를 몰고 와서 몇 분 동안 함께 싸운 뒤 돌아가요. 대기 인원이 먼저 와요. 하루에 한 번.",
+  "office.crewCall.desc": "경비원 최대 {n}명이 당신이 있는 곳으로 차를 몰고 와서 몇 분 동안 함께 싸운 뒤 돌아가요. 대기 인원이 먼저 와요. 하루에 한 번. 칼만 있는 경비원은 권총을 빌려 와요.",
   "office.crewCall.dismiss.badge": "출동 중",
   "office.crewCall.dismiss.desc": "호출한 경비원들을 돌려보내요. 아직 도착하지 않았다면 오늘 다시 부를 수 있어요.",
   "office.crewCall.dismiss.done": "조직원들이 돌아가고 있어요.",

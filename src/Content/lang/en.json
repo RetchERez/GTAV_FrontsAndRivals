@@ -210,7 +210,7 @@
   "office.crew.waypoint.title": "Set Waypoint to Their Front",
   "office.crewCall.already": "Your crew is already on the way.",
   "office.crewCall.busyStreets": "There's too much going on around you right now. Try again in a moment.",
-  "office.crewCall.desc": "Up to {n} of your guards drive over to wherever you are, fight at your side for a few minutes, then head home. Reserve guards come first. Once a day.",
+  "office.crewCall.desc": "Up to {n} of your guards drive over to wherever you are, fight at your side for a few minutes, then head home. Reserve guards come first. Once a day. Anyone who only has a knife borrows a pistol.",
   "office.crewCall.dismiss.badge": "Out",
   "office.crewCall.dismiss.desc": "Sends your called-in guards home. If they haven't reached you yet, you can still call them again today.",
   "office.crewCall.dismiss.done": "Your crew is heading home.",

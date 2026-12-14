@@ -210,7 +210,7 @@
   "office.crew.waypoint.title": "Destinazione alla loro copertura",
   "office.crewCall.already": "La tua banda è già per strada.",
   "office.crewCall.busyStreets": "Sta succedendo troppo intorno a te in questo momento. Riprova tra poco.",
-  "office.crewCall.desc": "Fino a {n} delle tue guardie arrivano in macchina ovunque tu sia, combattono al tuo fianco per qualche minuto e poi tornano a casa. Prima vengono le guardie in riserva. Una volta al giorno.",
+  "office.crewCall.desc": "Fino a {n} delle tue guardie arrivano in macchina ovunque tu sia, combattono al tuo fianco per qualche minuto e poi tornano a casa. Prima vengono le guardie in riserva. Una volta al giorno. Chi ha solo un coltello prende in prestito una pistola.",
   "office.crewCall.dismiss.badge": "Fuori",
   "office.crewCall.dismiss.desc": "Rimanda a casa le guardie che hai chiamato. Se non ti hanno ancora raggiunto, oggi puoi chiamarle di nuovo.",
   "office.crewCall.dismiss.done": "La tua banda sta tornando a casa.",

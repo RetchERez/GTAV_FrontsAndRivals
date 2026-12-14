@@ -210,7 +210,7 @@
   "office.crew.waypoint.title": "Wegpunkt zu ihrer Front",
   "office.crewCall.already": "Deine Crew ist schon unterwegs.",
   "office.crewCall.busyStreets": "Um dich herum ist gerade zu viel los. Versuch es gleich noch mal.",
-  "office.crewCall.desc": "Bis zu {n} deiner Wachen fahren zu dir, wo auch immer du bist, kämpfen ein paar Minuten an deiner Seite und fahren dann wieder heim. Wachen aus der Reserve kommen zuerst. Einmal pro Tag.",
+  "office.crewCall.desc": "Bis zu {n} deiner Wachen fahren zu dir, wo auch immer du bist, kämpfen ein paar Minuten an deiner Seite und fahren dann wieder heim. Wachen aus der Reserve kommen zuerst. Einmal pro Tag. Wer nur ein Messer hat, leiht sich eine Pistole.",
   "office.crewCall.dismiss.badge": "Unterwegs",
   "office.crewCall.dismiss.desc": "Schickt deine gerufenen Wachen nach Hause. Haben sie dich noch nicht erreicht, kannst du sie heute noch einmal rufen.",
   "office.crewCall.dismiss.done": "Deine Crew fährt nach Hause.",

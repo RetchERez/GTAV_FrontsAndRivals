@@ -205,7 +205,7 @@
   "office.crew.waypoint.title": "導航到他們的據點",
   "office.crewCall.already": "你的人已經在路上了。",
   "office.crewCall.busyStreets": "你周圍現在太亂了，等一會兒再試。",
-  "office.crewCall.desc": "最多{n}名守衛會開車趕到你所在的地方，在你身邊打幾分鐘，然後回家。後備守衛優先出動。每天一次。",
+  "office.crewCall.desc": "最多{n}名守衛會開車趕到你所在的地方，在你身邊打幾分鐘，然後回家。後備守衛優先出動。每天一次。只有刀的人會借一把手槍。",
   "office.crewCall.dismiss.badge": "出動中",
   "office.crewCall.dismiss.desc": "讓叫來的守衛回家。如果他們還沒趕到你身邊，今天還可以再叫一次。",
   "office.crewCall.dismiss.done": "你的人正在回家。",

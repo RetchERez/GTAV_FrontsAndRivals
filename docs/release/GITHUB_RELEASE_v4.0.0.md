@@ -11,6 +11,7 @@ More styles and matching rides for your crew, distinct fighting styles for every
 - With Dress by Rank or Dress for the Front on, promotions and transfers re-dress spawned guards and bodyguards on the spot
 - Women's outfits now wear chains too, and beanies and caps come in all 19 crew colours
 - Hangout cars and Call in the Crew rides match the styles your crew is wearing, with 4-seat vehicles guaranteed when calling in backup
+- Guards you call in who only own a knife borrow a pistol for the call
 
 ## Rival crews
 

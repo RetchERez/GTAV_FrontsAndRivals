@@ -105,6 +105,7 @@ static class FrontTests
         T.True("Cash to one character, or to whoever plays", Economy.CashShares(500, "michael", "franklin")["michael"] == 500 && Economy.CashShares(500, "playing", "franklin")["franklin"] == 500);
         T.True("A bad IncomeGoesTo reads as playing", Economy.IncomeMode("bob") == "playing" && Economy.IncomeMode(" Split ") == "split");
         T.True("Call in the Crew: once a day, needs a front and someone free", EscortRules.CallBlocked(3, 3, 5, 2) == "usedToday" && EscortRules.CallBlocked(3, 2, 0, 2) == "noFronts" && EscortRules.CallBlocked(3, 2, 5, 0) == "nobody" && EscortRules.CallBlocked(3, 2, 5, 2) == null);
+        T.True("...with a pistol if a knife is all they own, else their own gun", EscortRules.CallWeapon(0) == 1 && EscortRules.CallWeapon(1) == 1 && EscortRules.CallWeapon(4) == 4);
         T.True("...they set off out of sight, where the way by road is shortest", EscortRules.BestStart(new[] { 100f, 100f, 100f, 40f }, new[] { 900f, 150f, 110f, 45f }, new[] { false, false, true, false }, 70f, 180f) == 1
             && EscortRules.BestStart(new[] { 100f, 100f }, new[] { 100000f, 300f }, new[] { false, false }, 70f, 180f) == 1 && EscortRules.BestStart(new[] { 100f }, new[] { 110f }, new[] { true }, 70f, 180f) == -1);
         T.True("...and a car held up or late is brought closer, one near you isn't", EscortRules.ShouldCatchUp(12000, 12000, 5000, 120f) && EscortRules.ShouldCatchUp(20000, 20000, 0, 120f) && !EscortRules.ShouldCatchUp(12000, 12000, 0, 120f)

@@ -210,7 +210,7 @@
   "office.crew.waypoint.title": "Marcar su negocio",
   "office.crewCall.already": "Tu banda ya va en camino.",
   "office.crewCall.busyStreets": "Hay demasiado movimiento a tu alrededor ahorita. Inténtalo de nuevo en un momento.",
-  "office.crewCall.desc": "Hasta {n} de tus guardias manejan hasta donde estés, pelean a tu lado unos minutos y luego regresan a casa. Primero van los guardias de la reserva. Una vez al día.",
+  "office.crewCall.desc": "Hasta {n} de tus guardias manejan hasta donde estés, pelean a tu lado unos minutos y luego regresan a casa. Primero van los guardias de la reserva. Una vez al día. Quien solo tenga un cuchillo toma prestada una pistola.",
   "office.crewCall.dismiss.badge": "Afuera",
   "office.crewCall.dismiss.desc": "Manda a casa a los guardias que llamaste. Si todavía no llegan contigo, hoy los puedes volver a llamar.",
   "office.crewCall.dismiss.done": "Tu banda ya va de regreso a casa.",

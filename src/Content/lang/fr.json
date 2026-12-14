@@ -210,7 +210,7 @@
   "office.crew.waypoint.title": "Point de passage vers leur façade",
   "office.crewCall.already": "Ton gang est déjà en route.",
   "office.crewCall.busyStreets": "Il se passe trop de choses autour de toi en ce moment. Réessaie dans un instant.",
-  "office.crewCall.desc": "Jusqu'à {n} de tes gardes viennent en voiture là où tu es, se battent à tes côtés pendant quelques minutes, puis rentrent. Les gardes en réserve passent en premier. Une fois par jour.",
+  "office.crewCall.desc": "Jusqu'à {n} de tes gardes viennent en voiture là où tu es, se battent à tes côtés pendant quelques minutes, puis rentrent. Les gardes en réserve passent en premier. Une fois par jour. Ceux qui n'ont qu'un couteau empruntent un pistolet.",
   "office.crewCall.dismiss.badge": "Dehors",
   "office.crewCall.dismiss.desc": "Renvoie chez eux les gardes que tu as appelés. S'ils ne t'ont pas encore rejoint, tu peux les rappeler aujourd'hui.",
   "office.crewCall.dismiss.done": "Ton gang rentre à la maison.",

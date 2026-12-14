@@ -178,7 +178,7 @@ namespace FrontsAndRivals.Spawn
                 int gear = Gear(g), had;
                 if (!_gear.TryGetValue(p, out had) || had == gear) continue;
                 _gear[p] = gear;
-                if (gear / 2 != had / 2) { p.Weapons.RemoveAll(); p.Weapons.Give(Streamer.WeaponFor(g.Weapon), 500, true, true); }
+                if (gear / 2 != had / 2) { p.Weapons.RemoveAll(); p.Weapons.Give(Streamer.WeaponFor(EscortRules.CallWeapon(g.Weapon)), 500, true, true); }
                 if (g.Vest && had % 2 == 0) p.Armor = DefenseRating.VestArmor;
             }
         }
@@ -259,7 +259,7 @@ namespace FrontsAndRivals.Spawn
                 ped.RelationshipGroup = Factions.Guards; // before Track
                 _registry.Track(ped);
                 ped.SetIntoVehicle(_vehicle, i == 0 ? VehicleSeat.Driver : (VehicleSeat)(i - 1));
-                ped.Weapons.Give(Streamer.WeaponFor(g.Weapon), 500, true, true);
+                ped.Weapons.Give(Streamer.WeaponFor(EscortRules.CallWeapon(g.Weapon)), 500, true, true);
                 ped.Accuracy = Math.Min(100, Stats.Accuracy(g.Shooting) + EscortRules.AimBonus(Escorts.CharacterNow()));
                 ped.MaxHealth = Stats.Health(g.Strength);
                 ped.Health = ped.MaxHealth;

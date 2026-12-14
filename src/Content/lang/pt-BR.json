@@ -210,7 +210,7 @@
   "office.crew.waypoint.title": "Marcar a fachada deles",
   "office.crewCall.already": "Sua gangue já está a caminho.",
   "office.crewCall.busyStreets": "Tem coisa demais acontecendo ao seu redor agora. Tente de novo daqui a pouco.",
-  "office.crewCall.desc": "Até {n} dos seus guardas dirigem até onde você estiver, lutam ao seu lado por alguns minutos e depois voltam pra casa. Os guardas da reserva vêm primeiro. Uma vez por dia.",
+  "office.crewCall.desc": "Até {n} dos seus guardas dirigem até onde você estiver, lutam ao seu lado por alguns minutos e depois voltam pra casa. Os guardas da reserva vêm primeiro. Uma vez por dia. Quem só tem uma faca pega uma pistola emprestada.",
   "office.crewCall.dismiss.badge": "Fora",
   "office.crewCall.dismiss.desc": "Manda pra casa os guardas que você chamou. Se eles ainda não chegaram até você, dá pra chamar de novo hoje.",
   "office.crewCall.dismiss.done": "Sua gangue está voltando pra casa.",

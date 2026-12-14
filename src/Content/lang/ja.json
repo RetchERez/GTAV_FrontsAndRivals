@@ -205,7 +205,7 @@
   "office.crew.waypoint.title": "連中のフロントにウェイポイント",
   "office.crewCall.already": "クルーはもう向かっている。",
   "office.crewCall.busyStreets": "今は周りが騒がしすぎる。少ししてからもう一度試そう。",
-  "office.crewCall.desc": "最大{n}人のガードがどこにいても車で駆けつけ、数分間一緒に戦ってから帰っていく。控えのガードが先に来る。1日1回。",
+  "office.crewCall.desc": "最大{n}人のガードがどこにいても車で駆けつけ、数分間一緒に戦ってから帰っていく。控えのガードが先に来る。1日1回。ナイフしか持っていない者はピストルを借りてくる。",
   "office.crewCall.dismiss.badge": "出動中",
   "office.crewCall.dismiss.desc": "呼び出したガードを帰らせる。まだ到着していなければ、今日のうちにもう一度呼べる。",
   "office.crewCall.dismiss.done": "クルーは帰っていく。",

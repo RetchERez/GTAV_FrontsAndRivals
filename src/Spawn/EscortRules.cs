@@ -45,6 +45,11 @@ namespace FrontsAndRivals.Spawn
         /// <summary>Call in the Crew: up to three of your guards drive to you once a day and fight at your side for three
         /// minutes, then head home. Reserve guards come first, then guards posted at fronts away from you.</summary>
         public const int CallSize = 3;
+
+        /// <summary>What a called-in guard brings: their own gun, or a borrowed pistol if a knife is all they have (it's only
+        /// for the call; what they own doesn't change).</summary>
+        public static int CallWeapon(int owned) { return System.Math.Max(owned, (int)FrontsAndRivals.Rules.Weapon.Pistol); }
+
         public const int CallStayMs = 180000;
 
         // The drive to you: long enough to see them pull up, never a long wait. A car held up out of sight is moved closer.

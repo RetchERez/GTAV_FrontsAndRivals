@@ -220,7 +220,7 @@
   "office.crew.waypoint.title": "Znacznik na ich lokal",
   "office.crewCall.already": "Twoja ekipa już jedzie.",
   "office.crewCall.busyStreets": "Za dużo się teraz wokół ciebie dzieje. Spróbuj za chwilę.",
-  "office.crewCall.desc": "Do {n} twoich strażników przyjeżdża tam, gdzie jesteś, walczy u twojego boku przez kilka minut, a potem wraca do domu. Najpierw jadą strażnicy z rezerwy. Raz dziennie.",
+  "office.crewCall.desc": "Do {n} twoich strażników przyjeżdża tam, gdzie jesteś, walczy u twojego boku przez kilka minut, a potem wraca do domu. Najpierw jadą strażnicy z rezerwy. Raz dziennie. Kto ma tylko nóż, pożycza pistolet.",
   "office.crewCall.dismiss.badge": "W akcji",
   "office.crewCall.dismiss.desc": "Odsyła wezwanych strażników do domu. Jeśli jeszcze do ciebie nie dotarli, możesz ich dziś wezwać ponownie.",
   "office.crewCall.dismiss.done": "Twoja ekipa wraca do domu.",

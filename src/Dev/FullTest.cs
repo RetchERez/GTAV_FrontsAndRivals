@@ -694,7 +694,16 @@ namespace FrontsAndRivals.Dev
                     return false;
                 }
                 if (_mark == 2 && Game.GameTime - called < 8000) return false; // time to see them walk up to you
-                if (_mark == 2) { InUniform(WithYou(), "Call in the Crew"); PictureOf(WithYou().FirstOrDefault(), "the crew you called in"); _h.CrewCall.Dismiss(); _mark = 3; return false; }
+                if (_mark == 2)
+                {
+                    List<Ped> crew = WithYou();
+                    int guns = crew.Count(p => new[] { 1, 2, 3, 4 }.Any(w => p.Weapons.HasWeapon(Streamer.WeaponFor(w))));
+                    Result(crew.Count > 0 && guns == crew.Count, "Call in the Crew: " + guns + " of " + crew.Count + " brought a gun");
+                    InUniform(crew, "Call in the Crew"); PictureOf(crew.FirstOrDefault(), "the crew you called in");
+                    _h.CrewCall.Dismiss();
+                    _mark = 3;
+                    return false;
+                }
                 if (_h.CrewCall.Busy) return false;
                 Result(true, "Call in the Crew: sent home, they leave");
                 return true;

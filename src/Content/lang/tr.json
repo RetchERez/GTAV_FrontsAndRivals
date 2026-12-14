@@ -205,7 +205,7 @@
   "office.crew.waypoint.title": "İşletmelerini İşaretle",
   "office.crewCall.already": "Çeten zaten yolda.",
   "office.crewCall.busyStreets": "Şu an etrafında çok fazla şey oluyor. Biraz sonra tekrar dene.",
-  "office.crewCall.desc": "Korumalarından en fazla {n} kişi nerede olursan ol arabayla yanına gelir, birkaç dakika seninle birlikte çatışır, sonra eve döner. Önce yedekteki korumalar gelir. Günde bir kez.",
+  "office.crewCall.desc": "Korumalarından en fazla {n} kişi nerede olursan ol arabayla yanına gelir, birkaç dakika seninle birlikte çatışır, sonra eve döner. Önce yedekteki korumalar gelir. Günde bir kez. Sadece bıçağı olanlar ödünç bir tabanca alır.",
   "office.crewCall.dismiss.badge": "Dışarıda",
   "office.crewCall.dismiss.desc": "Çağırdığın korumaları eve yollar. Henüz yanına varmadılarsa bugün onları yeniden çağırabilirsin.",
   "office.crewCall.dismiss.done": "Çeten eve dönüyor.",
