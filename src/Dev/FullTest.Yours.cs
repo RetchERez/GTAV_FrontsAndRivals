@@ -362,6 +362,137 @@ namespace FrontsAndRivals.Dev
             });
         }
 
+        // ---------------------------------------------------------------- people who get stuck
+
+        /// <summary>Attackers who can't get to the front never hold up the fight, and bodyguards always find their way back.</summary>
+        private void AddStuck()
+        {
+            FrontDef wash = _h.Content.Front("carwash_handson");
+            FrontDef site = null;
+            bool asked = false, closer = false;
+            int came = 0;
+            Add("Attackers who get stuck", 200, () =>
+            {
+                Empire e = _h.Empire();
+                EmpireState s = e.State;
+                asked = closer = false; came = 0;
+                // A front of yours where a fight can go live: none does right by a mission's start.
+                site = _h.Content.Fronts.Where(f => e.PlayerOwns(f.Id) && f.IsScouted && !MissionStarts.Near(Door(f))).OrderBy(f => Door(f).DistanceTo(Door(wash))).First();
+                StandAt(site, 10f);
+                ReadyCrews(s);
+                _undo.Add(() =>
+                {
+                    EmpireState now = _h.Empire().State;
+                    if (now.Attack != null) StandAt(site, 10f);
+                    foreach (CrewState c in now.Crews) c.QuietUntilDay = now.Day + 30; // no more attacks in the other checks
+                });
+            }, () =>
+            {
+                Empire e = _h.Empire();
+                EmpireState s = e.State;
+                if (!asked) { if (InStage < 3000) return false; asked = true; _h.Director.RequestForcedAttack(); return false; }
+                AttackState a = s.Attack;
+                if (a == null)
+                {
+                    if (_mark == 0) return false; // not planned yet
+                    Result(_mark == 2 && e.PlayerOwns(site.Id), _mark == 2 ? "Attackers who get stuck: they gave up after a while and the front is " + (e.PlayerOwns(site.Id) ? "still yours" : "lost") : "Attackers who get stuck: the fight was over before they could be held up");
+                    return true;
+                }
+                if (a.Phase == AttackPhase.Window) { a.Front = site.Id; a.Squad = Math.Max(a.Squad, 3); _mark = 1; return false; }
+                Vector3 door = Door(site);
+                List<Ped> them = CrewPeds(door, 700f, a.Crew);
+                if (them.Count == 0) return false;
+                came = Math.Max(came, them.Count);
+                if (_mark == 1)
+                {
+                    // Their car can't move: it has to carry on from closer by.
+                    foreach (Ped p in them)
+                    {
+                        float far = p.Position.DistanceTo(door);
+                        if (p.IsInVehicle()) p.CurrentVehicle.IsPositionFrozen = far > 200f;
+                        if (far < 150f) closer = true;
+                    }
+                    if (!closer) return false;
+                    Result(true, "Attackers who get stuck: a car that couldn't move carried on near the front, " + came + " attackers");
+                    _mark = 2;
+                    return false;
+                }
+                // Now none of them can get there at all.
+                Vector3 nowhere = GTA.World.GetNextPositionOnStreet(door + new Vector3(220f, 0f, 0f), true);
+                int i = 0;
+                foreach (Ped p in them)
+                {
+                    i++;
+                    if (p.Position.DistanceTo(door) > 170f && !p.IsInVehicle()) continue;
+                    p.IsPositionFrozen = false;
+                    p.Position = nowhere + new Vector3(i * 1.5f, 0f, 0f);
+                    p.IsPositionFrozen = true;
+                }
+                return false;
+            });
+
+            if (!_h.Config.Bodyguards) return;
+            var crowd = new List<Ped>();
+            int since = 0;
+            Add("Bodyguards who get lost", 120, () =>
+            {
+                Empire e = _h.Empire();
+                crowd.Clear();
+                StandAt(wash, 12f);
+                foreach (GuardState g in e.State.Guards) e.SetEscort(g, false);
+                foreach (GuardState g in e.FreeGuards().Take(2).ToList()) e.SetEscort(g, true, Escorts.CharacterNow());
+                if (e.EscortCount() != 2) throw new InvalidOperationException(e.EscortCount() + " of 2 bodyguards could be called");
+                _h.Changed();
+                _undo.Add(() =>
+                {
+                    foreach (Ped p in crowd) _h.Registry.Despawn(p);
+                    crowd.Clear();
+                    foreach (GuardState g in _h.Empire().State.Guards) _h.Empire().SetEscort(g, false);
+                });
+            }, () =>
+            {
+                List<Ped> with = WithYou();
+                switch (_mark)
+                {
+                    case 0:
+                        if (with.Count < 2 || InStage < 4000) return false;
+                        foreach (Ped p in with) p.Position = GTA.World.GetNextPositionOnStreet(p.Position + new Vector3(300f, 0f, 0f), true);
+                        since = Game.GameTime;
+                        _mark = 1;
+                        return false;
+                    case 1:
+                        if (Game.GameTime - since < 2000 || with.Count < 2) return false;
+                        Result(true, "Bodyguards who get lost: left 300 m behind, both were back in " + (Game.GameTime - since) / 1000 + " s");
+                        with[0].Delete(); // as if the game or another mod had removed them
+                        since = Game.GameTime;
+                        _mark = 2;
+                        return false;
+                    case 2:
+                        if (Game.GameTime - since < 2000 || with.Count < 2) return false;
+                        Result(true, "Bodyguards who get lost: one the game removed was back in " + (Game.GameTime - since) / 1000 + " s");
+                        // A full street: more of the mod's people about than bodyguards used to wait for.
+                        Model m = with[1].Model;
+                        for (int i = 0; i < 30 && _h.Registry.PedCount < 22; i++)
+                        {
+                            Ped p = GTA.World.CreatePed(m, Door(wash) + new Vector3(i % 6 * 1.5f - 4f, 6f + i / 6 * 1.5f, 0f));
+                            if (p == null) break;
+                            p.RelationshipGroup = Factions.Guards;
+                            _h.Registry.Track(p);
+                            p.Task.StandStill(-1);
+                            crowd.Add(p);
+                        }
+                        with[0].Delete();
+                        since = Game.GameTime;
+                        _mark = 3;
+                        return false;
+                    default:
+                        if (Game.GameTime - since < 2000 || with.Count < 2) return false;
+                        Result(true, "Bodyguards who get lost: on a full street (" + _h.Registry.PedCount + " people) the missing one was back in " + (Game.GameTime - since) / 1000 + " s");
+                        return true;
+                }
+            });
+        }
+
         // ---------------------------------------------------------------- another character
 
         private static Keys KeyFor(string character) { return character == "michael" ? Keys.F5 : character == "franklin" ? Keys.F6 : Keys.F7; }

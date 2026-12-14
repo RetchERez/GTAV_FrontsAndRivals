@@ -35,6 +35,11 @@ namespace FrontsAndRivals.Spawn
         private readonly Dictionary<int, int> _badModelUntil = new Dictionary<int, int>(); // guard id -> retry time
         private int _pendingFor;
         private int _requestedAt;
+        private int _waitingSince;   // somebody is missing and the streets are too full for them
+        private int _saidWaitingAt = -60000;
+
+        /// <summary>Is a live defense going on (Main supplies it)?</summary>
+        public Func<bool> LiveFight;
 
         public Escorts(Registry registry, Func<Empire> empire, Action<GuardState, Ped> onDown, Func<bool> stayWithCharacter)
         {
@@ -85,45 +90,18 @@ namespace FrontsAndRivals.Spawn
                 FrontsAndRivals.UI.OnScreen.Feed(Lang.Plural("spawn.escorts.sentBack", EscortRules.Slots(e.OwnedCount()) == 0 ? EscortRules.FirstAt : EscortRules.SecondAt, "guard", FrontsAndRivals.Data.Paint.Guard(back.ShortName)));
 
             // Bodyguards who were sent back, fired or hurt elsewhere leave.
+            bool moving = me.IsInVehicle() && me.CurrentVehicle.Speed > 2f;
             for (int i = _out.Count - 1; i >= 0; i--)
             {
                 Entry en = _out[i];
-                GuardState g = e.Guard(en.GuardId);
-                bool wanted = g != null && g.Escort && g.Status == GuardStatus.Active && WithMe(g, playing);
-                if (en.Ped == null || !en.Ped.Exists()) { _out.RemoveAt(i); continue; }
-                if (en.Ped.IsDead)
+                try { if (Keep(e, en, me, playing, moving)) continue; }
+                catch (Exception ex)
                 {
-                    if (en.Ped.AttachedBlip != null && en.Ped.AttachedBlip.Exists()) en.Ped.AttachedBlip.Delete();
-                    _bodies.Add(en.Ped);
-                    _out.RemoveAt(i);
-                    if (g != null && g.Status == GuardStatus.Active && _onDown != null) _onDown(g, en.Ped);
-                    continue;
+                    // One bad moment with one of them can't cost you your bodyguards for the session: that one comes back fresh.
+                    Log.Error("Escorts: guard " + en.GuardId, ex);
+                    try { Despawn(en.Ped); } catch (Exception ex2) { Log.Error("Escorts: despawn", ex2); }
                 }
-                if (!wanted) { Despawn(en.Ped); _out.RemoveAt(i); continue; }
-                // Ten seconds out of a fight: patched up and the vest topped up, like the player between missions.
-                if (en.Ped.IsInCombat) en.CalmSince = 0;
-                else if (en.CalmSince == 0) en.CalmSince = Game.GameTime;
-                else if (Game.GameTime - en.CalmSince > 10000 && g != null) Streamer.Restore(en.Ped, g);
-                // New crew colour, style or outfit setting, or a gun bought in the Office: changes on the spot, like posted guards.
-                string look = Wardrobe.PlayerLookKey(g);
-                if (g != null && en.Look != look && Wardrobe.Enabled)
-                {
-                    Wardrobe.Apply(en.Ped, Wardrobe.ForGuard(g));
-                    en.Look = look;
-                    if (en.Ped.AttachedBlip != null && en.Ped.AttachedBlip.Exists()) en.Ped.AttachedBlip.Color = (BlipColor)CrewColors.Get(Wardrobe.PlayerColour()).Blip;
-                }
-                if (g != null && en.Weapon != g.Weapon)
-                {
-                    en.Ped.Weapons.RemoveAll();
-                    en.Ped.Weapons.Give(Streamer.WeaponFor(g.Weapon), 500, true, true);
-                    en.Weapon = g.Weapon;
-                }
-                // Left far behind (a fast car, a flight): they catch up instead of running across the map.
-                if (!me.IsInVehicle() && en.Ped.Position.DistanceTo(me.Position) > EscortRules.LeftBehindRange)
-                {
-                    Despawn(en.Ped);
-                    _out.RemoveAt(i);
-                }
+                _out.Remove(en);
             }
             for (int i = _bodies.Count - 1; i >= 0; i--)
             {
@@ -140,9 +118,15 @@ namespace FrontsAndRivals.Spawn
                 if (_badModelUntil.TryGetValue(g.Id, out until) && Game.GameTime < until) continue;
                 if (g.Escort && g.Status == GuardStatus.Active && WithMe(g, playing) && Find(g.Id) == null) { next = g; break; }
             }
-            if (next == null) { CancelPending(); return; }
-            if (me.IsInVehicle() && me.CurrentVehicle.Speed > 2f) return;
-            if (!EscortRules.Fits(_registry.PedCount, Registry.MaxPeds)) return;
+            if (next == null) { CancelPending(); _waitingSince = 0; return; }
+            if (moving) return;
+            int now = Game.GameTime;
+            if (_waitingSince == 0) _waitingSince = now;
+            if (!EscortRules.Fits(_registry.PedCount, Registry.MaxPeds, now - _waitingSince, LiveFight != null && LiveFight()))
+            {
+                if (now - _saidWaitingAt > 30000) { _saidWaitingAt = now; Log.Write("Escorts: " + next.FullName + " is waiting for room, " + _registry.PedCount + " of the mod's people are out"); }
+                return;
+            }
 
             if (_pendingFor != next.Id)
             {
@@ -166,7 +150,53 @@ namespace FrontsAndRivals.Spawn
                 return;
             }
             try { Spawn(next, me); }
+            catch (Exception ex) { Log.Error("Escorts: " + next.FullName + " couldn't come, trying again in 10 s", ex); _badModelUntil[next.Id] = now + 10000; }
             finally { CancelPending(); }
+        }
+
+        /// <summary>Looks after one bodyguard who's out. False when they're gone (sent back, fallen, left behind): off the list.</summary>
+        private bool Keep(Empire e, Entry en, Ped me, string playing, bool moving)
+        {
+            GuardState g = e.Guard(en.GuardId);
+            bool wanted = g != null && g.Escort && g.Status == GuardStatus.Active && WithMe(g, playing);
+            if (en.Ped == null || !en.Ped.Exists()) { Log.Write("Escorts: guard " + en.GuardId + " was removed by the game, bringing them back"); return false; }
+            if (en.Ped.IsDead)
+            {
+                if (en.Ped.AttachedBlip != null && en.Ped.AttachedBlip.Exists()) en.Ped.AttachedBlip.Delete();
+                _bodies.Add(en.Ped);
+                if (g != null && g.Status == GuardStatus.Active && _onDown != null) _onDown(g, en.Ped);
+                return false;
+            }
+            if (!wanted) { Despawn(en.Ped); return false; }
+            // Ten seconds out of a fight: patched up and the vest topped up, like the player between missions.
+            if (en.Ped.IsInCombat) en.CalmSince = 0;
+            else if (en.CalmSince == 0) en.CalmSince = Game.GameTime;
+            else if (Game.GameTime - en.CalmSince > 10000 && g != null) Streamer.Restore(en.Ped, g);
+            // New crew colour, style or outfit setting, or a gun bought in the Office: changes on the spot, like posted guards.
+            string look = Wardrobe.PlayerLookKey(g);
+            if (g != null && en.Look != look && Wardrobe.Enabled)
+            {
+                Wardrobe.Apply(en.Ped, Wardrobe.ForGuard(g));
+                en.Look = look;
+                if (en.Ped.AttachedBlip != null && en.Ped.AttachedBlip.Exists()) en.Ped.AttachedBlip.Color = (BlipColor)CrewColors.Get(Wardrobe.PlayerColour()).Blip;
+            }
+            if (g != null && en.Weapon != g.Weapon)
+            {
+                en.Ped.Weapons.RemoveAll();
+                en.Ped.Weapons.Give(Streamer.WeaponFor(g.Weapon), 500, true, true);
+                en.Weapon = g.Weapon;
+            }
+            // Left behind (a fast car, a flight, stuck somewhere): they catch up instead of running across the map.
+            if (!moving && !(me.IsInVehicle() && en.Ped.IsInVehicle(me.CurrentVehicle))
+                && EscortRules.LeftBehind(en.Ped.Position.DistanceTo(me.Position), en.Ped.IsOnScreen || en.Ped.IsInCombat)) // still fighting: let them finish
+            {
+                Despawn(en.Ped);
+                return false;
+            }
+            // Out of your group (the game took them out, or yours was made anew): back in, or they'd just stand there.
+            PedGroup group = me.PedGroup;
+            if (group != null && group.Exists() && !group.Contains(en.Ped)) { group.Add(en.Ped, false); en.Ped.NeverLeavesGroup = true; }
+            return true;
         }
 
         private void Spawn(GuardState g, Ped me)
@@ -176,10 +206,12 @@ namespace FrontsAndRivals.Spawn
             var outPos = new OutputArgument();
             Vector3 at = Function.Call<bool>(Hash.GET_SAFE_COORD_FOR_PED, probe.X, probe.Y, probe.Z, true, outPos, 4 | 8)
                 ? outPos.GetResult<Vector3>() : probe;
-            if (at.DistanceTo(me.Position) > 25f) at = probe;
+            // Nothing safe nearby (a roof, indoors), or only on another level: right beside you, where there is ground for sure.
+            if (at.DistanceTo(me.Position) > 25f || Math.Abs(at.Z - me.Position.Z) > 6f || at == probe)
+                at = me.IsInVehicle() ? me.Position + me.RightVector * 3f : me.Position - me.ForwardVector * 1.5f;
 
             Ped ped = GTA.World.CreatePed(_pending, at, me.Heading);
-            if (ped == null) return;
+            if (ped == null) { Log.Write("Escorts: the game had no room for " + g.FullName + ", trying again"); return; }
             Wardrobe.Apply(ped, Wardrobe.ForGuard(g)); // in your crew's colour
             ped.RelationshipGroup = Factions.Guards; // before Track
             _registry.Track(ped);

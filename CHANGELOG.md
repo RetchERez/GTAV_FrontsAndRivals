@@ -41,6 +41,9 @@ Office & polish:
 - Tidier Settings menu: Difficulty, Attack Frequency, Rival Turf Moves, Live Defenses, Permanent Death and Front Perks now live under Settings > Gameplay
 - Send Crew Home: send called-in backup home early from Office > Guards; if they haven't reached you yet, you can still call them again that day
 - The Office tells you when you take a rival crew's last front or when every front in Los Santos is yours; pressing O or calling it during a mission now tells you it's closed instead of doing nothing, and it stays open during street events
+- Fixed live defenses where some attackers never showed up: one who gets stuck on the way is brought closer out of your sight, and gives up if they still can't get there, so you're never left waiting for "2 attackers" or losing the front to them
+- Fixed bodyguards who vanished and wouldn't come back until the scripts were reloaded: a busy street no longer keeps them away, and one who falls behind, gets stuck or is removed by the game comes back on their own
+- Every attacker on foot shows on the map during a live defense, however far from the front they are
 - Fixed a bug where guards without nicknames showed their surname twice on the Guards list, and sorted the Guards list cleanly (Bodyguards, Reserve, Posted, Injured)
 - Expanded Settings > How It Works with guides for Crew Styles & Rides, Front Perks, and Backup & Turncoats
 - Other mods can tell this one that you're working a job: rival crews then leave you alone unless you attack them, and give you a full warning if you're still there when it ends

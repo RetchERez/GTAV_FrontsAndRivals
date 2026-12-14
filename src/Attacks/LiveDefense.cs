@@ -6,6 +6,8 @@
 //   - The leader is a real ped who flees below 30% squad strength. Kill them and they're gone for good.
 //   - You die, leave beyond 500 m, or a mission starts: peds go and the rest is auto-resolved. You never lose
 //     a front just because you died.
+//   - Attackers who can't get there (a blocked car, a fence) are brought closer out of your sight, twice at most; then
+//     they give up, so the fight never waits for somebody who isn't coming.
 //   - Police (INI): 90 s in, a police incident is created on the attackers.
 // A state machine stepped every 0.5 s from the Streamer job; no Wait loops.
 using System;
@@ -39,7 +41,7 @@ namespace FrontsAndRivals.Attacks
 
         private const float DoorRadius = 20f, GuardRadius = 25f, AbortRange = 500f, ArriveRange = 30f, LeaderGoneRange = 180f, DriveByFrom = 120f, DriveByReach = 130f;
         private const int LoadTimeoutMs = 8000, StuckMs = 8000, MaxDriveMs = 90000;
-        private const int FightTimeoutMs = 6 * 60000;   // a fight that runs this long ends and the rest is auto-resolved
+        private const int FightTimeoutMs = 6 * 60000;   // a fight that runs this long is over: you still hold the front
         private const int PushEveryMs = 4000;           // re-send attackers who aren't near the door
         private const float PushRange = 45f;            // closer than this to the door: they fight on their own
         private const int LeaderFleeMaxMs = 30000;      // a fleeing leader still nearby after this long has got away
@@ -82,6 +84,9 @@ namespace FrontsAndRivals.Attacks
         private readonly HashSet<Ped> _drivingBy = new HashSet<Ped>();        // passengers shooting from the car
         private readonly Dictionary<Ped, WeaponHash> _guns = new Dictionary<Ped, WeaponHash>(); // the gun each of them was given
         private readonly Dictionary<Vehicle, int> _unloaded = new Dictionary<Vehicle, int>(); // cars told to empty, and when: no more shooting from them
+        private sealed class Progress { public float Best = float.MaxValue; public int Since, Moves, Idle; }
+        private readonly Dictionary<Ped, Progress> _progress = new Dictionary<Ped, Progress>(); // how far each of them has got
+        private int _lastStragglers;
         private int _lastMorale;
         private bool _routed;
 
@@ -166,7 +171,7 @@ namespace FrontsAndRivals.Attacks
             _result.Finished = false; _result.DefendersWon = false; _result.AttackersLost = 0; _result.AttackersLeft = 0; _result.AttackersFled = 0; _result.Routed = false;
             _result.LeaderKilled = false; _result.LeaderEscaped = false; _result.KillsByGuard.Clear();
             _cars.Clear(); _attackers.Clear(); _counted.Clear(); _leader = null; _leaderFleeing = false; _incident = 0; _integrity = 100f;
-            _fleeing.Clear(); _drivingBy.Clear(); _guns.Clear(); _unloaded.Clear(); _lastMorale = 0; _routed = false;
+            _fleeing.Clear(); _drivingBy.Clear(); _guns.Clear(); _unloaded.Clear(); _progress.Clear(); _lastStragglers = 0; _lastMorale = 0; _routed = false;
             _stuckSince.Clear(); _lastPush = 0; _leaderFleeStart = 0;
         }
 
@@ -232,8 +237,15 @@ namespace FrontsAndRivals.Attacks
 
             if (_stage == Stage.Driving) UpdateDriving();
             PushToDoor();
+            try { UpdateStragglers(player); } catch (Exception ex) { Log.Error("Stragglers", ex); }
             UpdatePedBlips();
-            if (Game.GameTime - _started > FightTimeoutMs) return Abort("ran too long");
+            if (Game.GameTime - _started > FightTimeoutMs)
+            {
+                // You're here and the front still stands: they've had their chance, nobody takes it behind your back.
+                Log.Write("LiveDefense: ran too long, " + AliveAttackers() + " give up");
+                foreach (Ped p in _attackers) if (p != null && p.Exists() && !p.IsDead) _fleeing.Add(p);
+                return Finish(true);
+            }
             if (_police && _incident == 0 && Game.GameTime - _started > _crew.EffectivePoliceDelayMs) CallPolice();
             UpdateLeader(alive);
             try { UpdateMorale(); } catch (Exception ex) { Log.Error("Morale", ex); }
@@ -331,7 +343,7 @@ namespace FrontsAndRivals.Attacks
             {
                 if (v == null || !v.Exists()) continue;
                 bool occupied = false;
-                foreach (Ped p in _attackers) if (p.Exists() && !p.IsDead && p.CurrentVehicle == v) occupied = true;
+                foreach (Ped p in _attackers) if (p.Exists() && !p.IsDead && !Fleeing(p) && p.CurrentVehicle == v) occupied = true; // somebody getting away keeps the car
                 if (!occupied) continue;
                 allOut = false;
                 float dist = v.Position.DistanceTo(_door);
@@ -343,6 +355,7 @@ namespace FrontsAndRivals.Attacks
                 if (!slow) _stuckSince.Remove(v);
                 else if (!_stuckSince.TryGetValue(v, out since)) _stuckSince[v] = Game.GameTime;
                 bool stuck = _stuckSince.TryGetValue(v, out since) && Game.GameTime - since > StuckMs;
+                if (stuck && dist > 100f && BringCarCloser(v, Game.Player.Character)) continue;
                 if (arrived || stuck || Game.GameTime - _started > MaxDriveMs) Unload(v);
             }
             if (allOut) _stage = Stage.Fighting;
@@ -406,7 +419,7 @@ namespace FrontsAndRivals.Attacks
             int firing = 0, riding = 0;
             foreach (Ped p in _attackers)
             {
-                if (!p.Exists() || p.IsDead || p.CurrentVehicle != v) continue;
+                if (!p.Exists() || p.IsDead || Fleeing(p) || p.CurrentVehicle != v) continue;
                 if (_drivingBy.Remove(p))
                 {
                     riding++;
@@ -439,19 +452,131 @@ namespace FrontsAndRivals.Attacks
                 }
                 else if (!p.IsInCombat)
                 {
-                    p.Task.FightAgainstHatedTargets(80f);
+                    // Nobody to fight from here: every other time they move up to the door instead of standing around.
+                    if (Track(p).Idle++ % 2 == 1 && p.Position.DistanceTo(_door) > DoorRadius * 0.5f) p.Task.RunTo(_door, false, -1);
+                    else p.Task.FightAgainstHatedTargets(80f);
                 }
             }
         }
 
-        /// <summary>Small red blips on attackers on foot within 200 m, so nobody has to hunt blind.</summary>
+        private Progress Track(Ped p)
+        {
+            Progress t;
+            if (!_progress.TryGetValue(p, out t)) _progress[p] = t = new Progress { Since = Game.GameTime };
+            return t;
+        }
+
+        /// <summary>Once a second: whoever isn't getting any nearer to the door is brought closer, out of your sight. After
+        /// two times they give up and are out of the fight, so it never waits for somebody who can't get there.</summary>
+        private void UpdateStragglers(Ped me)
+        {
+            int now = Game.GameTime;
+            if (now - _lastStragglers < 1000) return;
+            _lastStragglers = now;
+            foreach (Ped p in _attackers)
+            {
+                if (p == null || !p.Exists() || p.IsDead || Fleeing(p)) continue;
+                float far = p.Position.DistanceTo(_door), toMe = p.Position.DistanceTo(me.Position);
+                Progress t = Track(p);
+                if (far < t.Best - 5f) { t.Best = far; t.Since = now; continue; }
+                bool here = p.IsInCombat && (toMe < 80f || far < 80f);
+                if (here || far <= DoorRadius) { t.Since = now; continue; }
+                bool inCar = p.IsInVehicle();
+                if (!StreamRules.Straggling(far, now - t.Since, toMe, here, inCar)) continue;
+                if (p.IsOnScreen && toMe < 120f) continue; // never in front of your eyes: you can see them, so you can get them
+                if (t.Moves >= StreamRules.MaxCatchUps)
+                {
+                    Log.Write("LiveDefense: one of them can't get here (" + (int)far + " m away) and gives up");
+                    _fleeing.Add(p);
+                    if (p == _leader) { _leaderFleeing = true; _leaderFleeStart = now; }
+                    Retreat(new List<Ped> { p });
+                    continue;
+                }
+                if (inCar && BringCarCloser(p.CurrentVehicle, me)) continue;
+                t.Moves++;
+                t.Since = now;
+                Vector3 at;
+                float heading;
+                if (!FindNearDoor(me, 40f, far, out at, out heading)) continue;
+                p.Task.ClearAllImmediately(); // out of the car too
+                Function.Call(Hash.SET_PED_CAN_BE_KNOCKED_OFF_VEHICLE, p, 0);
+                if (_drivingBy.Remove(p)) { if (!FiresFromSeat(OwnGun(p))) p.Weapons.Remove(WeaponHash.MicroSMG); p.Weapons.Select(OwnGun(p)); }
+                p.Position = at;
+                p.Heading = heading;
+                t.Best = at.DistanceTo(_door);
+                p.Task.RunTo(_door, false, -1);
+                Log.Write("LiveDefense: one of them was stuck " + (int)far + " m away, carrying on from " + (int)t.Best + " m");
+            }
+        }
+
+        /// <summary>A car that can't get through carries on from a street near the front, out of your sight. Once per car;
+        /// false when it can't be done (nobody driving, in your sight, no street), and then they go on foot.</summary>
+        private bool BringCarCloser(Vehicle v, Ped me)
+        {
+            if (v == null || !v.Exists() || !v.IsDriveable || !_cars.Contains(v)) return false;
+            Ped driver = v.Driver;
+            if (driver == null || !driver.Exists() || driver.IsDead || Fleeing(driver) || Track(driver).Moves > 0) return false;
+            if (v.IsOnScreen && v.Position.DistanceTo(me.Position) < 120f) return false;
+            float far = v.Position.DistanceTo(_door);
+            Vector3 at;
+            float heading;
+            if (!FindNearDoor(me, 60f, far, out at, out heading)) return false;
+            v.Position = at + new Vector3(0f, 0f, 0.5f);
+            v.Heading = heading;
+            v.PlaceOnGround();
+            _stuckSince.Remove(v);
+            _unloaded.Remove(v);
+            foreach (Ped p in _attackers)
+            {
+                if (p == null || !p.Exists() || p.IsDead || p.CurrentVehicle != v) continue;
+                Progress t = Track(p);
+                t.Moves++; t.Since = Game.GameTime; t.Best = at.DistanceTo(_door);
+            }
+            driver.Task.DriveTo(v, _door, ArriveRange * 0.5f, _crew.EffectiveDriveSpeed, DrivingStyle.Rushed);
+            Log.Write("LiveDefense: a car was held up " + (int)far + " m away, carrying on from " + (int)at.DistanceTo(_door) + " m");
+            return true;
+        }
+
+        /// <summary>A street near the front with a short way to the door: out of your sight, not right beside you, with
+        /// nothing parked on it, and nearer than they are now.</summary>
+        private bool FindNearDoor(Ped me, float near, float far, out Vector3 at, out float heading)
+        {
+            var spots = new List<Vector3>();
+            var headings = new List<float>();
+            var straight = new List<float>();
+            var byRoad = new List<float>();
+            var seen = new List<bool>();
+            foreach (float ring in new[] { near + 20f, near + 60f })
+                for (int i = 0; i < 8; i++)
+                {
+                    double a = i * Math.PI / 4.0;
+                    var pos = new OutputArgument();
+                    var dir = new OutputArgument();
+                    if (!Function.Call<bool>(Hash.GET_NTH_CLOSEST_VEHICLE_NODE_FAVOUR_DIRECTION, _door.X + (float)Math.Cos(a) * ring, _door.Y + (float)Math.Sin(a) * ring, _door.Z,
+                                             _door.X, _door.Y, _door.Z, 1, pos, dir, 0, 3f, 0f)) continue;
+                    Vector3 p = pos.GetResult<Vector3>();
+                    if (p == Vector3.Zero) continue;
+                    spots.Add(p);
+                    headings.Add(dir.GetResult<float>());
+                    straight.Add(p.DistanceTo(_door));
+                    byRoad.Add(Function.Call<float>(Hash.CALCULATE_TRAVEL_DISTANCE_BETWEEN_POINTS, p.X, p.Y, p.Z, _door.X, _door.Y, _door.Z));
+                    seen.Add(Function.Call<bool>(Hash.IS_SPHERE_VISIBLE, p.X, p.Y, p.Z, 3f) || p.DistanceTo(me.Position) < 35f
+                             || GTA.World.GetNearbyVehicles(p, 5f).Length > 0 || GTA.World.GetNearbyPeds(p, 2f).Length > 0);
+                }
+            int best = EscortRules.BestStart(straight, byRoad, seen, near, Math.Min(far, near + 100f));
+            at = best < 0 ? Vector3.Zero : spots[best];
+            heading = best < 0 ? 0f : headings[best];
+            return best >= 0;
+        }
+
+        /// <summary>Small blips on every attacker on foot, however far away, so nobody has to hunt blind.</summary>
         private void UpdatePedBlips()
         {
             for (int i = _pedBlips.Count; i < _attackers.Count; i++) _pedBlips.Add(null);
             for (int i = 0; i < _attackers.Count; i++)
             {
                 Ped p = _attackers[i];
-                bool show = p != null && p.Exists() && !p.IsDead && !p.IsInVehicle() && p.Position.DistanceTo(_door) < 200f;
+                bool show = p != null && p.Exists() && !p.IsDead && !p.IsInVehicle() && !(Fleeing(p) && p.Position.DistanceTo(_door) > 200f);
                 if (show && _pedBlips[i] == null)
                 {
                     Blip b = p.AddBlip();

@@ -205,6 +205,7 @@ namespace FrontsAndRivals.Dev
                 Add("An empire to test with", 20, SetUpEmpire, () => true);
                 AddOfficeYourWay();
                 AddOfficeChoices();
+                AddStuck();
                 AddMission();
                 AddSwitch();
                 return;
@@ -254,6 +255,7 @@ namespace FrontsAndRivals.Dev
             AddPerks();
             AddOutfits();
             AddPeople();
+            AddStuck();
             AddMission();
             AddRivals();
             AddSwitch();

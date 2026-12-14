@@ -65,6 +65,9 @@ static class FrontTests
         T.True("Women and men among recruits (" + women + " of " + people + " women)", women > 0 && women < people);
         T.Section("Bodyguards");
         T.True("Up to two, with room kept for a live fight", EscortRules.Fits(17, 28) && !EscortRules.Fits(18, 28) && EscortRules.Max == 2);
+        T.True("A busy street can't keep a bodyguard away for good: after 10 s they come anyway", !EscortRules.Fits(20, 28, 5000, false) && EscortRules.Fits(20, 28, 10000, false) && EscortRules.Fits(23, 28, 10000, false) && !EscortRules.Fits(24, 28, 60000, false));
+        T.True("...and in a live fight there's nothing left to keep free, but never over 28", EscortRules.Fits(27, 28, 0, true) && !EscortRules.Fits(28, 28, 60000, true));
+        T.True("Left behind: at 200 m, or at 90 m out of sight", EscortRules.LeftBehind(201f, true) && EscortRules.LeftBehind(95f, false) && !EscortRules.LeftBehind(95f, true) && !EscortRules.LeftBehind(60f, false));
         T.True("Bodyguards are earned: none under 8 fronts, one at 8, two at 14", EscortRules.Slots(7) == 0 && EscortRules.Slots(8) == 1 && EscortRules.Slots(13) == 1 && EscortRules.Slots(14) == 2 && EscortRules.NextAt(9) == 14 && EscortRules.NextAt(14) == -1);
         T.True("...and only Soldiers or better", !EscortRules.CanCall(true, false, 0, 10, 0) && EscortRules.CanCall(true, false, 0, 10, 1) && !EscortRules.CanCall(true, false, 1, 10, 2) && EscortRules.CanCall(true, false, 1, 14, 2));
         var bs = SaveService.NewEmpire();
@@ -572,6 +575,8 @@ static class FrontTests
             T.True("Should the game lack a uniform, Matching still puts everyone in one look", Enumerable.Range(0, 60).Select(i => Top(OutfitRules.Choose(lackU, "player_club", "red", i, false, false, false))).Distinct().Count() == 1);
         }
         T.True("The same guard always looks the same", OutfitRules.Choose(od, "player_street", "red", 42).Hair == OutfitRules.Choose(od, "player_street", "red", 42).Hair);
+        T.True("Stragglers: an attacker who gets no nearer for 12 s is brought closer, a car after 20 s", StreamRules.Straggling(300f, 12000, 300f, false, false) && !StreamRules.Straggling(300f, 11000, 300f, false, false) && !StreamRules.Straggling(300f, 12000, 300f, false, true) && StreamRules.Straggling(300f, 20000, 300f, false, true));
+        T.True("...but not at the door or in the fight, and later when you're close by", !StreamRules.Straggling(15f, 99000, 300f, false, false) && !StreamRules.Straggling(70f, 99000, 30f, true, false) && !StreamRules.Straggling(100f, 30000, 50f, false, false) && StreamRules.Straggling(100f, 40000, 50f, false, false));
         T.True("Morale: an attacker down to a quarter of his health runs, a healthy one stays", StreamRules.Hurt(100, 400) && !StreamRules.Hurt(150, 400) && !StreamRules.Hurt(0, 400));
         T.True("Morale: outnumbered two to one, the last few break and run", StreamRules.Rout(4, 2, true) && StreamRules.Rout(2, 1, true) && !StreamRules.Rout(3, 2, true));
         T.True("...but never a full squad, and never before they're out of their cars", !StreamRules.Rout(12, 5, true) && !StreamRules.Rout(6, 2, false) && !StreamRules.Rout(6, 0, true));

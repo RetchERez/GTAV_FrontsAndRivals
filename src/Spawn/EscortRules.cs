@@ -16,6 +16,21 @@ namespace FrontsAndRivals.Spawn
         /// <summary>Room for one more bodyguard ped without eating into the slots a live defense needs.</summary>
         public static bool Fits(int pedCount, int maxPeds) { return pedCount + 1 <= maxPeds - Reserve; }
 
+        public const int WaitForRoomMs = 10000;     // kept out by a full street this long: they come anyway
+        public const int ReserveWhenWaiting = 4;    // ...leaving only this much room
+
+        /// <summary>The same for a bodyguard who has been waiting for room: they're yours, so a busy street can't keep them
+        /// away for good. During a live fight its attackers are here already and nothing has to be kept free.</summary>
+        public static bool Fits(int pedCount, int maxPeds, int waitedMs, bool liveFight)
+        {
+            if (liveFight) return pedCount + 1 <= maxPeds;
+            return Fits(pedCount, maxPeds) || waitedMs >= WaitForRoomMs && pedCount + 1 <= maxPeds - ReserveWhenWaiting;
+        }
+
+        /// <summary>Lost them: too far behind for anyone to run, or well behind with nothing to keep them (out of your sight and not
+        /// fighting).</summary>
+        public static bool LeftBehind(float metres, bool seenOrFighting) { return metres > LeftBehindRange || metres > 90f && !seenOrFighting; }
+
         /// <summary>Fronts you must hold for the first and second bodyguard: a perk of a real empire.</summary>
         public const int FirstAt = 8, SecondAt = 14;
 

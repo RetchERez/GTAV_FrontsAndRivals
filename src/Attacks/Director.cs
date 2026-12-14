@@ -86,7 +86,7 @@ namespace FrontsAndRivals.Attacks
             if (front == null || !e.PlayerOwns(a.Front))
             {
                 Log.Write("Director: target " + a.Front + " no longer yours, attack called off");
-                if (_live.Active) { _live.Abort("called off"); _live.ForceClear(); }
+                if (_live.Active) _live.Abort("called off"); // they leave, and are cleaned up like after any fight
                 s.Attack = null;
                 _changed();
                 return;

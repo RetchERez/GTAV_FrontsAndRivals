@@ -90,6 +90,20 @@ namespace FrontsAndRivals.Spawn
             if (DefenseRating.IsNight(hour)) return Torch;
             return string.IsNullOrEmpty(postScenario) ? GuardStand : postScenario;
         }
+        // ---------------- attackers who can't get to the front ----------------
+
+        /// <summary>Times an attacker is brought closer before they give up.</summary>
+        public const int MaxCatchUps = 2;
+
+        /// <summary>Stuck on the way: not at the door, not in a fight that matters and no nearer to the door for a while.
+        /// Cars get longer (they go round the block), and so does anyone close enough for you to walk up to.</summary>
+        public static bool Straggling(float toDoor, int noProgressMs, float toYou, bool fightingHere, bool inCar)
+        {
+            if (toDoor <= 20f || fightingHere) return false;
+            int patience = toYou < 60f || toDoor < 45f ? 40000 : inCar ? 20000 : 12000;
+            return noProgressMs >= patience;
+        }
+
         // ---------------- morale in a live fight ----------------
 
         /// <summary>An attacker this badly hurt (health left, as a share of full) makes a run for it.</summary>
