@@ -226,8 +226,12 @@ def main():
                 look['uniform'] = True
                 look['legs'] = (look.get('legs') and crew.lower()) or look.get('legs')
                 look['shoes'] = crew.lower()
-                if crew == 'IR':  # the "blue" leather vest looks slate grey in the game
-                    for p in look['parts']: p.get('t', {}).pop('blue', None)
+                # Seen in the game: these don't look like their names (the "blue" and "light blue" vests are grey, the
+                # "green" one is the forest green one, the sky blue hoodie is nearly white).
+                for p in look['parts']:
+                    if not p.get('t'): continue
+                    for key in {'IR': ('blue', 'lightblue', 'green'), 'CK': ('lightblue',)}.get(crew, ()): p['t'].pop(key, None)
+                    if crew == 'CK': p['t'].update(purple=24, pink=7)  # Dark Purple and Hot Pink: "Purple" is magenta, "Pink" nearly white
                 kept.append(look)
         assert len(kept) == 2, (crew, len(kept))
         styles[crew] = kept
@@ -240,6 +244,7 @@ def main():
         jacket = by_name(tops_m if g == 'm' else tops_f, 'Black Long Suit')
         trousers = coloured(legs_m, 'Chinos') if g == 'm' else coloured(legs_f, 'Suit')
         assert jacket and trousers and 'blue' in trousers['t'], (g, jacket, trousers)
+        trousers['t'].pop('lightblue', None)  # pale mint on men, teal on women
         parts = [p for p in look['parts'] if p['c'] not in (11, 4)]
         parts.insert(0, {'c': 11, 'd': jacket[0], 't0': jacket[1]})
         parts.append({'c': 4, 'd': trousers['d'], 't': trousers['t']})

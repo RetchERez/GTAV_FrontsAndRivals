@@ -310,7 +310,7 @@ static class FrontTests
         foreach (string crewId in new[] { "CK", "IR", "VS" })
         {
             var wearable = OutfitRules.ColoursFor(od, crewId);
-            T.True("Rival colours: " + crewId + " can wear their usual one and at least 5 more (" + wearable.Count + ")", wearable.Contains(CrewColors.UsualFor(crewId)) && wearable.Count >= 6);
+            T.True("Rival colours: " + crewId + " can wear their usual one and at least 4 more (" + wearable.Count + ")", wearable.Contains(CrewColors.UsualFor(crewId)) && wearable.Count >= 5);
             bool kept = true;
             foreach (string colour in wearable)
                 for (int seed = 0; seed < 200; seed++)
