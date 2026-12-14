@@ -388,7 +388,7 @@ namespace FrontsAndRivals.UI
             if (_empire() != null && _empire().OnRaid(g)) return Lang.T("office.guard.onRaid");
             if (!g.IsPosted) return Lang.T("office.guard.reserve");
             FrontDef def = _content.Front(g.Front);
-            return Lang.T("office.post.at", "front", def != null ? def.ShortName : g.Front, "n", g.Post + 1);
+            return Lang.T("office.post.at", "front", Paint.Place(def != null ? def.ShortName : g.Front), "n", g.Post + 1);
         }
 
         private static string Short(GuardState g) { return g.ShortName; }

@@ -68,7 +68,7 @@ namespace FrontsAndRivals.UI
             }
             foreach (GuardState g in dead)
             {
-                NativeItem row = Row(g.FullName, Lang.T("office.guards.fellAt", "place", g.FellAt ?? Lang.T("office.guards.aFront"), "rank", Economy.RankName((Rank)g.Rank)), Lang.T("office.guards.fallen"));
+                NativeItem row = Row(g.FullName, Lang.T("office.guards.fellAt", "place", Paint.Within(g.FellAt) ?? Lang.T("office.guards.aFront"), "rank", Economy.RankName((Rank)g.Rank)), Lang.T("office.guards.fallen"));
                 row.Enabled = false;
                 AddListRow(row, null, false);
             }
@@ -163,7 +163,7 @@ namespace FrontsAndRivals.UI
                     GuardState there = e.AtPost(def.Id, post);
                     if (g.Front == def.Id && g.Post == post) selected = labels.Count;
                     targets.Add(new KeyValuePair<string, int>(def.Id, post));
-                    labels.Add(there != null && there != g ? Lang.T("office.post.swap", "front", def.ShortName, "n", post + 1, "name", there.First) : Lang.T("office.post.at", "front", def.ShortName, "n", post + 1));
+                    labels.Add(there != null && there != g ? Lang.T("office.post.swap", "front", Paint.Place(def.ShortName), "n", post + 1, "name", there.First) : Lang.T("office.post.at", "front", Paint.Place(def.ShortName), "n", post + 1));
                 }
             }
             var postItem = new NativeListItem<string>(Lang.T("office.guard.post.title"), Lang.T("office.guard.post.desc"), labels.ToArray());
@@ -326,7 +326,7 @@ namespace FrontsAndRivals.UI
         {
             CrewDef def = _content.Crew(c.Id);
             SetTitles(_detail, def.Name, def.StyleLabel.ToUpperInvariant());
-            NativeItem header = Info(Lang.T("office.crew.lastMove"), string.IsNullOrEmpty(c.LastMove) ? Lang.T("office.crew.noMove") : c.LastMove + ".", Nemesis.AngerLabel(c.Grudge));
+            NativeItem header = Info(Lang.T("office.crew.lastMove"), string.IsNullOrEmpty(c.LastMove) ? Lang.T("office.crew.noMove") : Paint.Within(c.LastMove) + ".", Nemesis.AngerLabel(c.Grudge));
             header.Panel = new NativeStatsPanel(new NativeStatsInfo(Lang.T("office.stat.anger"), c.Grudge), new NativeStatsInfo(Lang.T("office.stat.manpower"), Bar(c.Manpower, Nemesis.MaxManpower)));
             _detail.Add(header);
 
@@ -345,7 +345,7 @@ namespace FrontsAndRivals.UI
             foreach (CrewMember m in c.Members)
             {
                 if (m.Alive) continue;
-                NativeItem dead = Row(m.DisplayName, m.Log.Count > 0 ? m.Log[m.Log.Count - 1] : Lang.T("office.crew.deadDesc"), Lang.T("office.crew.dead"));
+                NativeItem dead = Row(m.DisplayName, m.Log.Count > 0 ? Paint.Within(m.Log[m.Log.Count - 1]) : Lang.T("office.crew.deadDesc"), Lang.T("office.crew.dead"));
                 dead.Enabled = false;
                 _detail.Add(dead);
             }
@@ -353,7 +353,7 @@ namespace FrontsAndRivals.UI
             FrontDef theirs = null;
             foreach (FrontState f in e.State.Fronts) if (f.Owner == c.Id) { theirs = _content.Front(f.Id); break; }
             NativeItem waypoint = Row(Lang.T("office.crew.waypoint.title"),
-                theirs != null ? Lang.T("office.crew.waypoint.desc", "front", theirs.Name) : Lang.T("office.crew.waypoint.none"), "");
+                theirs != null ? Lang.T("office.crew.waypoint.desc", "front", Paint.FrontFull(theirs)) : Lang.T("office.crew.waypoint.none"), "");
             waypoint.Enabled = theirs != null && theirs.Door.IsSet;
             waypoint.Activated += (s, a) => Safe("crew waypoint", () =>
             {
@@ -365,7 +365,7 @@ namespace FrontsAndRivals.UI
 
         private static NativeItem MemberRow(CrewMember m, string role)
         {
-            string last = m.Log.Count > 0 ? " " + m.Log[m.Log.Count - 1] : "";
+            string last = m.Log.Count > 0 ? " " + Paint.Within(m.Log[m.Log.Count - 1]) : "";
             string scars = m.Scars.Count > 0 ? Lang.T("list.sep") + Lang.Plural("office.member.scars", m.Scars.Count) : "";
             return Info(m.DisplayName, Lang.T("office.member.desc", "role", role, "trait", Nemesis.TraitLabel(m.LeaderTrait), "rep", m.Rep, "scars", scars, "last", last), Lang.T("office.member.badge", "role", role, "rep", m.Rep));
         }

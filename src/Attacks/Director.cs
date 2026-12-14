@@ -203,6 +203,7 @@ namespace FrontsAndRivals.Attacks
             FrontDef front = _content.Front(a.Front);
             long left = Math.Max(0, a.WindowEnds - _now());
             string title = Lang.T("attack.hold.title", "front", front != null ? front.ShortName : Lang.T("attack.hold.frontFallback")).ToUpperInvariant();
+            if (front != null) title = title.Replace(front.ShortName.ToUpperInvariant(), Paint.Of(Paint.OwnerOf != null ? Paint.OwnerOf(front.Id) : null, Paint.Place(front.ShortName.ToUpperInvariant())));
             string info = (left / 60000) + ":" + ((left / 1000) % 60).ToString("00");
             UI.FightHud.Draw(title + " " + info); // top centre, like a mission timer
         }

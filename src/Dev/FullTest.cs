@@ -387,6 +387,13 @@ namespace FrontsAndRivals.Dev
             Add("Your crew's colour and style", 30, () =>
             {
                 EmpireState s = _h.Empire().State;
+                string colour = s.CrewColor, style = s.CrewStyle; var styles = s.CrewStyles; bool varied = s.CrewVaried;
+                _undo.Add(() => // back to your own right after this stage, so the rest of the test shows your real crew
+                {
+                    EmpireState now = _h.Empire().State;
+                    now.CrewColor = colour; now.CrewStyle = style; now.CrewStyles = styles; now.CrewVaried = varied;
+                    _h.Changed();
+                });
                 s.CrewColor = Wardrobe.PlayerColour() == "purple" ? "pink" : "purple"; // easy to see, and no rival's
                 s.CrewStyle = "Biker"; s.CrewStyles = null; s.CrewVaried = false;
                 _h.Changed();

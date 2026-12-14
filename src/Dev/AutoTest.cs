@@ -98,6 +98,14 @@ namespace FrontsAndRivals.Dev
             Go(Step.FreeRoam);
         }
 
+        /// <summary>Every tick: no switching characters by accident while a test runs, which would cut it short.</summary>
+        public void HoldControls()
+        {
+            if (!Running) return;
+            foreach (Control c in new[] { Control.CharacterWheel, Control.SelectCharacterMichael, Control.SelectCharacterFranklin, Control.SelectCharacterTrevor, Control.SelectCharacterMultiplayer })
+                Function.Call(Hash.DISABLE_CONTROL_ACTION, 0, (int)c, true);
+        }
+
         /// <summary>A mission or other pause: stop and put everything back.</summary>
         public void Cancel(string why)
         {

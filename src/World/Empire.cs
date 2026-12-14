@@ -354,7 +354,7 @@ namespace FrontsAndRivals.Rules
             {
                 foreach (FrontDef d in _content.Fronts)
                     if (d.Starter && Owners.IsCrew(OwnerOf(d.Id)))
-                        return new Hint { Title = Lang.T("world.empire.hint.takeStarter.title", "front", d.ShortName), Text = Lang.T("world.empire.hint.takeStarter.text", "area", d.Area), FrontId = d.Id };
+                        return new Hint { Title = Lang.T("world.empire.hint.takeStarter.title", "front", d.ShortName), Text = Lang.T("world.empire.hint.takeStarter.text", "area", Paint.Place(d.Area)), FrontId = d.Id };
                 return new Hint { Title = Lang.T("world.empire.hint.takeAny.title"), Text = Lang.T("world.empire.hint.takeAny.text"), FrontId = null };
             }
             List<GuardState> free = FreeGuards();

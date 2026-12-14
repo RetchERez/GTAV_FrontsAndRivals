@@ -347,11 +347,13 @@ namespace FrontsAndRivals.Core
             _scheduler.Add("CrewLooks", "rival crew colours", 500, CrewLooks.Update);
             _scheduler.Add("Perks", "front perks", 500, () => _perks.Update());
             _scheduler.Add("Blips", "map blips", 2000, () => _blips.Refresh(_empire, _content));
+            if (_autoTest != null) _scheduler.Add("TestControls", "dev tools", 0, _autoTest.HoldControls);
             _scheduler.Add("MapDoubles", "map blips", 250, () => _blips.HideDoubles(_content));
             _scheduler.Add("World", "guard recovery", 60000, WorldTick);
             _scheduler.Add("Director", "attacks", 2000, () => _director.Update());
             _scheduler.Add("Saver", "saving", SaveEveryMs, SaveNow);
 
+            Paint.Fronts = () => _content.Fronts;
             Paint.OwnerOf = id => _empire != null ? _empire.OwnerOf(id) : null;
             Paint.PlayerColor = () => _state != null ? _state.CrewColor : null;
             Tick += OnTick;

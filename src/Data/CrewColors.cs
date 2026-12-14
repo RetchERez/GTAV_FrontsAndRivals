@@ -46,6 +46,25 @@ namespace FrontsAndRivals.Data
         public static string Front(FrontDef f) { return Of(OwnerOf != null ? OwnerOf(f.Id) : null, Place(f.ShortName)); }
         public static string FrontFull(FrontDef f) { return Of(OwnerOf != null ? OwnerOf(f.Id) : null, Place(f.Name)); }
 
+        /// <summary>Every front, so Within can find their names (Main supplies it).</summary>
+        public static Func<IEnumerable<FrontDef>> Fronts;
+
+        /// <summary>A sentence saved as plain text (a rival's last move, where a guard fell), with the fronts in it painted
+        /// as they'd be in a message. A name two fronts share is only bold.</summary>
+        public static string Within(string text)
+        {
+            if (string.IsNullOrEmpty(text) || Fronts == null || text.IndexOf('~') >= 0) return text;
+            var names = new Dictionary<string, string>();
+            foreach (FrontDef f in Fronts())
+                foreach (string name in f.Name == f.ShortName ? new[] { f.Name } : new[] { f.Name, f.ShortName })
+                    names[name] = names.ContainsKey(name) ? Place(name) : Of(OwnerOf != null ? OwnerOf(f.Id) : null, Place(name));
+            if (names.Count == 0) return text;
+            var longest = new List<string>(names.Keys);
+            longest.Sort((a, b) => b.Length.CompareTo(a.Length));
+            string any = string.Join("|", longest.ConvertAll(System.Text.RegularExpressions.Regex.Escape).ToArray());
+            return System.Text.RegularExpressions.Regex.Replace(text, any, m => names[m.Value]);
+        }
+
         /// <summary>Every owned front's door and its owner's text colour, "x,y,code;x,y,code", for other mods (see Working).</summary>
         public static string Places(IEnumerable<FrontDef> fronts)
         {

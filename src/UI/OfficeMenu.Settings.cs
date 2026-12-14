@@ -60,7 +60,7 @@ namespace FrontsAndRivals.UI
                 if (days > oldestDays) { oldestDays = days; oldest = d; }
             }
             if (oldest != null && oldestDays > 0)
-                AddListRow(Info(Lang.T("office.history.longest.title"), Lang.T("office.history.longest.desc", "front", oldest.Name), Lang.Plural("office.history.daysBadge", oldestDays)), null, false);
+                AddListRow(Info(Lang.T("office.history.longest.title"), Lang.T("office.history.longest.desc", "front", Paint.FrontFull(oldest)), Lang.Plural("office.history.daysBadge", oldestDays)), null, false);
             GuardState best = null;
             foreach (GuardState g in e.State.Guards)
                 if (g.Status != GuardStatus.Dead && (best == null || g.Rank > best.Rank || (g.Rank == best.Rank && g.Xp > best.Xp))) best = g;

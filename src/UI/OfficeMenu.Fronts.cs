@@ -28,7 +28,7 @@ namespace FrontsAndRivals.UI
                 string badge = owner == Owners.Player
                     ? (atk != null && atk.Front == def.Id ? Lang.T("office.fronts.underAttack") : OwnerColored(owner) + "  " + GuardsAt(e, def) + "/" + def.Capacity)
                     : OwnerColored(owner);
-                NativeItem row = Row(def.Name, Lang.T("office.fronts.rowDesc", "area", def.Area, "owner", OwnerLabel(owner), "cash", Money(e.BaseIncome(def))), badge);
+                NativeItem row = Row(Paint.Place(def.Name), Lang.T("office.fronts.rowDesc", "area", Paint.Place(def.Area), "owner", OwnerLabel(owner), "cash", Money(e.BaseIncome(def))), badge);
                 AddListRow(row, def, true);
             }
         }
@@ -188,7 +188,7 @@ namespace FrontsAndRivals.UI
             RaidState current = e.State.Raid;
             if (current != null && current.Front == def.Id)
             {
-                _detail.Add(Info(Lang.T("office.raid.underWay.title"), Lang.T("office.raid.underWay.desc", "front", def.ShortName, "odds", (int)Math.Round(current.Odds * 100)), Lang.T("office.raid.underWay.badge")));
+                _detail.Add(Info(Lang.T("office.raid.underWay.title"), Lang.T("office.raid.underWay.desc", "front", Paint.Front(def), "odds", (int)Math.Round(current.Odds * 100)), Lang.T("office.raid.underWay.badge")));
                 NativeItem back = Row(Lang.T("office.raid.callBack.title"), Lang.T("office.raid.callBack.desc"), "");
                 back.Activated += (s, a) => Safe("call back", () =>
                 {

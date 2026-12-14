@@ -100,6 +100,10 @@ static class SettingsTests
         T.Equal("A front wears its owner's colour", Paint.Front(new FrontDef { Id = "a", Name = "Bank" }), vs + "~h~Bank~h~~s~");
         T.Equal("...and so do a crew's people", Paint.Of(Owners.Velvet, "Celeste Marchand"), vs + "Celeste Marchand~s~");
         T.Equal("Your fronts and guards wear yours", Paint.Front(new FrontDef { Id = "b", Name = "Bar" }) + Paint.Guard("Mateo"), "~p~~h~Bar~h~~s~~p~~h~Mateo~h~~s~");
+        Paint.Fronts = () => new[] { new FrontDef { Id = "a", Name = "Bank" }, new FrontDef { Id = "b", Name = "Bank Bar", Short = "Bar" } };
+        T.Equal("A front inside a saved sentence is painted too, the longest name first", Paint.Within("Took the Bank Bar from the Bank"), "Took the ~p~~h~Bank Bar~h~~s~ from the " + vs + "~h~Bank~h~~s~");
+        T.True("...text without one, or already painted, stays as it is", Paint.Within("No moves yet") == "No moves yet" && Paint.Within("~r~Bar~s~") == "~r~Bar~s~" && Paint.Within(null) == null);
+        Paint.Fronts = null;
         T.Equal("Other places are only bold", Paint.Place("Strawberry"), "~h~Strawberry~h~");
         var doors = new[] { new FrontDef { Id = "a", Name = "Bank", Door = Spot.At(25.2f, -1391.98f, 1, 0) }, new FrontDef { Id = "b", Name = "Bar", Door = Spot.At(98.9f, -1309.5f, 1, 0) }, new FrontDef { Id = "c", Name = "Sale", Door = Spot.At(5, 5, 1, 0) } };
         var before = Paint.OwnerOf;
