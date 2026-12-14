@@ -306,7 +306,7 @@ namespace FrontsAndRivals.Core
                     TryLanguage = code => { Lang.Load(_langDir, code, Log.Write); _content.LoadLines(); }, RestoreLanguage = () => UseLanguage(null),
                     Blips = _blips, Icons = () => _blips.Icons, PhoneContact = () => _phone != null, JobsOff = () => _scheduler.Off()
                 });
-                _dev.AddFirst("Full Test", "Tests the whole mod on its own in about 6 minutes: the fights, then every other part, with pictures. Your empire, cash, place and time come back at the end. Choose it again to stop. The report and pictures are in Documents, Fronts & Rivals.", () => _autoTest.Start(true));
+                _dev.AddFirst("Full Test", "Tests the whole mod on its own in about 8 minutes: the fights, then every other part, with pictures. Your empire, cash, place and time come back at the end. Choose it again to stop. The report and pictures are in Documents, Fronts & Rivals.", () => _autoTest.Start(true));
                 _fontCheck = new FontCheck(_dev);
                 var mapColours = new BlipColourCheck();
                 _dev.AddAction("Map Colour Check", "Puts every candidate green, orange, blue and red map colour north of you, each named with its number, to pick the exact match for each crew.", mapColours.Show);

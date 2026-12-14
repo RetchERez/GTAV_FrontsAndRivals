@@ -94,7 +94,7 @@ namespace FrontsAndRivals.Dev
             Function.Call(Hash.SET_MAX_WANTED_LEVEL, 0);
             Game.Player.WantedLevel = 0;
             Log.Write("AutoTest: starting (your empire is copied aside and comes back at the end)");
-            DevTools.Notify((full ? "Full Test running, about 6 minutes." : "Auto-Test running, about 5 minutes.") + " Hands off. Choose it again to stop.");
+            DevTools.Notify((full ? "Full Test running, about 8 minutes." : "Auto-Test running, about 5 minutes.") + " Hands off. Choose it again to stop.");
             Go(Step.FreeRoam);
         }
 

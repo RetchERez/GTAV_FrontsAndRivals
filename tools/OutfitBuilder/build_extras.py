@@ -226,6 +226,8 @@ def main():
                 look['uniform'] = True
                 look['legs'] = (look.get('legs') and crew.lower()) or look.get('legs')
                 look['shoes'] = crew.lower()
+                if crew == 'IR':  # the "blue" leather vest looks slate grey in the game
+                    for p in look['parts']: p.get('t', {}).pop('blue', None)
                 kept.append(look)
         assert len(kept) == 2, (crew, len(kept))
         styles[crew] = kept

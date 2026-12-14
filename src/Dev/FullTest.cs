@@ -419,6 +419,14 @@ namespace FrontsAndRivals.Dev
                         }
                     if (d != null) people.Add(new KeyValuePair<string, Dressing>(style.Key.Replace("player_", "") + " " + look.Gender + Top(look), d));
                 }
+            // Then every colour a rival crew can be given, so a wrong-looking one shows up here.
+            foreach (string crew in new[] { Owners.CrownKings, Owners.Ironside, Owners.Velvet })
+                foreach (string colour in Wardrobe.ColoursOf(crew))
+                    foreach (bool female in new[] { false, true })
+                    {
+                        Dressing d = OutfitRules.Choose(Wardrobe.Data, crew, colour, 9000, female);
+                        if (d != null) people.Add(new KeyValuePair<string, Dressing>(crew + " " + colour + (female ? " f" : " m"), d));
+                    }
             foreach (string open in new string[0]) // tops to try another shirt under: e.g. "m508"
             {
                 Dressing d = people.Where(p => p.Key.EndsWith(" " + open)).Select(p => p.Value).FirstOrDefault();
@@ -433,7 +441,7 @@ namespace FrontsAndRivals.Dev
             var row = new List<Ped>();
             Camera cam = null;
             Action clear = () => { foreach (Ped p in row) _h.Registry.Despawn(p); row.Clear(); };
-            Add("Every outfit", 150, () =>
+            Add("Every outfit", 240, () =>
             {
                 Ped me = Game.Player.Character;
                 Function.Call(Hash.SET_CLOCK_TIME, 12, 0, 0);
@@ -774,7 +782,14 @@ namespace FrontsAndRivals.Dev
                 Model ride = new Model(crew.RidesFor(0)[0]);
                 Add("A new colour for " + crew.Name, 60, () =>
                 {
-                    front = _h.Content.Fronts.First(f => _h.Empire().OwnerOf(f.Id) == crew.Id);
+                    Empire e = _h.Empire();
+                    front = _h.Content.Fronts.FirstOrDefault(f => e.OwnerOf(f.Id) == crew.Id);
+                    if (front == null) // the test empire took all of theirs: hand them another rival's
+                    {
+                        front = _h.Content.Fronts.First(f => f.Id != _rival.Id && Owners.IsCrew(e.OwnerOf(f.Id)) && _h.Content.Fronts.Count(o => e.OwnerOf(o.Id) == e.OwnerOf(f.Id)) > 1);
+                        e.SetOwner(front.Id, crew.Id);
+                        _h.Changed();
+                    }
                     _car = null;
                     ride.Request();
                     AppDomain.CurrentDomain.SetData(Working.Key, TestJob); // nobody shoots while we look
