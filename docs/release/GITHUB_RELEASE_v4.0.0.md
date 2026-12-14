@@ -6,7 +6,7 @@ More styles and matching rides for your crew, distinct fighting styles for every
 
 - Two new styles under Office > Settings > Crew Styles: Club (short-sleeve and fitted shirts, cardigans, gilets and baseball jackets) and Tactical (black combat tops with a beanie or cap in your crew colour)
 - Your crew has uniforms of its own now, one per style and each in all 19 colours, instead of borrowing the rival crews' uniforms
-- Your crew starts out in royal purple now instead of white (if you never picked a colour, yours changes too)
+- Your crew starts out in dark green now instead of white (if you never picked a colour, yours changes too)
 - Pick one or more styles at once, switch between Matching and Varied, or turn on Dress by Rank (Veterans in Tactical, Lieutenants in Club with gold extras) and Dress for the Front (Club at clubs, Tactical at the auto shop, depots and factories)
 - With Dress by Rank or Dress for the Front on, promotions and transfers re-dress spawned guards and bodyguards on the spot
 - Women's outfits now wear chains too, and beanies and caps come in all 19 crew colours

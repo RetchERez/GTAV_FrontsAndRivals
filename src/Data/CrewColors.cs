@@ -99,7 +99,7 @@ namespace FrontsAndRivals.Data
             new CrewColor { Key = "grey", Blip = 55, Text = "~c~", R = 120, G = 120, B = 120 },
         };
 
-        public const string DefaultPlayer = "purple"; // royal purple (white up to 3.4)
+        public const string DefaultPlayer = "forest"; // dark green (white up to 3.4)
 
         /// <summary>Your crew's look, picked in Settings: every guard wears it in your colour.</summary>
         public static readonly string[] Styles = { "Street", "Smart", "Biker", "Club", "Tactical" };

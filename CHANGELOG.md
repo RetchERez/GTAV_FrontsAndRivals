@@ -6,7 +6,7 @@ Your crew's wardrobe & rides:
 
 - Two new crew styles: Club (short-sleeve and fitted shirts, cardigans, gilets and baseball jackets) and Tactical (black combat tops with a beanie or cap in your crew colour, which stays on in a fight)
 - Your crew has uniforms of its own now, one per style and each in all 19 colours: baseball jackets for Street, cardigans over a shirt for Smart (with a tie in the colours it comes in), fleece gilets for Biker, open-collar shirts for Club and combat gear for Tactical; they used to borrow the rival crews' uniforms, which made it hard to tell who was who
-- Your crew starts out in royal purple now instead of white; if you never picked a colour, your crew changes to it too, and you can pick any other under Office > Settings > Crew Colour
+- Your crew starts out in dark green now instead of white; if you never picked a colour, your crew changes to it too, and you can pick any other under Office > Settings > Crew Colour
 - Pick one or more styles under Office > Settings > Crew Styles instead of just one, and switch between Matching (everyone in the same uniform) and Varied (each guard gets their own look from all the styles you ticked, still in your colour)
 - The old Mixed style is now simply Street, Smart and Biker ticked together on Varied, and saves that used it switch over on their own
 - Dress by Rank: Veterans wear Tactical and Lieutenants wear Club with gold chains, watches and shades; Dress for the Front: club guards wear Club, and auto shop, depot and factory guards wear Tactical (rank rules come first)
