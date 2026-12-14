@@ -79,6 +79,31 @@ namespace FrontsAndRivals.Rules
             return null;
         }
 
+        /// <summary>What a named rival looks like: the twelve the game starts with have it set in crews.json, anyone
+        /// promoted later gets the gender their first name has.</summary>
+        public static FaceHint LookOf(CrewDef def, CrewMember m)
+        {
+            if (m == null) return null;
+            var who = new FaceHint();
+            PersonDef p = null;
+            if (def != null)
+            {
+                if (Same(def.Boss, m)) p = def.Boss;
+                else if (def.Lieutenants != null) p = def.Lieutenants.Find(x => Same(x, m));
+            }
+            if (p != null && !string.IsNullOrEmpty(p.Gender)) who.Female = p.Gender == "f";
+            Heritage h;
+            if (p != null && Enum.TryParse(p.Heritage, true, out h)) who.Heritage = h;
+            if (who.Female == null)
+            {
+                if ((Names != null && Names.FemaleNames != null && Names.FemaleNames.Contains(m.First)) || Array.IndexOf(FallbackWomen, m.First) >= 0) who.Female = true;
+                else if ((Names != null && Names.MaleNames != null && Names.MaleNames.Contains(m.First)) || Array.IndexOf(FallbackFirsts, m.First) >= 0) who.Female = false;
+            }
+            return who;
+        }
+
+        private static bool Same(PersonDef p, CrewMember m) { return p != null && p.First == m.First && p.Last == m.Last; }
+
         private static CrewMember NewMember(EmpireState s, CrewDef def, PersonDef p, string role, Random rng)
         {
             return new CrewMember
@@ -257,6 +282,7 @@ namespace FrontsAndRivals.Rules
         private static readonly string[] CrewNicks = { "Two-Step", "Lockjaw", "Keys", "Static", "Rook", "Saint", "Flick", "Grit", "Dusty", "Echo",
             "Razor", "Blue", "Sixes", "Mute", "Cinder", "Patch", "Tex", "Wire", "Ledge", "Crow" };
         private static readonly string[] FallbackFirsts = { "Marcus", "Kendra", "Tyrone", "Dee", "Rico", "Jada", "Wes", "Cole", "Nina", "Boone", "Silas", "Mara" };
+        private static readonly string[] FallbackWomen = { "Kendra", "Dee", "Jada", "Nina", "Mara" };
         private static readonly string[] FallbackLasts = { "Reyes", "Banks", "Holloway", "Pike", "Navarro", "Crane", "Mercer", "Okafor", "Lund", "Sharp" };
 
         private static string[] Combine(List<string> a, List<string> b)

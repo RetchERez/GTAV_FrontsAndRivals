@@ -137,7 +137,7 @@ namespace FrontsAndRivals.Attacks
             for (int i = 0; i < attack.Squad; i++)
             {
                 // Everyone in the crew's colour, the leader too.
-                Dressing dr = Wardrobe.ForCrew(crew.Id, front.Number * 53 + i * 7 + attack.Squad, i == 0 && leader != null); // the leader dressed a step up
+                Dressing dr = i == 0 && leader != null ? Wardrobe.ForMember(crew, leader) : Wardrobe.ForCrew(crew.Id, front.Number * 53 + i * 7 + attack.Squad); // the leader dressed a step up
                 _dress.Add(dr);
                 _models.Add(new Model(dr != null ? Wardrobe.ModelName(dr) : (i == 0 && leader != null && leader.Model != null ? leader.Model : crew.Models[i % crew.Models.Count])));
             }
@@ -286,7 +286,7 @@ namespace FrontsAndRivals.Attacks
                     if (!pm.IsLoaded) pm = _models[pedModel];
                     Ped ped = GTA.World.CreatePed(pm, pos + new Vector3(0, 0, 2f), _spawnHeading);
                     if (ped == null) continue;
-                    if (placed < _dress.Count && pm == _models[pedModel + placed]) CrewLooks.Dress(ped, _crew.Id, _front.Number * 53 + placed * 7 + _attack.Squad, placed == 0 && _leaderMember != null, _dress[placed], placed > 0 || _leaderMember == null); // masks up, except the leader: you see who's leading
+                    if (placed < _dress.Count && pm == _models[pedModel + placed]) CrewLooks.Dress(ped, _crew.Id, placed == 0 && _leaderMember != null ? Wardrobe.MemberSeed(_leaderMember) : _front.Number * 53 + placed * 7 + _attack.Squad, placed == 0 && _leaderMember != null, _dress[placed], placed > 0 || _leaderMember == null); // masks up, except the leader: you see who's leading
                     ped.RelationshipGroup = Factions.CrewGroup(_crew.Id);
                     _registry.Track(ped);
                     ped.SetIntoVehicle(v, seat == 0 ? VehicleSeat.Driver : (VehicleSeat)(seat - 1));

@@ -25,26 +25,34 @@
         "first": "Darnell",
         "nick": "King D",
         "last": "Hayes",
-        "trait": "Ruthless"
+        "trait": "Ruthless",
+        "gender": "m",
+        "heritage": "Black"
       },
       "lieutenants": [
         {
           "first": "Dre",
           "nick": "Ledger",
           "last": "Collins",
-          "trait": "Showboat"
+          "trait": "Showboat",
+          "gender": "m",
+          "heritage": "Black"
         },
         {
           "first": "Tasha",
           "nick": "",
           "last": "Monroe",
-          "trait": "Tactician"
+          "trait": "Tactician",
+          "gender": "f",
+          "heritage": "Black"
         },
         {
           "first": "Luis",
           "nick": "Ghost",
           "last": "Arenas",
-          "trait": "Cautious"
+          "trait": "Cautious",
+          "gender": "m",
+          "heritage": "Latino"
         }
       ],
       "models": [
@@ -150,26 +158,34 @@
         "first": "Walt",
         "nick": "Anvil",
         "last": "Kessler",
-        "trait": "Ruthless"
+        "trait": "Ruthless",
+        "gender": "m",
+        "heritage": "White"
       },
       "lieutenants": [
         {
           "first": "Ray",
           "nick": "Gravel",
           "last": "Dunn",
-          "trait": "Cautious"
+          "trait": "Cautious",
+          "gender": "m",
+          "heritage": "Black"
         },
         {
           "first": "Mickey",
           "nick": "Torch",
           "last": "Boyle",
-          "trait": "Showboat"
+          "trait": "Showboat",
+          "gender": "m",
+          "heritage": "White"
         },
         {
           "first": "Hank",
           "nick": "",
           "last": "Pruitt",
-          "trait": "Ruthless"
+          "trait": "Ruthless",
+          "gender": "m",
+          "heritage": "White"
         }
       ],
       "models": [
@@ -274,26 +290,34 @@
         "first": "Celeste",
         "nick": "",
         "last": "Marchand",
-        "trait": "Tactician"
+        "trait": "Tactician",
+        "gender": "f",
+        "heritage": "White"
       },
       "lieutenants": [
         {
           "first": "Victor",
           "nick": "",
           "last": "Sato",
-          "trait": "Cautious"
+          "trait": "Cautious",
+          "gender": "m",
+          "heritage": "EastAsian"
         },
         {
           "first": "Ines",
           "nick": "",
           "last": "Kovac",
-          "trait": "Tactician"
+          "trait": "Tactician",
+          "gender": "f",
+          "heritage": "White"
         },
         {
           "first": "Julian",
           "nick": "",
           "last": "Pryce",
-          "trait": "Showboat"
+          "trait": "Showboat",
+          "gender": "m",
+          "heritage": "Black"
         }
       ],
       "models": [

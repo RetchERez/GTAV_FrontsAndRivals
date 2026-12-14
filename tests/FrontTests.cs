@@ -574,6 +574,41 @@ static class FrontTests
             foreach (var l in lackU.Styles["player_club"]) l.Uniform = false;
             T.True("Should the game lack a uniform, Matching still puts everyone in one look", Enumerable.Range(0, 60).Select(i => Top(OutfitRules.Choose(lackU, "player_club", "red", i, false, false, false))).Distinct().Count() == 1);
         }
+        {
+            // Faces: the game's own six groups
+            var all6 = (Heritage[])System.Enum.GetValues(typeof(Heritage));
+            T.True("All 42 ordinary parent faces are sorted into one group each", all6.SelectMany(h => HeritageRules.Fathers(h)).OrderBy(x => x).SequenceEqual(Enumerable.Range(0, 21))
+                && all6.SelectMany(h => HeritageRules.Mothers(h)).OrderBy(x => x).SequenceEqual(Enumerable.Range(21, 21)));
+            foreach (int step in new[] { 7, 131, 977 })
+            {
+                T.True("People standing together (seeds " + step + " apart): any three differ, any nine cover every group", Enumerable.Range(-50, 600).All(s =>
+                    Enumerable.Range(0, 3).Select(k => HeritageRules.Of(s + k * step)).Distinct().Count() == 3 && Enumerable.Range(0, 9).Select(k => HeritageRules.Of(s + k * step)).Distinct().Count() == 6));
+                T.True("...and any six include somebody Black", Enumerable.Range(0, 100).All(s => Enumerable.Range(0, 6).Any(k => HeritageRules.Of(s + k * step) == Heritage.Black)));
+            }
+            foreach (string st in new[] { "CK", "IR", "VS", "player_street" })
+            {
+                var faces = Enumerable.Range(0, 900).Select(i => OutfitRules.Choose(od, st, st == "player_street" ? "red" : CrewColors.UsualFor(st), i * 7)).Where(x => x != null).ToList();
+                int both = faces.Count(x => HeritageRules.Fathers(Heritage.Black).Contains(x.Father) && HeritageRules.Mothers(Heritage.Black).Contains(x.Mother));
+                T.True(st + ": every group turns up, " + both * 100 / faces.Count + "% with two Black parents", faces.Select(x => x.Heritage).Distinct().Count() == 6 && both > faces.Count * 0.15 && both < faces.Count * 0.27);
+            }
+            foreach (CrewDef crew in content.Crews)
+                foreach (PersonDef p in new[] { crew.Boss }.Concat(crew.Lieutenants))
+                {
+                    Heritage want;
+                    bool known = System.Enum.TryParse(p.Heritage, out want) && (p.Gender == "m" || p.Gender == "f");
+                    T.True(p.First + " " + p.Last + " looks the part, whatever their number and colour", known && Enumerable.Range(1, 60).All(id =>
+                    {
+                        FaceHint who = Nemesis.LookOf(crew, new CrewMember { Id = id, First = p.First, Last = p.Last });
+                        Dressing x = OutfitRules.ChooseFor(od, crew.Id, CrewColors.UsualFor(crew.Id), 7000 + id, true, who);
+                        return x != null && x.Female == (p.Gender == "f") && x.Heritage == want && HeritageRules.Fathers(want).Contains(x.Father) && HeritageRules.Mothers(want).Contains(x.Mother);
+                    }));
+                }
+            NamesFile poolBefore = Nemesis.Names;
+            Nemesis.Names = content.Names;
+            T.True("Anyone promoted later has the gender of their first name", content.Names.FemaleNames.All(n => Nemesis.LookOf(content.Crews[0], new CrewMember { First = n, Last = "x" }).Female == true)
+                && content.Names.MaleNames.All(n => Nemesis.LookOf(content.Crews[0], new CrewMember { First = n, Last = "x" }).Female == false));
+            Nemesis.Names = poolBefore;
+        }
         T.True("The same guard always looks the same", OutfitRules.Choose(od, "player_street", "red", 42).Hair == OutfitRules.Choose(od, "player_street", "red", 42).Hair);
         T.True("Stragglers: an attacker who gets no nearer for 12 s is brought closer, a car after 20 s", StreamRules.Straggling(300f, 12000, 300f, false, false) && !StreamRules.Straggling(300f, 11000, 300f, false, false) && !StreamRules.Straggling(300f, 12000, 300f, false, true) && StreamRules.Straggling(300f, 20000, 300f, false, true));
         T.True("...but not at the door or in the fight, and later when you're close by", !StreamRules.Straggling(15f, 99000, 300f, false, false) && !StreamRules.Straggling(70f, 99000, 30f, true, false) && !StreamRules.Straggling(100f, 30000, 50f, false, false) && StreamRules.Straggling(100f, 40000, 50f, false, false));

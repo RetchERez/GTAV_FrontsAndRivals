@@ -14,6 +14,14 @@ Your crew's wardrobe & rides:
 - Women's outfits now wear chains too, and beanies and caps come in all 19 crew colours
 - Crew rides follow your styles: hangout cars and Call in the Crew rides match the styles your crew is wearing (Call in the Crew always sends 4-seat vehicles so your whole crew fits)
 
+Faces:
+
+- Everyone's face now comes from one of the game's own six groups: Black, white, Latino, East Asian, South Asian and Middle Eastern; the old random mix made most people look alike, and clearly Black characters were rare
+- Every group turns up in your crew and in all three rival crews, and people who stand guard or attack together are always a mix
+- Your guards get a new face once because of this; their names, ranks and clothes stay the same
+- Rival bosses and lieutenants look the part: the right gender for their name, and the same face at their front and in every attack they lead
+- Staff at your fronts are more mixed too, and a few Native American surnames joined the name list
+
 Rivals:
 
 - Rival Colours under Office > Settings: pick a colour for each rival crew, and their clothes, cars, map icons, turf and names all change on the spot; each crew is offered the colours its uniform comes in, and two crews can never end up with the same one

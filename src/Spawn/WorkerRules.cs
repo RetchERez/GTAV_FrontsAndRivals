@@ -72,21 +72,22 @@ namespace FrontsAndRivals.Spawn
             }
         }
 
-        /// <summary>Ped models by kind of business, women and men mixed (names checked against the game's ped list).</summary>
+        /// <summary>Ped models by kind of business, women and men mixed, and no business with staff of one
+        /// background only (names and faces checked against the game's own files).</summary>
         public static string[] Models(string frontId)
         {
             switch (Kind(frontId))
             {
-                case "carwash": return new[] { "s_m_m_autoshop_01", "s_f_y_shop_low", "s_m_y_valet_01" };
-                case "autoshop": return new[] { "s_m_m_autoshop_01", "s_f_y_shop_mid", "s_m_m_autoshop_02" };
-                case "cafe": case "diner": case "restaurant": case "noodles": return new[] { "s_m_y_waiter_01", "s_f_y_shop_mid", "s_m_y_chef_01" };
-                case "jewelry": return new[] { "s_f_m_shop_high", "s_m_y_shop_mask" };
-                case "shop": case "liquor": case "market": case "mall": case "plaza": return new[] { "mp_m_shopkeep_01", "s_f_y_shop_low", "s_f_y_shop_mid" };
-                case "motel": return new[] { "s_f_m_maid_01", "s_m_m_janitor" };
-                case "bar": case "lounge": return new[] { "s_m_y_barman_01", "s_f_y_bartender_01" };
+                case "carwash": return new[] { "s_m_m_autoshop_01", "s_f_y_factory_01", "s_m_y_valet_01" };
+                case "autoshop": return new[] { "s_m_m_autoshop_01", "s_f_y_factory_01", "s_m_m_lathandy_01" };
+                case "cafe": case "diner": case "restaurant": case "noodles": return new[] { "s_m_y_waiter_01", "s_f_y_shop_mid", "s_m_y_chef_01", "s_m_y_busboy_01" };
+                case "jewelry": return new[] { "s_f_m_shop_high", "a_m_y_business_01", "a_f_y_business_04" };
+                case "shop": case "liquor": case "market": case "mall": case "plaza": return new[] { "mp_m_shopkeep_01", "a_f_y_business_04", "s_f_y_shop_mid", "a_f_y_business_03" };
+                case "motel": return new[] { "s_f_m_maid_01", "s_m_m_janitor", "s_f_y_factory_01" };
+                case "bar": case "lounge": return new[] { "s_m_y_barman_01", "s_f_y_bartender_01", "s_m_y_waiter_01" };
                 case "club": return new[] { "s_m_m_bouncer_01", "s_f_y_bartender_01" };
-                case "depot": case "factory": return new[] { "s_m_y_factory_01", "a_f_m_eastsa_01", "s_m_m_dockwork_01" };
-                default: return new[] { "s_m_m_janitor", "s_f_y_shop_low" };
+                case "depot": case "factory": return new[] { "s_m_y_factory_01", "s_f_y_factory_01", "s_m_m_dockwork_01", "a_f_m_eastsa_01" };
+                default: return new[] { "s_m_m_janitor", "s_f_y_factory_01", "s_f_y_shop_low" };
             }
         }
 

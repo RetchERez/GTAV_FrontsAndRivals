@@ -10,7 +10,7 @@ namespace FrontsAndRivals.Spawn
 {
     public static class CrewLooks
     {
-        private sealed class Person { public Ped Ped; public string Crew, Colour; public int Seed; public bool Lead, Masked, Dressed, Female; }
+        private sealed class Person { public Ped Ped; public string Crew, Colour; public int Seed; public bool Lead, Masked, Dressed, Female; public FaceHint Who; }
         private sealed class Ride { public Vehicle Car; public string Crew, Colour; }
 
         private static readonly List<Person> _people = new List<Person>();
@@ -22,7 +22,7 @@ namespace FrontsAndRivals.Spawn
         {
             if (ped == null || !ped.Exists()) return;
             if (d != null) Wardrobe.Apply(ped, d, masked);
-            _people.Add(new Person { Ped = ped, Crew = crewId, Seed = seed, Lead = lead, Masked = masked, Dressed = d != null, Female = d != null && d.Female, Colour = d != null ? d.Colour : CrewColors.ForCrew(crewId) });
+            _people.Add(new Person { Ped = ped, Crew = crewId, Seed = seed, Lead = lead, Masked = masked, Dressed = d != null, Female = d != null && d.Female, Who = d != null ? d.Who : null, Colour = d != null ? d.Colour : CrewColors.ForCrew(crewId) });
         }
 
         /// <summary>Paints a rival crew's car: their colour, with a darker shade of it as the second colour.</summary>
@@ -45,7 +45,7 @@ namespace FrontsAndRivals.Spawn
                 p.Colour = now;
                 if (p.Dressed)
                 {
-                    Dressing d = Wardrobe.ForCrew(p.Crew, p.Seed, p.Lead);
+                    Dressing d = Wardrobe.ForCrew(p.Crew, p.Seed, p.Lead, p.Who);
                     if (d != null && d.Female == p.Female) Wardrobe.Apply(p.Ped, d, p.Masked);
                 }
                 Dot(p.Ped.AttachedBlip, now);
@@ -70,7 +70,7 @@ namespace FrontsAndRivals.Spawn
         {
             var l = new List<KeyValuePair<Ped, Dressing>>();
             foreach (Person p in _people)
-                if (p.Crew == crewId && p.Dressed && p.Ped.Exists() && !p.Ped.IsDead) l.Add(new KeyValuePair<Ped, Dressing>(p.Ped, Wardrobe.ForCrew(p.Crew, p.Seed, p.Lead)));
+                if (p.Crew == crewId && p.Dressed && p.Ped.Exists() && !p.Ped.IsDead) l.Add(new KeyValuePair<Ped, Dressing>(p.Ped, Wardrobe.ForCrew(p.Crew, p.Seed, p.Lead, p.Who)));
             return l;
         }
 

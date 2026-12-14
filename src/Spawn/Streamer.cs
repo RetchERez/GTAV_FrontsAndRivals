@@ -496,7 +496,7 @@ namespace FrontsAndRivals.Spawn
                 int pick = Markers.Hash(f.Def.Id) + post * 7;
                 // The boss stands the first post at the crew's biggest front, in person (in place of a soldier).
                 CrewMember boss = post == 0 && f.Def.Id == Nemesis.BossFront(_empire.State, _content, f.Owner) ? cs.Boss : null;
-                Dressing dress = boss != null ? Wardrobe.ForCrew(f.Owner, 7000 + boss.Id, true) : Wardrobe.ForCrew(f.Owner, pick); // in the crew's colour
+                Dressing dress = boss != null ? Wardrobe.ForMember(crew, boss) : Wardrobe.ForCrew(f.Owner, pick); // in the crew's colour
                 string model = dress != null ? Wardrobe.ModelName(dress) : crew.Models[Math.Abs(f.Def.Id.GetHashCode() + post * 7) % crew.Models.Count];
                 int tier = f.Def.Tier, grudge = cs.Grudge + Heat.ExtraGrudge(_empire.State.Heat); // on alert: heavier guns
                 int index = post;
@@ -506,7 +506,7 @@ namespace FrontsAndRivals.Spawn
                 {
                     SpawnCrewGuard(slot, crew, CrewSpot(front.Def, index), hour, pick, tier, grudge, starter);
                     if (slot.Ped != null && boss != null) MakeBoss(slot, boss);
-                    if (slot.Ped != null) CrewLooks.Dress(slot.Ped, front.Owner, boss != null ? 7000 + boss.Id : pick, boss != null, dress);
+                    if (slot.Ped != null) CrewLooks.Dress(slot.Ped, front.Owner, boss != null ? Wardrobe.MemberSeed(boss) : pick, boss != null, dress);
                     if (front.Alerted && slot.Ped != null) { slot.Ped.BlockPermanentEvents = false; slot.Ped.Task.FightAgainstHatedTargets(60f); }
                     else if (front.Watch == Watch.Warning && !front.AtPeace && slot.Ped != null) { WatchFx.Raise(slot.Ped); WatchFx.Blip(_content, slot.Ped, front.Owner); } // joins the warning
                     else if (front.Watch != Watch.Calm && slot.Ped != null) WatchFx.Eye(slot.Ped); // joins in keeping an eye on you

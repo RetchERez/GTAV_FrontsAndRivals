@@ -118,6 +118,55 @@ namespace FrontsAndRivals.Data
         public float BeardOpacity;
         public int Brows;                    // eyebrow style
         public float BrowsOpacity;
+        public Heritage Heritage;            // the group both parents' faces come from (one in seven has a parent from another)
+        public FaceHint Who;                 // set for a named rival: their fixed gender and background
+    }
+
+    /// <summary>The six groups the game itself sorts its 42 parent faces into.</summary>
+    public enum Heritage { White, Black, Latino, EastAsian, SouthAsian, MiddleEastern }
+
+    /// <summary>What a named person has to look like: null = anything goes.</summary>
+    public sealed class FaceHint
+    {
+        public bool? Female;
+        public Heritage? Heritage;
+    }
+
+    /// <summary>Whose face somebody gets. A face is blended from a father (0-20) and a mother (21-41); two parents picked at
+    /// random nearly always blur into the same in-between look, so both come from one group.</summary>
+    public static class HeritageRules
+    {
+        // Read off the names of the game's own head textures (mp_m_freemode_01/head_diff_NNN_a_whi, _bla, _lat, _chi, _pak, _ara).
+        private static readonly int[][] Dads = { new[] { 0, 1, 12, 13 }, new[] { 2, 3, 14, 15 }, new[] { 4, 5, 16 }, new[] { 6, 7, 17, 18 }, new[] { 8, 9, 19 }, new[] { 10, 11, 20 } };
+        private static readonly int[][] Mums = { new[] { 21, 22, 33, 34 }, new[] { 23, 24, 35, 36 }, new[] { 25, 26, 37, 38 }, new[] { 27, 28, 39, 40 }, new[] { 29, 30 }, new[] { 31, 32, 41 } };
+
+        // Nine places going round. People who stand together have seeds 7, 131 or 977 apart, so they land on different
+        // places: any three next to each other differ, and any nine cover every group.
+        private static readonly Heritage[] Deck =
+        {
+            Heritage.Black, Heritage.Latino, Heritage.White, Heritage.Black, Heritage.Latino, Heritage.White,
+            Heritage.EastAsian, Heritage.SouthAsian, Heritage.MiddleEastern
+        };
+
+        public static Heritage Of(int seed) { return Deck[((seed % Deck.Length) + Deck.Length) % Deck.Length]; }
+
+        public static int[] Fathers(Heritage h) { return Dads[(int)h]; }
+        public static int[] Mothers(Heritage h) { return Mums[(int)h]; }
+
+        private static int Pick(int seed, int salt, int count) { return (int)(OutfitRules.Scatter(unchecked(seed * 31 + salt)) % (uint)count); }
+
+        /// <summary>Gives somebody their parents. A named person always has both from their own group.</summary>
+        public static void Set(Dressing d, int seed, Heritage? given)
+        {
+            Heritage h = given ?? Of(seed), other = h;
+            if (given == null && Pick(seed, 109, 7) == 0) other = (Heritage)(((int)h + 1 + Pick(seed, 113, 5)) % 6);
+            int[] dads = Dads[(int)(d.Female ? other : h)], mums = Mums[(int)(d.Female ? h : other)];
+            d.Heritage = h;
+            d.Father = dads[Pick(seed, 41, dads.Length)];
+            d.Mother = mums[Pick(seed, 37, mums.Length)];
+            // With a parent from another group the skin sits between the two, nearer their own gender's parent.
+            if (other != h) d.SkinMix = d.Female ? 0.2f + Pick(seed, 53, 31) / 100f : 0.5f + Pick(seed, 53, 31) / 100f;
+        }
     }
 
     public static class OutfitRules
@@ -367,17 +416,27 @@ namespace FrontsAndRivals.Data
             if (data.Hair != null) data.Hair.TryGetValue(g, out hair);
             d.Hair = hair != null && hair.Count > 0 ? hair[Pick(seed, 23, hair.Count)] : 0;
             d.HairTint = data.HairTints != null && data.HairTints.Count > 0 ? data.HairTints[Pick(seed, 29, data.HairTints.Count)] : 0;
-            // Faces: a mother (21-41) and a father (0-20), mixed towards one side by gender.
-            d.Mother = 21 + Pick(seed, 37, 21);
-            d.Father = Pick(seed, 41, 21);
+            // Faces: a mother and a father, mixed towards one side by gender.
             d.ShapeMix = female ? 0.1f + Pick(seed, 43, 30) / 100f : 0.6f + Pick(seed, 47, 30) / 100f;
             d.SkinMix = Pick(seed, 53, 101) / 100f;
+            HeritageRules.Set(d, seed, null);
             d.Extras = ChooseExtras(data, style, colour, look, female, seed, lead);
             // Under a hat or helmet: a short cut, so long hair never pokes through.
             List<int> shortHair;
             if (d.Extras.Exists(x => x.Slot == "hat") && data.HatHair != null && data.HatHair.TryGetValue(g, out shortHair) && shortHair.Count > 0)
                 d.Hair = shortHair[Pick(seed, 59, shortHair.Count)];
             Faces(d, female, seed, data.HairTints);
+            return d;
+        }
+
+        /// <summary>A named rival: the gender and background that go with their name.</summary>
+        public static Dressing ChooseFor(OutfitData data, string style, string colour, int seed, bool lead, FaceHint who)
+        {
+            if (who == null) return Choose(data, style, colour, seed, null, lead);
+            Dressing d = Choose(data, style, colour, seed, who.Female, lead) ?? Choose(data, style, colour, seed, null, lead);
+            if (d == null) return null;
+            d.Who = who;
+            if (who.Heritage.HasValue) HeritageRules.Set(d, seed, who.Heritage);
             return d;
         }
 

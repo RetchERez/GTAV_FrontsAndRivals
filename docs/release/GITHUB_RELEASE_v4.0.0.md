@@ -13,6 +13,12 @@ More styles and matching rides for your crew, distinct fighting styles for every
 - Hangout cars and Call in the Crew rides match the styles your crew is wearing, with 4-seat vehicles guaranteed when calling in backup
 - Guards you call in who only own a knife borrow a pistol for the call
 
+## Faces
+
+- Your crew and every rival crew are a real mix now: Black, white, Latino, East Asian, South Asian and Middle Eastern faces, with a mix in every group you meet (your guards get a new face once; names, ranks and clothes stay)
+- Rival bosses and lieutenants have the right gender for their name, and the same face wherever you meet them
+- Staff at your fronts are more mixed too
+
 ## Rival crews
 
 - Rival Colours under Office > Settings: pick a colour for each rival crew, and their clothes, cars, map icons, turf and names change on the spot

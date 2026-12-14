@@ -18,6 +18,9 @@ namespace FrontsAndRivals.Data
         [DataMember(Name = "nick")] public string Nick;
         [DataMember(Name = "last")] public string Last;
         [DataMember(Name = "trait")] public string Trait;
+        /// <summary>"m" or "f", and the group their face comes from (a Data.Heritage name).</summary>
+        [DataMember(Name = "gender")] public string Gender;
+        [DataMember(Name = "heritage")] public string Heritage;
     }
 
     [DataContract]

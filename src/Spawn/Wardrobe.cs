@@ -121,6 +121,13 @@ namespace FrontsAndRivals.Spawn
         /// <param name="lead">A boss or lieutenant: dressed a step up (gold chain, watch, shades).</param>
         public static Dressing ForCrew(string crewId, int seed, bool lead) { return Enabled ? OutfitRules.Choose(Data, crewId, CrewColors.ForCrew(crewId), seed, null, lead) : null; }
 
+        public static Dressing ForCrew(string crewId, int seed, bool lead, FaceHint who) { return Enabled ? OutfitRules.ChooseFor(Data, crewId, CrewColors.ForCrew(crewId), seed, lead, who) : null; }
+
+        /// <summary>A boss or lieutenant by name: the same person wherever you meet them.</summary>
+        public static Dressing ForMember(CrewDef crew, CrewMember m) { return ForCrew(crew.Id, MemberSeed(m), true, FrontsAndRivals.Rules.Nemesis.LookOf(crew, m)); }
+
+        public static int MemberSeed(CrewMember m) { return 7000 + m.Id; }
+
         /// <summary>One of your guards: your colour, the guard's own gender, the same look every time.
         /// Respects Matching/Varied, multi-style, Dress by Rank and Dress for the Front.</summary>
         public static Dressing ForGuard(GuardState g)
