@@ -344,10 +344,13 @@ namespace FrontsAndRivals.Dev
                     {
                         Picture("messages " + code);
                         _mark = 1;
+                        string theirs = Paint.Front(_rival), crewName = _h.Content.Crew(_h.Empire().OwnerOf(_rival.Id)).Tagged;
                         if (code == own) _h.Banners.Show(Lang.T("attack.banner.frontTaken"), Paint.FrontFull(_h.Content.Front("carwash_handson")), true);
+                        else if (code == "de") _h.Banners.Show(Lang.T("attack.banner.frontLost"), Lang.T("attack.banner.frontLostText", "crew", crewName, "front", theirs));
+                        else _h.Banners.Show(Lang.T("attack.banner.frontTaken"), Lang.T("attack.raid.wonBanner", "front", Paint.FrontFull(_h.Content.Front("carwash_handson")), "crew", crewName), true);
                     }
                     if (InStage < 6000) return false;
-                    if (code == own) Picture("the big banner");
+                    Picture("the big banner " + code);
                     if (_pictures == 0) Note("The messages were shown in " + code + ". Judge their size by eye.");
                     return true;
                 });

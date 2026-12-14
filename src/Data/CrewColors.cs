@@ -19,7 +19,7 @@ namespace FrontsAndRivals.Data
     }
 
     /// <summary>Colour inside messages, help boxes and subtitles. Kept to what matters: a person, crew or front wears the
-    /// colour of the gang it belongs to (yours is the one you picked), places are bold, and money is green. Not for blips, banners or menu titles.</summary>
+    /// colour of the gang it belongs to (yours is the one you picked), places are bold, and money is green. The big banners too. Not for blips or menu titles.</summary>
     public static class Paint
     {
         /// <summary>Who owns a front right now, and the colour you picked (Main supplies both).</summary>

@@ -290,7 +290,7 @@ namespace FrontsAndRivals.Attacks
                     Rules.Attacks.History(s).Bosses++;
                     leader.AddLog(Lang.T("attack.log.killedAt", "front", front.ShortName));
                     o.Events.AddRange(Nemesis.OnMemberDied(s, _content, cs, leader, front.ShortName, _rng(), s.Day));
-                    _banners.Show(Lang.T("attack.banner.nemesisKilled"), Lang.T("attack.banner.wontBeBack", "leader", leader.DisplayName));
+                    _banners.Show(Lang.T("attack.banner.nemesisKilled"), Lang.T("attack.banner.wontBeBack", "leader", Paint.Of(crew.Id, leader.DisplayName)));
                     Sounds.Play(Cue.NemesisKilled);
                 }
                 else if (won && leader.Alive)
@@ -340,7 +340,7 @@ namespace FrontsAndRivals.Attacks
                 if (wasThere)
                 {
                     // No pay for defending your own front: keeping it is the reward.
-                    _banners.Show(Lang.T("attack.banner.frontDefended"), Lang.T("attack.banner.frontDefendedText", "crew", crew.Name, "front", front.ShortName));
+                    _banners.Show(Lang.T("attack.banner.frontDefended"), Lang.T("attack.banner.frontDefendedText", "crew", crew.Tagged, "front", Paint.Front(front)));
                     Log.Write("Director: defended in person");
                 }
                 Sounds.Play(Cue.FrontDefended);
@@ -355,7 +355,7 @@ namespace FrontsAndRivals.Attacks
             {
                 Rules.Attacks.History(e.State).Lost++;
                 _notifierPost(NoteKind.AttackResult, Lang.T("attack.office"), Lang.T("attack.subject.lost", "front", Paint.Front(front)), _content.Lines.Pick(rng, "lost", tokens));
-                _banners.Show(Lang.T("attack.banner.frontLost"), Lang.T("attack.banner.frontLostText", "crew", crew.Name, "front", front.ShortName));
+                _banners.Show(Lang.T("attack.banner.frontLost"), Lang.T("attack.banner.frontLostText", "crew", crew.Tagged, "front", Paint.Front(front)));
                 Sounds.Play(Cue.FrontLost);
                 if (leader != null && leader.LeaderTrait == LeaderTrait.Showboat)
                     _notifierPost(NoteKind.Taunt, Paint.Of(a.Crew, leader.DisplayName), crew.Tagged, _content.Lines.Pick(rng, "tauntAfterWin", tokens));
@@ -456,7 +456,7 @@ namespace FrontsAndRivals.Attacks
             boss.Alive = false;
             boss.AddLog(Lang.T("attack.log.killedAt", "front", front.ShortName));
             if (byYou) Rules.Attacks.History(e.State).Bosses++;
-            if (byYou) { _banners.Show(Lang.T("attack.banner.nemesisKilled"), Lang.T("attack.banner.wontBeBack", "leader", boss.DisplayName)); Sounds.Play(Cue.NemesisKilled); }
+            if (byYou) { _banners.Show(Lang.T("attack.banner.nemesisKilled"), Lang.T("attack.banner.wontBeBack", "leader", Paint.Of(crewId, boss.DisplayName))); Sounds.Play(Cue.NemesisKilled); }
             foreach (Nemesis.Event ev in Nemesis.OnMemberDied(e.State, _content, cs, boss, front.ShortName, _rng(), e.State.Day))
             {
                 string line = _content.Lines.Pick(_rng(), ev.Moment, Colored(ev.Tokens, crew));
@@ -479,7 +479,7 @@ namespace FrontsAndRivals.Attacks
             Rules.Attacks.GracePeriod(e.State, front.Id, _now());
             bool first = e.OwnedCount() == 1 && e.LivingCount() == 0;
             bool ruledAll = CheckRuledAll(e);
-            if (!ruledAll) _banners.Show(Lang.T("attack.banner.frontTaken"), front.Name, true);
+            if (!ruledAll) _banners.Show(Lang.T("attack.banner.frontTaken"), Paint.FrontFull(front), true);
             Sounds.Play(Cue.FrontTaken);
             if (OnTaken != null) OnTaken(front);
             // One text per takeover: the whole city, or a crew's last front, says it all; then no threat on top either.
@@ -523,7 +523,7 @@ namespace FrontsAndRivals.Attacks
             {
                 Sounds.Play(Cue.FrontTaken);
                 bool ruledAll = CheckRuledAll(e);
-                if (!ruledAll) _banners.Show(Lang.T("attack.banner.frontTaken"), Lang.T("attack.raid.wonBanner", "front", front.Name, "crew", crew.Name), true);
+                if (!ruledAll) _banners.Show(Lang.T("attack.banner.frontTaken"), Lang.T("attack.raid.wonBanner", "front", Paint.FrontFull(front), "crew", crew.Tagged), true);
                 _notifierPost(NoteKind.FrontChange, Lang.T("attack.office"), Lang.T("attack.subject.ours", "front", Paint.Front(front)), Lang.T("attack.raid.wonText", "crew", crew.Tagged, "front", Paint.Front(front), "cost", cost));
                 bool wiped = !ruledAll && CheckCrewWiped(e, o.CrewId, crew); // the raid text stays: it has the cost
                 CrewState raided = Nemesis.Crew(e.State, o.CrewId);

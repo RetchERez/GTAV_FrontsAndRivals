@@ -38,7 +38,7 @@ Office & polish:
 - Other mods can tell this one that you're working a job: rival crews then leave you alone unless you attack them, and give you a full warning if you're still there when it ends
 - The Office makes room for other mods that share the same one-menu-at-a-time rule; attackers running from a lost fight no longer take a car that a mission or another mod is using
 - Every tip, timer and number in the Office was checked against what the game really does, and the wrong ones fixed: a front is yours the moment its last soldier drops, new recruits wait until the next morning, and income and wages now include the INI's multipliers
-- Names in messages wear their gang's colour: the people, the crew and the front each in the colour of whoever they belong to, with money in green and place names and your own people's names in bold
+- Names in messages wear their gang's colour: the people, the crew and the front each in the colour of whoever they belong to, with money in green and place names and your own people's names in bold; the big Front Taken and Front Lost banners do it too, and long ones are no longer cut off in Russian, Korean or Japanese
 - A crew's type and its leaders' characters are now translated in every language, and messages are never cut off in any alphabet
 - Messages, tips and the attack alert are shorter in every language, and the midnight report shows what matters most with the rest under Messages
 - An attack alert arrives right away instead of waiting its turn, and never after the attack is already over
