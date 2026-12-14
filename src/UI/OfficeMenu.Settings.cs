@@ -89,6 +89,34 @@ namespace FrontsAndRivals.UI
         private void ListSettings(Empire e)
         {
             SetTitles(_list, Lang.T("office.settings.title"), Lang.T("office.settings.subtitle"));
+            // What a new player looks for first, then your crew, the map, messages and sound, and the rare ones last.
+            AddListRow(Row(Lang.T("office.help.title"), Lang.T("office.settings.help.desc"), ""), HowItWorks, true);
+            AddListRow(Row(Lang.T("office.settings.gameplay.title"), Lang.T("office.settings.gameplay.desc"), Difficulty.Label(e.State.Difficulty)), GameplayPage, true);
+
+            List<CrewColor> mine = CrewColors.Choices(Owners.Player, e.State.CrewColor, null);
+            var color = new NativeListItem<string>(Lang.T("office.settings.colour.title"), Lang.T("office.settings.colour.desc"), mine.ConvertAll(c => c.Name).ToArray());
+            color.SelectedIndex = Math.Max(0, mine.FindIndex(c => c.Key == CrewColors.Get(e.State.CrewColor).Key));
+            color.ItemChanged += (s, a) => Safe("setting", () => { e.State.CrewColor = mine[color.SelectedIndex].Key; Changed(true); });
+            AddListRow(color, null, false);
+
+            AddListRow(Row(Lang.T("office.settings.rivalColours.title"), Lang.T("office.settings.rivalColours.desc"), ""), RivalColoursPage, true);
+            AddListRow(Row(Lang.T("office.settings.styles.title"), Lang.T("office.settings.styles.desc"), StylesBadge(e)), CrewStylesPage, true);
+
+            string[] turfModes = { Lang.T("office.settings.turfMap.pause"), Lang.T("office.settings.turfMap.radar"), Lang.T("office.settings.turfMap.off") };
+            string[] turfKeys = { "map", "radar", "off" };
+            var turfMap = new NativeListItem<string>(Lang.T("office.settings.turfMap.title"), Lang.T("office.settings.turfMap.desc"), turfModes);
+            turfMap.SelectedIndex = Math.Max(0, Array.IndexOf(turfKeys, e.State.TurfMap ?? "map"));
+            turfMap.ItemChanged += (s, a) => Safe("setting", () => { e.State.TurfMap = turfKeys[turfMap.SelectedIndex]; Changed(true); });
+            AddListRow(turfMap, null, false);
+
+            var blips = new NativeCheckboxItem(Lang.T("office.settings.blips.title"), Lang.T("office.settings.blips.desc"), !e.State.HideBlips);
+            blips.CheckboxChanged += (s, a) => Safe("setting", () => { e.State.HideBlips = !blips.Checked; Changed(true); });
+            AddListRow(blips, null, false);
+
+            var route = new NativeCheckboxItem(Lang.T("office.settings.route.title"), Lang.T("office.settings.route.desc"), !e.State.RouteOff);
+            route.CheckboxChanged += (s, a) => Safe("setting", () => { e.State.RouteOff = !route.Checked; Changed(true); });
+            AddListRow(route, null, false);
+
             // Saved values stay English keys; only the shown labels come from the language table.
             string[] levels = { "All", "Important", "Minimal" };
             string[] levelLabels = { Lang.T("office.settings.notify.all"), Lang.T("office.settings.notify.important"), Lang.T("office.settings.notify.minimal") };
@@ -102,32 +130,6 @@ namespace FrontsAndRivals.UI
             sfx.Enabled = _config.SoundEffects;
             sfx.CheckboxChanged += (s, a) => Safe("setting", () => { e.State.SoundOff = !sfx.Checked; Changed(false); if (sfx.Checked) Sounds.Play(Cue.Purchase); });
             AddListRow(sfx, null, false);
-
-            var route = new NativeCheckboxItem(Lang.T("office.settings.route.title"), Lang.T("office.settings.route.desc"), !e.State.RouteOff);
-            route.CheckboxChanged += (s, a) => Safe("setting", () => { e.State.RouteOff = !route.Checked; Changed(true); });
-            AddListRow(route, null, false);
-
-            var blips = new NativeCheckboxItem(Lang.T("office.settings.blips.title"), Lang.T("office.settings.blips.desc"), !e.State.HideBlips);
-            blips.CheckboxChanged += (s, a) => Safe("setting", () => { e.State.HideBlips = !blips.Checked; Changed(true); });
-            AddListRow(blips, null, false);
-
-            string[] turfModes = { Lang.T("office.settings.turfMap.pause"), Lang.T("office.settings.turfMap.radar"), Lang.T("office.settings.turfMap.off") };
-            string[] turfKeys = { "map", "radar", "off" };
-            var turfMap = new NativeListItem<string>(Lang.T("office.settings.turfMap.title"), Lang.T("office.settings.turfMap.desc"), turfModes);
-            turfMap.SelectedIndex = Math.Max(0, Array.IndexOf(turfKeys, e.State.TurfMap ?? "map"));
-            turfMap.ItemChanged += (s, a) => Safe("setting", () => { e.State.TurfMap = turfKeys[turfMap.SelectedIndex]; Changed(true); });
-            AddListRow(turfMap, null, false);
-
-            List<CrewColor> mine = CrewColors.Choices(Owners.Player, e.State.CrewColor, null);
-            var color = new NativeListItem<string>(Lang.T("office.settings.colour.title"), Lang.T("office.settings.colour.desc"), mine.ConvertAll(c => c.Name).ToArray());
-            color.SelectedIndex = Math.Max(0, mine.FindIndex(c => c.Key == CrewColors.Get(e.State.CrewColor).Key));
-            color.ItemChanged += (s, a) => Safe("setting", () => { e.State.CrewColor = mine[color.SelectedIndex].Key; Changed(true); });
-            AddListRow(color, null, false);
-
-            AddListRow(Row(Lang.T("office.settings.rivalColours.title"), Lang.T("office.settings.rivalColours.desc"), ""), RivalColoursPage, true);
-
-            AddListRow(Row(Lang.T("office.settings.styles.title"), Lang.T("office.settings.styles.desc"), StylesBadge(e)), CrewStylesPage, true);
-            AddListRow(Row(Lang.T("office.settings.gameplay.title"), Lang.T("office.settings.gameplay.desc"), Difficulty.Label(e.State.Difficulty)), GameplayPage, true);
 
             if (LanguageNow != null && LanguageSet != null)
             {
@@ -154,16 +156,6 @@ namespace FrontsAndRivals.UI
                 AddListRow(lang, null, false);
             }
 
-            if (OpenDevTools != null)
-            {
-                NativeItem dev = Row("Dev Tools", "Testing tools: force an attack, add cash, scout fronts. Shown because DevTools=true.", "");
-                Opens(dev);
-                dev.Activated += (s, a) => { CloseAll(); OpenDevTools(); };
-                AddListRow(dev, null, false);
-            }
-
-            AddListRow(Row(Lang.T("office.help.title"), Lang.T("office.settings.help.desc"), ""), HowItWorks, true);
-
             NativeItem tips = Row(Lang.T("office.settings.tips.title"), Lang.T("office.settings.tips.desc"), "");
             tips.Activated += (s, a) => Safe("tips", () => { Tips.Reset(); Changed(false); OnScreen.Feed(Lang.T("office.settings.tips.done")); });
             AddListRow(tips, null, false);
@@ -173,6 +165,14 @@ namespace FrontsAndRivals.UI
 
             if (StartOver != null)
                 AddListRow(Row(Lang.T("office.settings.newEmpire.title"), Lang.T("office.settings.newEmpire.desc"), ""), ConfirmStartOver, true);
+
+            if (OpenDevTools != null)
+            {
+                NativeItem dev = Row("Dev Tools", "Testing tools: force an attack, add cash, scout fronts. Shown because DevTools=true.", "");
+                Opens(dev);
+                dev.Activated += (s, a) => { CloseAll(); OpenDevTools(); };
+                AddListRow(dev, null, false);
+            }
 
             NativeItem version = Row(Lang.T("office.settings.version.title"), Lang.T("office.settings.version.desc"), Main.ModVersion);
             version.Enabled = false;

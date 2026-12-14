@@ -34,6 +34,7 @@ Front perks:
 
 Office & polish:
 
+- A front of yours shows its defense and what it pays on two separate lines, and How It Works is now the first thing in Settings
 - Tidier Settings menu: Difficulty, Attack Frequency, Rival Turf Moves, Live Defenses, Permanent Death and Front Perks now live under Settings > Gameplay
 - Send Crew Home: send called-in backup home early from Office > Guards; if they haven't reached you yet, you can still call them again that day
 - The Office tells you when you take a rival crew's last front or when every front in Los Santos is yours; pressing O or calling it during a mission now tells you it's closed instead of doing nothing, and it stays open during street events

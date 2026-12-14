@@ -96,6 +96,7 @@ namespace FrontsAndRivals.Dev
             _report.Clear(); _pass = _fail = 0;
             _full = full; _quick = quick;
             _expectPause = _holdButtons = false;
+            Pretend = PauseReason.None; _stuckSince = 0;
             _returnCharacter = Escorts.CharacterNow();
             _undo.Clear(); _atEnd.Clear();
             RememberCash();
@@ -411,6 +412,7 @@ namespace FrontsAndRivals.Dev
         private void Finish()
         {
             _step = Step.Idle;
+            Pretend = PauseReason.None;
             try
             {
                 Undo();

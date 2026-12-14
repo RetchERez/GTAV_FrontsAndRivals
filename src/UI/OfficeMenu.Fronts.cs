@@ -52,12 +52,6 @@ namespace FrontsAndRivals.UI
             return n;
         }
 
-        /// <param name="defense">Negative: a rival's front, where the number isn't known, so only the income bar shows.</param>
-        private static NativeStatsPanel FrontBars(double defense, int income)
-        {
-            if (defense < 0) return new NativeStatsPanel(new NativeStatsInfo(Lang.T("office.stat.income"), Bar(income, 3000)));
-            return new NativeStatsPanel(new NativeStatsInfo(Lang.T("office.stat.defense"), Bar(defense, 300)), new NativeStatsInfo(Lang.T("office.stat.income"), Bar(income, 3000)));
-        }
 
         private static NativeItem PerkRow(PerkKind kind)
         {
@@ -90,9 +84,14 @@ namespace FrontsAndRivals.UI
                 pays = Lang.Plural("office.front.paysHeld", days, "tonight", Money(tonight), "base", Money(e.BaseIncome(def)), "est", est, "net", net);
             }
             else pays = Lang.T("office.front.paysStart", "cash", Money(e.BaseIncome(def)));
-            string rating = owner == Owners.Player ? DefenseWord(e, def, defense) : "";
-            NativeItem header = Info(owner == Owners.Player ? Lang.T("office.front.defense", "rating", rating) : Lang.T("office.front.pays"), (owner == Owners.Player ? Lang.T("office.front.defenseHow") + " " : "") + pays, Lang.T("office.perDay", "cash", Money(tonight)));
-            header.Panel = FrontBars(owner == Owners.Player ? defense : -1, Economy.BaseIncome(def));
+            if (owner == Owners.Player)
+            {
+                NativeItem guarded = Info(Lang.T("office.stat.defense"), Lang.T("office.front.defenseHow"), DefenseWord(e, def, defense));
+                guarded.Panel = new NativeStatsPanel(new NativeStatsInfo(Lang.T("office.stat.defense"), Bar(defense, 300)));
+                _detail.Add(guarded);
+            }
+            NativeItem header = Info(Lang.T("office.front.pays"), pays, Lang.T("office.perDay", "cash", Money(tonight)));
+            header.Panel = new NativeStatsPanel(new NativeStatsInfo(Lang.T("office.stat.income"), Bar(Economy.BaseIncome(def), 3000)));
             _detail.Add(header);
 
             if (PerkRules.Enabled(_config.FrontPerks, e.State.FrontPerksOff))

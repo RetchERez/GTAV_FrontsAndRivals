@@ -516,6 +516,7 @@ namespace FrontsAndRivals.Core
             {
                 PauseReason gate = PauseGate.Check();
                 if (gate == PauseReason.Online) { ShutDownForOnline(); return; }
+                if (gate == PauseReason.None && _autoTest != null) gate = _autoTest.Pretend; // the Full Test's mission
 
                 if (!_gateKnown || gate != _gate)
                 {
@@ -523,7 +524,7 @@ namespace FrontsAndRivals.Core
                               + (gate == PauseReason.SideJob && PauseGate.LastScript != null ? " (" + PauseGate.LastScript + ")" : ""));
                     if (PauseGate.ClearsWorld(gate)) ClearWorld("gate " + gate);
                     // Franklin's first mission (Franklin and Lamar) just ended: the moment to introduce the mod.
-                    if (_gate == PauseReason.Mission && gate == PauseReason.None && Game.Player.Character.Model == new Model(PedHash.Franklin)) _franklinDone = true;
+                    if (_gate == PauseReason.Mission && gate == PauseReason.None && (_autoTest == null || !_autoTest.Running) && Game.Player.Character.Model == new Model(PedHash.Franklin)) _franklinDone = true;
                     _gate = gate;
                     _gateKnown = true;
                 }

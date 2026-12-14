@@ -29,7 +29,8 @@ More styles and matching rides for your crew, distinct fighting styles for every
 
 ## Office & polish
 
-- Tidier Settings menu: difficulty, frequencies, live defenses, permanent death and front perks now sit under Settings > Gameplay
+- Tidier Settings menu: difficulty, frequencies, live defenses, permanent death and front perks now sit under Settings > Gameplay, and How It Works comes first
+- A front of yours shows its defense and what it pays on two separate lines
 - Send Crew Home lets you send called-in backup home early from Office > Guards, and the Office tells you when you take a rival crew's last front, when every front in Los Santos is yours, or that it's closed if you press O or call it during a mission
 - Fixed a bug where guards without nicknames showed their surname twice on the Guards list, and sorted guards cleanly (Bodyguards, Reserve, Posted, Injured)
 - Expanded Settings > How It Works with guides for Crew Styles & Rides, Front Perks, and Backup & Turncoats

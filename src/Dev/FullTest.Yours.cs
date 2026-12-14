@@ -1,6 +1,6 @@
 // Fronts & Rivals dev tools: the part of the Full Test that does what used to be checked by hand: opening the Office
 // with the controller, the phone and the key, hiring, raiding and changing the language from the Office's own rows, a
-// mission starting (the game's own mission flag, on for a few seconds), and a real switch to another character and back.
+// mission starting (the mod is told there's one for a few seconds; the game's own mission flag is never touched), and a real switch to another character and back.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -22,10 +22,19 @@ namespace FrontsAndRivals.Dev
         private bool _holdButtons, _buttonsSeen;
         private string _returnCharacter;
 
-        /// <summary>Every 0.5 s while the mod is paused: only for a stage that paused it on purpose.</summary>
+        private int _stuckSince;
+
+        /// <summary>What the mod is told is going on while no real pause is: only the mission stage sets it.</summary>
+        public PauseReason Pretend { get; private set; }
+
+        /// <summary>Every 0.5 s while the mod is paused. Only a stage that paused it on purpose goes on; a pause nobody
+        /// asked for that lasts ends the test and puts everything back, so it can never hang.</summary>
         public void UpdatePaused()
         {
-            if (Running && _expectPause && _h.Gate() != PauseReason.None) Update();
+            if (!Running || _h.Gate() == PauseReason.None) { _stuckSince = 0; return; }
+            if (_expectPause) { _stuckSince = 0; Update(); return; }
+            if (_stuckSince == 0) _stuckSince = Game.GameTime;
+            else if (Game.GameTime - _stuckSince > 20000) Cancel("the game was busy for 20 seconds (" + _h.Gate() + ")");
         }
 
         /// <summary>Every tick: RB + D-pad Left held down, for the controller check.</summary>
@@ -214,7 +223,7 @@ namespace FrontsAndRivals.Dev
             Add("A mission starts", 60, () =>
             {
                 StandAt(wash, 12f);
-                _undo.Add(() => { Game.IsMissionActive = false; _expectPause = false; });
+                _undo.Add(() => { Pretend = PauseReason.None; _expectPause = false; });
             }, () =>
             {
                 switch (_mark)
@@ -222,7 +231,7 @@ namespace FrontsAndRivals.Dev
                     case 0:
                         if (InStage < 4000 || _h.Registry.PedCount == 0) return false;
                         _expectPause = true;
-                        Game.IsMissionActive = true; // the game's own flag, the one a story mission sets
+                        Pretend = PauseReason.Mission; // the game's own flag doesn't go off again when a script turns it on
                         _mark = 1;
                         return false;
                     case 1:
@@ -239,7 +248,7 @@ namespace FrontsAndRivals.Dev
                         Result(!_h.Office.IsOpen, "Mission: the Office stays shut");
                         Result(_h.MessagesWaiting() > 0, "Mission: messages wait until it's over");
                         Picture("during a mission");
-                        Game.IsMissionActive = false;
+                        Pretend = PauseReason.None;
                         since = Game.GameTime;
                         _mark = 3;
                         return false;

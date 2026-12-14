@@ -9,7 +9,7 @@ namespace FrontsAndRivals.UI
 {
     public sealed partial class OfficeMenu
     {
-        private static readonly MethodInfo SelectRow = typeof(NativeMenu).GetMethod("TriggerSelectedItem", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+        private static readonly MethodInfo PressRow = typeof(NativeItem).GetMethod("OnActivated", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
 
         /// <summary>The title of the Office's first page, as shown now.</summary>
         public string TestTitle { get { return _sections.BannerText != null ? _sections.BannerText.Text : ""; } }
@@ -69,8 +69,8 @@ namespace FrontsAndRivals.UI
 
         private static bool Choose(NativeMenu m)
         {
-            if (SelectRow == null) throw new MissingMethodException("LemonUI has no TriggerSelectedItem");
-            SelectRow.Invoke(m, null);
+            if (PressRow == null) throw new MissingMethodException("LemonUI has no OnActivated");
+            PressRow.Invoke(m.Items[m.SelectedIndex], new object[] { m });
             return true;
         }
     }
