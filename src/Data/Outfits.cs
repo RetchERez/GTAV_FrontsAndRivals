@@ -183,8 +183,9 @@ namespace FrontsAndRivals.Data
             double l = 0.299 * r + 0.587 * g + 0.114 * b;
             if (g > r + 10 || b > g + 15) return HairShade.Dyed;   // natural hair has at least as much red as green, and green as blue
             if (max - min < 20 && l >= 90) return HairShade.Grey;
+            // Red before black: a deep red (the game's colour 20 is 100,15,10) is dark but still plainly red.
+            if (r >= 60 && r - g >= 30 && r > g * 1.5) return HairShade.Red;
             if (l < 40) return HairShade.Black;
-            if (r >= 90 && r > g * 1.5) return HairShade.Red;
             if (l < 70) return HairShade.DarkBrown;
             if (l < 120) return HairShade.Brown;
             return HairShade.Blond;

@@ -584,6 +584,17 @@ static class FrontTests
                 Enumerable.Range(0, 50).All(s => new[] { 12, 18, 40, 3 }.All(t => HairShades.Choose(pal, h, 0, t, s) == 0))));
             T.True("...white faces keep blond and red, Latino and Middle Eastern faces keep brown, older faces keep grey", HairShades.Choose(pal, Heritage.White, 0, 12, 1) == 12 && HairShades.Choose(pal, Heritage.White, 0, 18, 1) == 18
                 && HairShades.Choose(pal, Heritage.Latino, 0, 3, 1) == 3 && HairShades.Choose(pal, Heritage.MiddleEastern, 1, 3, 1) == 3 && HairShades.Choose(pal, Heritage.Black, 2, 28, 1) == 28 && HairShades.Choose(pal, Heritage.White, 0, 28, 1) != 28);
+            // The 36 colours exactly as the game reported them (log, 14 Dec 2026).
+            int[][] measured = { new[]{0,28,31,33}, new[]{1,39,42,44}, new[]{2,49,46,44}, new[]{3,53,38,28}, new[]{4,75,50,31}, new[]{5,92,59,36}, new[]{6,109,76,53}, new[]{7,107,80,59},
+                new[]{8,118,92,69}, new[]{9,127,104,78}, new[]{10,153,129,93}, new[]{11,167,147,105}, new[]{12,175,156,112}, new[]{13,187,160,99}, new[]{14,214,185,123}, new[]{15,218,195,142},
+                new[]{16,159,127,89}, new[]{17,132,80,57}, new[]{18,104,43,31}, new[]{19,97,18,12}, new[]{20,100,15,10}, new[]{21,124,20,15}, new[]{22,160,46,25}, new[]{23,182,75,40},
+                new[]{26,98,98,98}, new[]{27,128,128,128}, new[]{28,170,170,170}, new[]{29,197,197,197}, new[]{55,31,24,20}, new[]{56,41,31,25}, new[]{57,46,34,27}, new[]{58,55,41,30},
+                new[]{59,46,34,24}, new[]{60,35,27,21}, new[]{61,2,2,2}, new[]{62,112,108,102} };
+            var game = measured.Select(m => new KeyValuePair<int, HairShade>(m[0], HairShades.Of(m[1], m[2], m[3]))).ToList();
+            var lightOrRed = new HashSet<int> { 5, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23 };
+            T.True("The game's own colours: every red (17 to 23, the deep red 20 too) and blond (10 to 16) is sorted as such", game.All(p => lightOrRed.Contains(p.Key) == (p.Value == HairShade.Red || p.Value == HairShade.Blond)));
+            T.True("...so nobody but a white face ever gets one of them, at any age", new[] { Heritage.Black, Heritage.Latino, Heritage.EastAsian, Heritage.SouthAsian, Heritage.MiddleEastern }.All(h =>
+                Enumerable.Range(0, 3).All(age => game.All(p => Enumerable.Range(0, 40).All(s => !lightOrRed.Contains(HairShades.Choose(game, h, age, p.Key, s)))))));
             T.True("...and nothing changes before the colours are measured", HairShades.Choose(new List<KeyValuePair<int, HairShade>>(), Heritage.Black, 0, 12, 1) == 12);
             var all6 = (Heritage[])System.Enum.GetValues(typeof(Heritage));
             T.True("All 42 ordinary parent faces are sorted into one group each", all6.SelectMany(h => HeritageRules.Fathers(h)).OrderBy(x => x).SequenceEqual(Enumerable.Range(0, 21))
