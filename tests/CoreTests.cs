@@ -258,7 +258,6 @@ static class CoreTests
         T.Section("Config (FrontsAndRivals.ini)");
         var defaults = Config.FromIni(IniFile.Parse(""), null);
         T.True("Empty INI: Enabled defaults true", defaults.Enabled);
-        T.True("Empty INI: DevTools defaults false", !defaults.DevTools);
         T.True("Empty INI: Frequency defaults Normal", defaults.Frequency == AttackFrequency.Normal);
         T.Check("Empty INI: HoldMinutes defaults 5", defaults.HoldMinutes, 5, 0);
 
@@ -268,7 +267,6 @@ static class CoreTests
         var c = Config.FromIni(IniFile.Parse(ini), w => warnings++);
         T.True("Enabled=false read", !c.Enabled);
         T.True("Section and key names are case-insensitive", c.Frequency == AttackFrequency.High);
-        T.True("DevTools=TRUE read", c.DevTools);
         T.Check("Out-of-range HoldMinutes falls back to 5", c.HoldMinutes, 5, 0);
         T.Check("IncomeMultiplier 1.5", c.IncomeMultiplier, 1.5, 0);
         T.Check("Bad WageMultiplier falls back to 1.0", c.WageMultiplier, 1.0, 0);

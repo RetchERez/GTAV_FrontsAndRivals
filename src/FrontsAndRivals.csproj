@@ -18,6 +18,15 @@
     <PackageReference Include="LemonUI.SHVDN3" Version="2.2.0" />
     <PackageReference Include="iFruitAddon2" Version="3.1.1" />
   </ItemGroup>
+  <!-- Dev tools (the tests, scouting, the dev menu) are only in a dev build: dotnet build -p:DevBuild=true.
+       The release DLL has none of their code. -->
+  <PropertyGroup Condition="'$(DevBuild)' == 'true'">
+    <DefineConstants>$(DefineConstants);DEVTOOLS</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(DevBuild)' != 'true'">
+    <Compile Remove="Dev\**" />
+    <Compile Remove="UI\OfficeMenu.Test.cs" />
+  </ItemGroup>
   <ItemGroup>
     <Reference Include="System.Windows.Forms" />
     <Reference Include="System.Runtime.Serialization" />

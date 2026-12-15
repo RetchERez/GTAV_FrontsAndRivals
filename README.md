@@ -219,5 +219,5 @@ Fronts & Rivals was designed, directed and playtested by Retch, and its code, da
 - `cd tests; dotnet run` runs the unit tests for every pure system
 - `dotnet run --project tools/BalanceSim -c Release` runs the Monte Carlo balance simulator
 - `powershell -File tools\package.ps1` builds the release zip in `dist\`
-- `DevTools=true` in the INI turns on F9 (copy position), F10 (dev menu) and an entity counter; it's off in the release
+- The release DLL has no dev tools; `cd src; dotnet build -c Release -p:DevBuild=true` builds a test copy with them, and `DevTools=true` under `[Debug]` in that copy's INI turns on F9 (copy position), F10 (dev menu) and an entity counter
 - Content lives in `scripts\FrontsAndRivals\`: `fronts.json`, `crews.json`, `lines.json`, `names.json`, `models.json`

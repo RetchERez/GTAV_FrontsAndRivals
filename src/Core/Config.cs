@@ -112,8 +112,10 @@ namespace FrontsAndRivals.Core
         public bool ShowRivalFronts = true;
         /// <summary>"auto" = GTA's own language, or a code from Lang.Codes (e.g. "tr").</summary>
         public string Language = "auto";
-        // [Debug]
+#if DEVTOOLS
+        // [Debug] (dev builds only)
         public bool DevTools = false;
+#endif
 
         /// <summary>Loads the INI at path. A missing file gives all defaults.</summary>
         public static Config Load(string path, Action<string> warn)
@@ -189,7 +191,9 @@ namespace FrontsAndRivals.Core
             c.ProtectedMode = Bool(ini, "Guards", "ProtectedMode", c.ProtectedMode, warn);
             c.SkipIntro = Bool(ini, "General", "SkipIntro", c.SkipIntro, warn);
             c.ShowRivalFronts = Bool(ini, "Map", "ShowRivalFronts", c.ShowRivalFronts, warn);
+#if DEVTOOLS
             c.DevTools = Bool(ini, "Debug", "DevTools", c.DevTools, warn);
+#endif
             return c;
         }
 

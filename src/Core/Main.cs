@@ -9,7 +9,9 @@ using System.Windows.Forms;
 using GTA;
 using FrontsAndRivals.Attacks;
 using FrontsAndRivals.Data;
+#if DEVTOOLS
 using FrontsAndRivals.Dev;
+#endif
 using FrontsAndRivals.Rules;
 using FrontsAndRivals.Spawn;
 using FrontsAndRivals.UI;
@@ -39,14 +41,18 @@ namespace FrontsAndRivals.Core
         private Hangouts _hangouts;
         private FrontPerks _perks;
         private readonly PurchaseShot _shot = new PurchaseShot();
+#if DEVTOOLS
         private readonly DevTools _dev;
+#endif
         private readonly AutoPostPlacer _placer = new AutoPostPlacer();
         private readonly OfficeMenu _office;
         private readonly object _phone; // PhoneContact, held as object so a missing iFruitAddon2.dll can't break Main
         private readonly Keys _officeKey = Keys.None;
+#if DEVTOOLS
         private readonly AutoScout _autoScout;
         private readonly AutoTest _autoTest;
         private readonly FontCheck _fontCheck;
+#endif
         private readonly FailureWindow _tickFailures = new FailureWindow();
 
         private EmpireState _state;
@@ -292,6 +298,7 @@ namespace FrontsAndRivals.Core
                 Log.Write("No phone contact and no OfficeHotkey: OfficeButton switched on so the Office can still be opened (RB + D-pad Left)");
             }
 
+#if DEVTOOLS
             if (_config.DevTools)
             {
                 _dev = new DevTools(_registry, _director, SaveNow, () => _gate);
@@ -326,6 +333,7 @@ namespace FrontsAndRivals.Core
                                        + "   leftovers " + _streamer.Leftovers;
                 Log.Write("DevTools on: F9 copies position, F10 opens the dev menu");
             }
+#endif
 
             // Each system at its own rate (design doc: Background systems).
             _scheduler.Add("Notifier", "notifications", 0, () => _notifier.Update(), runWhilePaused: true);
@@ -339,11 +347,13 @@ namespace FrontsAndRivals.Core
             _scheduler.Add("Shot", "purchase shot", 0, () => { try { _shot.Update(_gate == PauseReason.None); } catch { _shot.End(); throw; } }, runWhilePaused: true); // a failure always hands the camera back
             _scheduler.Add("Waypoint", "map waypoint", 1000, WaypointTick);
             _scheduler.Add("Clock", "income and recruits", 2000, ClockTick);
+#if DEVTOOLS
             if (_dev != null)
             {
                 _scheduler.Add("DevUI", "dev tools", 0, () => { _dev.Draw(_gate); if (_fontCheck != null) _fontCheck.Draw(); }, runWhilePaused: true);
                 _scheduler.Add("DevCounter", "dev tools", 500, () => _dev.RefreshCounter(_gate), runWhilePaused: true);
             }
+#endif
             _scheduler.Add("Streamer", "guards", 500, StreamerTick);
             _scheduler.Add("AutoPosts", "guard posts", 1000, AutoPostsTick);
             if (_config.FrontStaff) _scheduler.Add("Workers", "front staff", 1000, () => _workers.Update());
@@ -353,8 +363,10 @@ namespace FrontsAndRivals.Core
             _scheduler.Add("CrewLooks", "rival crew colours", 500, CrewLooks.Update);
             _scheduler.Add("Perks", "front perks", 500, () => _perks.Update());
             _scheduler.Add("Blips", "map blips", 2000, () => _blips.Refresh(_empire, _content));
+#if DEVTOOLS
             if (_autoTest != null) _scheduler.Add("TestControls", "dev tools", 0, _autoTest.HoldControls);
             if (_autoTest != null) _scheduler.Add("TestPaused", "dev tools", 500, _autoTest.UpdatePaused, runWhilePaused: true);
+#endif
             _scheduler.Add("MapDoubles", "map blips", 250, () => _blips.HideDoubles(_content));
             _scheduler.Add("World", "guard recovery", 60000, WorldTick);
             _scheduler.Add("Director", "attacks", 2000, () => _director.Update());
@@ -456,6 +468,7 @@ namespace FrontsAndRivals.Core
             Working.Offer();
             try { Registry.SweepOrphans(); } catch (Exception ex) { Log.Error("SweepOrphans", ex); }
 
+#if DEVTOOLS
             try
             {
                 // The game went down in the middle of a dev test: your own empire was copied aside, and comes back now.
@@ -467,6 +480,7 @@ namespace FrontsAndRivals.Core
                 }
             }
             catch (Exception ex) { Log.Error("AutoTest leftover", ex); }
+#endif
 
             SaveService.LoadResult loaded;
             try { loaded = _saves.Load(); }
@@ -518,7 +532,9 @@ namespace FrontsAndRivals.Core
             {
                 PauseReason gate = PauseGate.Check();
                 if (gate == PauseReason.Online) { ShutDownForOnline(); return; }
+#if DEVTOOLS
                 if (gate == PauseReason.None && _autoTest != null) gate = _autoTest.Pretend; // the Full Test's mission
+#endif
 
                 if (!_gateKnown || gate != _gate)
                 {
@@ -528,7 +544,7 @@ namespace FrontsAndRivals.Core
                     if (gate == PauseReason.RandomEvent && _escorts != null && _escorts.Count > 0) Tips.Show(Tip.StreetEvent);
                     if (PauseGate.ClearsWorld(gate)) ClearWorld("gate " + gate);
                     // Franklin's first mission (Franklin and Lamar) just ended: the moment to introduce the mod.
-                    if (_gate == PauseReason.Mission && gate == PauseReason.None && (_autoTest == null || !_autoTest.Running) && Game.Player.Character.Model == new Model(PedHash.Franklin)) _franklinDone = true;
+                    if (_gate == PauseReason.Mission && gate == PauseReason.None && !TestRunning && Game.Player.Character.Model == new Model(PedHash.Franklin)) _franklinDone = true;
                     _gate = gate;
                     _gateKnown = true;
                 }
@@ -563,16 +579,18 @@ namespace FrontsAndRivals.Core
             Factions.Truce(WatchRules.Truce(Working.Active, _live.Active || _streamer.AnyFight() || _hangouts.AnyFight()));
             _streamer.Update();
             _director.UpdateLive();
+#if DEVTOOLS
             if (_dev != null) _dev.UpdateSpawns();
             if (_autoScout != null) _autoScout.Update();
             if (_autoTest != null) _autoTest.Update();
+#endif
         }
 
         /// <summary>Any front with a door but no posts gets posts the first time the player comes within 100 m.
         /// Shipped fronts.json already has posts; this is the fallback for new or hand-edited fronts.</summary>
         private void AutoPostsTick()
         {
-            if (_empire == null || (_autoScout != null && _autoScout.Running)) return;
+            if (_empire == null || ScoutRunning) return;
             if (_placer.Update(_content, ActiveNow()) > 0)
             {
                 _content.SaveFronts();
@@ -629,9 +647,18 @@ namespace FrontsAndRivals.Core
             return i < 0 ? 0 : i - 2;
         }
 
+#if DEVTOOLS
         private bool _testRestoring;
+        private bool ScoutRunning { get { return _autoScout != null && _autoScout.Running; } }
+        private bool TestRunning { get { return _autoTest != null && _autoTest.Running; } }
+#else
+        private const bool TestRunning = false; // release build: no dev tools at all
+        private const bool ScoutRunning = false;
+#endif
+#if DEVTOOLS
         private string TestCopyPath { get { return Path.Combine(Path.GetDirectoryName(_saves.MainPath), "empire.before-autotest.json"); } }
 
+#if DEVTOOLS
         /// <summary>Auto-Test: the empire is copied aside before the test touches it.</summary>
         private bool TestSnapshot()
         {
@@ -639,6 +666,7 @@ namespace FrontsAndRivals.Core
             try { SaveNow(); File.Copy(_saves.MainPath, TestCopyPath, true); return true; }
             catch (Exception ex) { Log.Error("AutoTest snapshot", ex); return false; }
         }
+#endif
 
         /// <summary>Your empire back over the test's, the backups too: a backup must never be a test empire.</summary>
         private void PutTestCopyBack(bool backupsOnly = false)
@@ -646,7 +674,9 @@ namespace FrontsAndRivals.Core
             if (!backupsOnly) File.Copy(TestCopyPath, _saves.MainPath, true);
             for (int i = 1; i <= 3; i++) if (File.Exists(_saves.BackupPath(i))) File.Copy(TestCopyPath, _saves.BackupPath(i), true);
         }
+#endif
 
+#if DEVTOOLS
         /// <summary>Auto-Test is over: everything it spawned goes, and the empire copied aside comes back exactly.</summary>
         private void TestRestore()
         {
@@ -673,6 +703,7 @@ namespace FrontsAndRivals.Core
             }
             finally { _testRestoring = false; }
         }
+#endif
 
         /// <summary>Office > Settings > Start a new empire. The old one is copied to empire.old.json first.</summary>
         private void StartOver()
@@ -781,9 +812,11 @@ namespace FrontsAndRivals.Core
             {
                 _shot.End(); // never leave a scripted camera running
                 if (_director != null) _director.OnWorldCleared(); // a live fight is auto-resolved before its peds go
+#if DEVTOOLS
                 if (_dev != null) _dev.CancelPending();
                 if (_autoScout != null) _autoScout.Cancel();
                 if (_autoTest != null && !_testRestoring) _autoTest.Cancel(why);
+#endif
                 int n = _registry.DeleteAll();
                 if (_streamer != null) _streamer.Reset();
                 if (_workers != null) _workers.Forget();
@@ -882,7 +915,9 @@ namespace FrontsAndRivals.Core
                     if (_office.IsOpen) _office.Close();
                     else if (!Game.IsPaused) OpenOfficeOrSay();
                 }
+#if DEVTOOLS
                 else if (_dev != null) _dev.OnKeyDown(e.KeyCode);
+#endif
             }
             catch (Exception ex) { Log.Error("Key " + e.KeyCode, ex); }
         }

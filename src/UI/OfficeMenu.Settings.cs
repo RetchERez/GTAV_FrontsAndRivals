@@ -159,6 +159,7 @@ namespace FrontsAndRivals.UI
             if (StartOver != null)
                 AddListRow(Row(Lang.T("office.settings.newEmpire.title"), Lang.T("office.settings.newEmpire.desc"), ""), ConfirmStartOver, true);
 
+#if DEVTOOLS
             if (OpenDevTools != null)
             {
                 NativeItem dev = Row("Dev Tools", "Testing tools: force an attack, add cash, scout fronts. Shown because DevTools=true.", "");
@@ -166,6 +167,7 @@ namespace FrontsAndRivals.UI
                 dev.Activated += (s, a) => { CloseAll(); OpenDevTools(); };
                 AddListRow(dev, null, false);
             }
+#endif
 
             NativeItem version = Row(Lang.T("office.settings.version.title"), Lang.T("office.settings.version.desc"), Main.ModVersion);
             version.Enabled = false;

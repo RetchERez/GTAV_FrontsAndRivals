@@ -53,8 +53,10 @@ namespace FrontsAndRivals.UI
         private int _letGoArmed;
         private bool _rebuild;
 
+#if DEVTOOLS
         /// <summary>Set when DevTools=true: Settings gets a "Dev Tools" row (the controller's way in).</summary>
         public Action OpenDevTools;
+#endif
 
         /// <summary>Wipes the empire and starts again (Main keeps a copy of the old one).</summary>
         public Action StartOver;
@@ -288,6 +290,7 @@ namespace FrontsAndRivals.UI
             _rebuild = true;
         }
 
+#if DEVTOOLS
         private static readonly System.Text.RegularExpressions.Regex Unfilled = new System.Text.RegularExpressions.Regex(
             @"\{[a-zA-Z_]+\}|\b(office|main|attack|world|spawn|data|ui|perk|list)\.[a-z][A-Za-z.]*[A-Za-z]\b");
 
@@ -325,6 +328,7 @@ namespace FrontsAndRivals.UI
                 foreach (string text in new[] { item.Title, item.Description, item.AltTitle })
                     if (!string.IsNullOrEmpty(text) && Unfilled.IsMatch(text)) problem(where + ": " + text);
         }
+#endif
 
         private void Safe(string where, Action build)
         {
