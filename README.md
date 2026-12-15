@@ -194,6 +194,16 @@ English, French, German, Italian, Spanish, Mexican Spanish, Brazilian Portuguese
 - Job and money mods should be fine; they just give you more cash (lower `IncomeMultiplier` to compensate)
 - Don't run it alongside other gang or turf-war overhauls; both would compete for the same people and gangs
 
+## With Jobs & Gigs
+
+Made to run side by side with [Jobs & Gigs](https://github.com/RetchERez/GTAV_JobsAndGigs), a single-player jobs mod by the same author, and tested with both installed:
+
+- Each has its own phone contact, menu, keys and save folder, and their menus never open on top of each other
+- While you're on a job, front crews leave you alone unless you attack them; attacking one fails the job
+- Jobs & Gigs names places in the colour of the crew that owns them, just like Fronts & Rivals does
+- Your bodyguards and called-in crew can ride along on jobs
+- Neither mod needs the other; without Jobs & Gigs, Fronts & Rivals plays exactly as before
+
 ## Uninstall
 
 Delete `FrontsAndRivals.dll`, `FrontsAndRivals.ini` and the `scripts\FrontsAndRivals` folder. Your empire stays in `Documents\Fronts & Rivals` in case you come back; delete that too for a clean slate. Cash the mod paid out stays with your characters.

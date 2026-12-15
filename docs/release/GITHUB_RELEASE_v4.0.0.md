@@ -53,6 +53,16 @@ More styles and matching rides for your crew, distinct fighting styles for every
 
 Balance checked with the balance simulator against 3.4 on Relaxed, Normal and Brutal with six play styles: defense win rates stay within 4 points and nightly income within 9% while each crew feels distinct. All new text is in all 14 languages.
 
+## Works with Jobs & Gigs
+
+Fronts & Rivals 4.0 is made to run side by side with [Jobs & Gigs](https://github.com/RetchERez/GTAV_JobsAndGigs), a single-player jobs mod by the same author, and its final test was run with both installed:
+
+- Each has its own phone contact, menu, keys and save folder, and their menus never open on top of each other
+- While you're on a job, front crews leave you alone unless you attack them; attacking one fails the job
+- Jobs & Gigs names places in the colour of the crew that owns them, just like Fronts & Rivals does
+- Your bodyguards and called-in crew can ride along on jobs
+- Neither mod needs the other; without Jobs & Gigs, Fronts & Rivals plays exactly as before
+
 ## Download
 
 `FrontsAndRivals-4.0.0.zip` below. Copy the contents of its scripts folder into your GTA V scripts folder, replacing the old files, including FrontsAndRivals.ini (for the new settings) and the `FrontsAndRivals` folder.
