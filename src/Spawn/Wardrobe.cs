@@ -183,6 +183,35 @@ namespace FrontsAndRivals.Spawn
 
         public static Model ModelOf(Dressing d) { return d.Female ? _f : _m; }
 
+        private static List<KeyValuePair<int, HairShade>> _palette;
+
+        /// <summary>Every hair colour in the outfit data, sorted by the colour the game reports for it (measured once).
+        /// NativeDB: GET_PED_HAIR_TINT_COLOR(hairColour, int* r, int* g, int* b). Empty if the game reports nothing.</summary>
+        public static List<KeyValuePair<int, HairShade>> Palette()
+        {
+            if (_palette != null) return _palette;
+            var list = new List<KeyValuePair<int, HairShade>>();
+            var seen = new System.Text.StringBuilder();
+            try
+            {
+                if (Data != null && Data.HairTints != null)
+                    foreach (int t in Data.HairTints)
+                    {
+                        var r = new OutputArgument(); var g = new OutputArgument(); var b = new OutputArgument();
+                        Function.Call(Hash.GET_PED_HAIR_TINT_COLOR, t, r, g, b);
+                        int ri = r.GetResult<int>(), gi = g.GetResult<int>(), bi = b.GetResult<int>();
+                        HairShade s = HairShades.Of(ri, gi, bi);
+                        list.Add(new KeyValuePair<int, HairShade>(t, s));
+                        seen.Append(' ').Append(t).Append('=').Append(s).Append('(').Append(ri).Append(',').Append(gi).Append(',').Append(bi).Append(')');
+                    }
+                if (list.TrueForAll(p => p.Value == HairShade.Black)) { Log.Write("Wardrobe: the game reported no hair colours; hair is left as picked"); list.Clear(); }
+                else Log.Write("Wardrobe: hair colours measured:" + seen);
+            }
+            catch (Exception ex) { Log.Error("Wardrobe hair", ex); list.Clear(); }
+            _palette = list;
+            return _palette;
+        }
+
         public static void Apply(Ped ped, Dressing d) { Apply(ped, d, false); }
 
         /// <param name="attack">They're hitting one of your fronts: masks go on.</param>
@@ -208,6 +237,7 @@ namespace FrontsAndRivals.Spawn
                 Function.Call(Hash.SET_PED_DEFAULT_COMPONENT_VARIATION, ped);
                 Function.Call(Hash.SET_PED_HEAD_BLEND_DATA, ped, d.Mother, d.Father, 0, d.Mother, d.Father, 0, d.ShapeMix, d.SkinMix, 0f, false);
                 Set(ped, 2, d.Hair, 0);
+                d.HairTint = HairShades.Choose(Palette(), d.Heritage, d.Age, d.HairTint, unchecked(d.Father * 131 + d.Mother * 17 + d.Hair));
                 Function.Call(Hash.SET_PED_HAIR_TINT, ped, d.HairTint, d.HairTint);
                 Faces(ped, d);
                 if (d.Under != null) Set(ped, 8, d.Under.Drawable, d.Under.Texture);

@@ -169,6 +169,53 @@ namespace FrontsAndRivals.Data
         }
     }
 
+    /// <summary>What a hair colour looks like, sorted from the colour the game itself reports for it.</summary>
+    public enum HairShade { Black, DarkBrown, Brown, Blond, Red, Grey, Dyed }
+
+    /// <summary>Hair that suits the face: blond and red hair only on white faces, dark or brown hair on everyone else,
+    /// grey for the older ones, and no dyed colours. The shades are measured in the game (GET_PED_HAIR_TINT_COLOR),
+    /// never guessed from the colour numbers.</summary>
+    public static class HairShades
+    {
+        public static HairShade Of(int r, int g, int b)
+        {
+            int max = Math.Max(r, Math.Max(g, b)), min = Math.Min(r, Math.Min(g, b));
+            double l = 0.299 * r + 0.587 * g + 0.114 * b;
+            if (g > r + 10 || b > g + 15) return HairShade.Dyed;   // natural hair has at least as much red as green, and green as blue
+            if (max - min < 20 && l >= 90) return HairShade.Grey;
+            if (l < 40) return HairShade.Black;
+            if (r >= 90 && r > g * 1.5) return HairShade.Red;
+            if (l < 70) return HairShade.DarkBrown;
+            if (l < 120) return HairShade.Brown;
+            return HairShade.Blond;
+        }
+
+        public static bool Fits(Heritage h, HairShade s, int age)
+        {
+            switch (s)
+            {
+                case HairShade.Black: case HairShade.DarkBrown: return true;
+                case HairShade.Brown: return h == Heritage.White || h == Heritage.Latino || h == Heritage.MiddleEastern;
+                case HairShade.Blond: case HairShade.Red: return h == Heritage.White;
+                case HairShade.Grey: return age == 2;
+                default: return false;
+            }
+        }
+
+        /// <summary>Keeps the hair colour if it suits them, otherwise picks one that does. An empty palette (not measured) changes nothing.</summary>
+        public static int Choose(IList<KeyValuePair<int, HairShade>> palette, Heritage h, int age, int tint, int seed)
+        {
+            if (palette == null || palette.Count == 0) return tint;
+            var fit = new List<int>();
+            foreach (var p in palette)
+            {
+                if (p.Key == tint && Fits(h, p.Value, age)) return tint;
+                if (Fits(h, p.Value, age) && p.Value != HairShade.Grey) fit.Add(p.Key);
+            }
+            return fit.Count == 0 ? tint : fit[(int)(OutfitRules.Scatter(unchecked(seed * 31 + 127)) % (uint)fit.Count)];
+        }
+    }
+
     public static class OutfitRules
     {
         /// <summary>Drops every clothing piece the game said isn't valid (valid(model, component, drawable, texture)):

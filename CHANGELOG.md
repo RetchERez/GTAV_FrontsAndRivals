@@ -20,6 +20,7 @@ Faces:
 - Every group turns up in your crew and in all three rival crews, and people who stand guard or attack together are always a mix
 - Your guards get a new face once because of this; their names, ranks and clothes stay the same
 - Rival bosses and lieutenants look the part: the right gender for their name, and the same face at their front and in every attack they lead
+- Hair colours suit the face: blond and red hair only on white faces, dark or brown hair on everyone else, grey only on older people, and no dyed colours
 - Staff at your fronts are more mixed too, and a few Native American surnames joined the name list
 
 Rivals:

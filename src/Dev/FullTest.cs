@@ -501,6 +501,9 @@ namespace FrontsAndRivals.Dev
             {
                 Result(named > 0 && wrong.Count == 0, "Named rivals: " + (wrong.Count == 0 ? "all " + named + " have the gender and background that go with their name" : "wrong for " + string.Join(", ", wrong.ToArray())));
                 Result(seen == people.Count && people.Count == named + 12, "Faces: " + seen + " of " + (named + 12) + " shown (look at the pictures)");
+                var shades = Wardrobe.Palette();
+                var odd = people.Where(p => !shades.Exists(s => s.Key == p.Value.HairTint && HairShades.Fits(p.Value.Heritage, s.Value, p.Value.Age))).Select(p => p.Key).ToList();
+                Result(shades.Count > 0 && odd.Count == 0, "Hair: " + (shades.Count == 0 ? "the game reported no hair colours" : odd.Count == 0 ? "every face has a hair colour that suits them (" + shades.Count + " colours measured)" : "wrong for " + string.Join(", ", odd.ToArray())));
             });
         }
 

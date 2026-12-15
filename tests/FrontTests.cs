@@ -576,6 +576,15 @@ static class FrontTests
         }
         {
             // Faces: the game's own six groups
+            T.True("Hair colours sort the way they look", HairShades.Of(20, 18, 16) == HairShade.Black && HairShades.Of(60, 42, 30) == HairShade.DarkBrown && HairShades.Of(110, 78, 52) == HairShade.Brown
+                && HairShades.Of(200, 160, 100) == HairShade.Blond && HairShades.Of(170, 80, 40) == HairShade.Red && HairShades.Of(170, 170, 165) == HairShade.Grey && HairShades.Of(60, 90, 200) == HairShade.Dyed && HairShades.Of(220, 90, 180) == HairShade.Dyed);
+            var pal = new List<KeyValuePair<int, HairShade>> { new KeyValuePair<int, HairShade>(0, HairShade.Black), new KeyValuePair<int, HairShade>(3, HairShade.Brown),
+                new KeyValuePair<int, HairShade>(12, HairShade.Blond), new KeyValuePair<int, HairShade>(18, HairShade.Red), new KeyValuePair<int, HairShade>(28, HairShade.Grey), new KeyValuePair<int, HairShade>(40, HairShade.Dyed) };
+            T.True("Blond, red and dyed hair is swapped for a dark colour on a Black, East Asian or South Asian face", new[] { Heritage.Black, Heritage.EastAsian, Heritage.SouthAsian }.All(h =>
+                Enumerable.Range(0, 50).All(s => new[] { 12, 18, 40, 3 }.All(t => HairShades.Choose(pal, h, 0, t, s) == 0))));
+            T.True("...white faces keep blond and red, Latino and Middle Eastern faces keep brown, older faces keep grey", HairShades.Choose(pal, Heritage.White, 0, 12, 1) == 12 && HairShades.Choose(pal, Heritage.White, 0, 18, 1) == 18
+                && HairShades.Choose(pal, Heritage.Latino, 0, 3, 1) == 3 && HairShades.Choose(pal, Heritage.MiddleEastern, 1, 3, 1) == 3 && HairShades.Choose(pal, Heritage.Black, 2, 28, 1) == 28 && HairShades.Choose(pal, Heritage.White, 0, 28, 1) != 28);
+            T.True("...and nothing changes before the colours are measured", HairShades.Choose(new List<KeyValuePair<int, HairShade>>(), Heritage.Black, 0, 12, 1) == 12);
             var all6 = (Heritage[])System.Enum.GetValues(typeof(Heritage));
             T.True("All 42 ordinary parent faces are sorted into one group each", all6.SelectMany(h => HeritageRules.Fathers(h)).OrderBy(x => x).SequenceEqual(Enumerable.Range(0, 21))
                 && all6.SelectMany(h => HeritageRules.Mothers(h)).OrderBy(x => x).SequenceEqual(Enumerable.Range(21, 21)));
