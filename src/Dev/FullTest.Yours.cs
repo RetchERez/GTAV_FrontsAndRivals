@@ -9,6 +9,7 @@ using System.Windows.Forms;
 using GTA;
 using GTA.Math;
 using GTA.Native;
+using FrontsAndRivals.UI;
 using FrontsAndRivals.Core;
 using FrontsAndRivals.Data;
 using FrontsAndRivals.Rules;
@@ -185,6 +186,9 @@ namespace FrontsAndRivals.Dev
                     if (_mark < 2 || InStage < 6000) return false;
                     bool back = _h.Office.TestChoose(Lang.T("office.raid.callBack.title"));
                     Result(back && e.State.Raid == null, "A raid from the Office: it can be called back");
+                    int waited = OnScreen.Waiting;
+                    _h.Office.Close();
+                    Result(waited > 0 && OnScreen.Waiting == 0, "Office: no messages cover it; its replies wait and show once it closes (" + waited + " waited)");
                     return true;
                 });
 
@@ -355,7 +359,7 @@ namespace FrontsAndRivals.Dev
                         bool back = _h.Registry.PedCount > 0, told = _h.MessagesWaiting() < waiting;
                         int seconds = Math.Max(1, (Game.GameTime - since) / 1000);
                         if (!(back && told) && seconds < 35) return false;
-                        Result(back && told, "Mission: " + (back && told ? "your people are back and the messages go on, " + seconds + " seconds after it ended"
+                        Result(back && told, "Mission: " + (back && told ? "your people are back and the messages go on, " + seconds + " second" + (seconds == 1 ? "" : "s") + " after it ended"
                             : (back ? "" : "your people aren't back ") + (told ? "" : "no message came ") + "35 seconds after it ended"));
                         return true;
                 }

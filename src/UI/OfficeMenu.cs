@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
 using GTA;
+using GTA.Native;
 using LemonUI;
 using LemonUI.Elements;
 using LemonUI.Menus;
@@ -173,6 +174,7 @@ namespace FrontsAndRivals.UI
             _closingAll = true;
             foreach (NativeMenu m in _panels) m.Visible = false;
             _closingAll = false;
+            OnScreen.Flush(); // replies that waited while it was open
         }
 
         /// <summary>Backspace: up one level, or close from the top.</summary>
@@ -204,6 +206,8 @@ namespace FrontsAndRivals.UI
         public void Process()
         {
             if (_open && SharedMenu.TakenOver) CloseAll(); // another mod's menu opened on top: one at a time
+            // The feed sits on the same side of the screen: hidden while the Office is open, so it never covers a row.
+            if (_open) Function.Call(Hash.THEFEED_HIDE_THIS_FRAME);
             if (_open && _rebuild)
             {
                 _rebuild = false;

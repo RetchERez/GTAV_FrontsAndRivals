@@ -235,6 +235,7 @@ namespace FrontsAndRivals.Core
             Sounds.Enabled = () => _config.SoundEffects && (_state == null || !_state.SoundOff);
             _streamer.AlertOnFootRange = _config.RivalAlertRange;
             _office = new OfficeMenu(_content, _config, () => _empire, () => _rng, EmpireChanged, SaveNow);
+            OnScreen.Deferring = () => _office != null && _office.IsOpen;
             _office.LanguageNow = LanguageChoice;
             _office.LanguageSet = UseLanguage;
             _office.CallCrew = () => _gate == PauseReason.None ? _crewCall.Call() : "office.crewCall.notNow"; // they can't set off during a street event
@@ -311,7 +312,7 @@ namespace FrontsAndRivals.Core
                     SendMessage = (who, subject, text) => _notifier.Send(NoteKind.AttackWarning, who, subject, text), MessagesWaiting = () => _notifier.Waiting
                 });
                 _dev.AddFirst("Full Test", "Tests the whole mod on its own in about 12 minutes: the fights, then every other part, with pictures. It opens the Office with your key and switches character and back on its own. Your empire, cash, place and time come back at the end. Choose it again to stop. The report and pictures are in Documents, Fronts & Rivals.", () => _autoTest.Start(true));
-                _dev.AddFirst("Quick Test", "About 5 minutes: takes and defends a front, opens the Office with the controller, the phone and your key, hires, raids and changes the language there, checks what its pages list, starts a mission, and switches character and back. Your empire, cash, place and time come back at the end. Choose it again to stop.", () => _autoTest.Start(true, true));
+                _dev.AddFirst("Quick Test", "About 5 minutes: takes and defends a front, opens the Office with the controller, the phone and your key, hires, raids and changes the language there, checks what its pages list, shows every face, tests stuck attackers, lost bodyguards and a street event, starts a mission, and switches character and back. Your empire, cash, place and time come back at the end. Choose it again to stop.", () => _autoTest.Start(true, true));
                 _fontCheck = new FontCheck(_dev);
                 var mapColours = new BlipColourCheck();
                 _dev.AddAction("Map Colour Check", "Puts every candidate green, orange, blue and red map colour north of you, each named with its number, to pick the exact match for each crew.", mapColours.Show);
@@ -536,7 +537,7 @@ namespace FrontsAndRivals.Core
                 if (_office != null && _office.IsOpen && PauseGate.ClosesOffice(gate)) _office.Close();
 
                 bool open = gate == PauseReason.None;
-                _notifier.Hold = !open;
+                _notifier.Hold = !open || (_office != null && _office.IsOpen); // messages wait while the Office is open too
                 if (open && !_started) Start();
                 if (gate == PauseReason.RandomEvent && _started) Tips.Update(); // that tip can't wait until it's over
                 _scheduler.Update(Game.GameTime, open);

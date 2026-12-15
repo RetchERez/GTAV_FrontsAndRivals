@@ -41,6 +41,7 @@ More styles and matching rides for your crew, distinct fighting styles for every
 - Less clutter: a front's page only lists what there is to do there, the Overview no longer repeats the first page, and the Guards list shows only the last five who died
 - In a live defense the line at the top of the screen names the front you're defending instead of just "FRONT"
 - The highlighted row is in plain dark text, so it can always be read
+- While the Office is open, notifications no longer cover it: they wait and show once you close it
 - Send Crew Home lets you send called-in backup home early from Office > Guards, and the Office tells you when you take a rival crew's last front, when every front in Los Santos is yours, or that it's closed if you press O or call it during a mission
 - Fixed live defenses where some attackers never showed up: one who gets stuck on the way is brought closer out of your sight, and gives up if they still can't get there, so you're never left waiting for "2 attackers" or losing the front to them
 - Fixed bodyguards who vanished and wouldn't come back until the scripts were reloaded: a busy street no longer keeps them away, and one who falls behind, gets stuck or is removed by the game comes back on their own
